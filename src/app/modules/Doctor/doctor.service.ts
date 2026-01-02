@@ -32,7 +32,6 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
       ...(payload.country && { country: payload.country }),
       ...(payload.city && { city: payload.city }),
       ...(payload.address && { address: payload.address }),
-      ...(payload.licenseNumber && { licenseNumber: payload.licenseNumber }),
       role: UserRole.DOCTOR,
       profileCompleted: true,
     },
@@ -44,15 +43,19 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
     update: {
       ...(payload.speciality && { speciality: payload.speciality }),
       ...(payload.experience && { experience: payload.experience }),
+      ...(payload.licenseNumber && { licenseNumber: payload.licenseNumber }),
       ...(payload.consultFee && { consultFee: payload.consultFee }),
       ...(payload.clinicId && { clinicId: payload.clinicId }),
+      ...(payload.wallet !== undefined && { wallet: payload.wallet }),
     },
     create: {
       userId,
       speciality: payload.speciality,
       experience: payload.experience,
+      licenseNumber: payload.licenseNumber,
       consultFee: payload.consultFee,
       clinicId: payload.clinicId,
+      wallet: payload.wallet || 0,
     },
   });
 

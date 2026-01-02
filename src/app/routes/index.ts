@@ -2,6 +2,12 @@ import express from "express";
 
 import { AuthRoutes } from "../modules/Auth/auth.routes";
 import { UserRoutes } from "../modules/User/user.routes";
+import { PatientRoutes } from "../modules/Patient/patient.routes";
+import { DoctorRoutes } from "../modules/Doctor/doctor.routes";
+import { ClinicRoutes } from "../modules/Clinic/clinic.routes";
+import { BookingRoutes } from "../modules/Booking/booking.routes";
+import { RatingRoutes } from "../modules/Rating/rating.routes";
+import { ReferralRoutes } from "../modules/Referral/referral.routes";
 
 const router = express.Router();
 
@@ -13,6 +19,30 @@ const moduleRoutes = [
   {
     path: "/user",
     route: UserRoutes,
+  },
+  {
+    path: "/patient",
+    route: PatientRoutes,
+  },
+  {
+    path: "/doctor",
+    route: DoctorRoutes,
+  },
+  {
+    path: "/clinic",
+    route: ClinicRoutes,
+  },
+  {
+    path: "/booking",
+    route: BookingRoutes,
+  },
+  {
+    path: "/rating",
+    route: RatingRoutes,
+  },
+  {
+    path: "/referral",
+    route: ReferralRoutes,
   },
 ];
 

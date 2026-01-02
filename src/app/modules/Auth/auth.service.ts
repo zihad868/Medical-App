@@ -48,12 +48,12 @@ const sendOTP = async (phoneNumber: string) => {
     to: phoneNumber,
   });
 
-  // Optional: send WhatsApp
-  // await client.messages.create({
-  //   body: `Your OTP is ${otp}`,
-  //   from: `whatsapp:${config.twilio.phoneNumber}`,
-  //   to: `whatsapp:${phoneNumber}`,
-  // });
+  // Send WhatsApp
+  await client.messages.create({
+    body: `Your OTP is ${otp}`,
+    from: `whatsapp:${config.twilio.phoneNumber}`,
+    to: `whatsapp:${phoneNumber}`,
+  });
 
   // Upsert user
   await prisma.user.upsert({
@@ -88,22 +88,6 @@ const verifyUserByOTP = async (phoneNumber: string, otp: string) => {
     where: { phoneNumber },
     data: { otp: null, otpExpiresAt: null },
   });
-
-  // Create referral if user signed with referral code
-  if (user.referredByCode) {
-    const referrer = await prisma.user.findUnique({
-      where: { referralCode: user.referredByCode },
-    });
-    if (referrer) {
-      await prisma.referral.create({
-        data: {
-          referrerId: referrer.id,
-          referredId: user.id,
-          firstLogin: true,
-        },
-      });
-    }
-  }
 
   const { accessToken, refreshToken } = generateTokens(user);
 
