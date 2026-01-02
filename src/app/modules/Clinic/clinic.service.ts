@@ -1,0 +1,227 @@
+import { UserRole } from "@prisma/client";
+import httpStatus from "http-status";
+import ApiError from "../../../errors/ApiErrors";
+import { paginationHelpers } from "../../../utils/paginationHelper";
+import prisma from "../../../shared/prisma";
+
+const getClinicProfile = async (userId: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      clinic: {
+        include: {
+          specialists: true,
+          insurances: true,
+          galleries: true,
+        },
+      },
+    },
+  });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+
+  return user;
+};
+
+const updateClinicProfile = async (userId: string, payload: any) => {
+  // Update User
+  const updatedUser = await prisma.user.update({
+    where: { id: userId },
+    data: {
+      ...(payload.fullName && { fullName: payload.fullName }),
+      ...(payload.country && { country: payload.country }),
+      ...(payload.city && { city: payload.city }),
+      ...(payload.address && { address: payload.address }),
+      role: UserRole.CLINIC,
+      profileCompleted: true,
+    },
+  });
+
+  // Upsert Clinic
+  await prisma.clinic.upsert({
+    where: { userId },
+    update: {
+      ...(payload.managerName && { managerName: payload.managerName }),
+      ...(payload.managerPhone && { managerPhone: payload.managerPhone }),
+      ...(payload.logo && { logo: payload.logo }),
+      ...(payload.clinicName && { clinicName: payload.clinicName }),
+      ...(payload.about && { about: payload.about }),
+      ...(payload.contactPhone && { contactPhone: payload.contactPhone }),
+      ...(payload.location && { location: payload.location }),
+      ...(payload.latitude && { latitude: payload.latitude }),
+      ...(payload.longitude && { longitude: payload.longitude }),
+    },
+    create: {
+      userId,
+      managerName: payload.managerName,
+      managerPhone: payload.managerPhone,
+      logo: payload.logo,
+      clinicName: payload.clinicName,
+      about: payload.about,
+      contactPhone: payload.contactPhone,
+      location: payload.location,
+      latitude: payload.latitude,
+      longitude: payload.longitude,
+    },
+  });
+
+  return updatedUser;
+};
+
+// ClinicSpecialist CRUD
+const createClinicSpecialist = async (userId: string, payload: any) => {
+  const clinic = await prisma.clinic.findUnique({ where: { userId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  return await prisma.clinicSpecialist.create({
+    data: {
+      clinicId: clinic.id,
+      ...payload,
+    },
+  });
+};
+
+const getClinicSpecialists = async (userId: string, options: any) => {
+  const clinic = await prisma.clinic.findUnique({ where: { userId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  const { page, limit, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+
+  const specialists = await prisma.clinicSpecialist.findMany({
+    where: { clinicId: clinic.id },
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy]: sortOrder,
+    },
+  });
+
+  const total = await prisma.clinicSpecialist.count({
+    where: { clinicId: clinic.id },
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: specialists,
+  };
+};
+
+// Similar for ClinicInsurance and PhotoGallery
+
+const createClinicInsurance = async (userId: string, payload: any) => {
+  const clinic = await prisma.clinic.findUnique({ where: { userId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  return await prisma.clinicInsurance.create({
+    data: {
+      clinicId: clinic.id,
+      ...payload,
+    },
+  });
+};
+
+const getClinicInsurances = async (userId: string, options: any) => {
+  const clinic = await prisma.clinic.findUnique({ where: { userId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  const { page, limit, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+
+  const insurances = await prisma.clinicInsurance.findMany({
+    where: { clinicId: clinic.id },
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy]: sortOrder,
+    },
+  });
+
+  const total = await prisma.clinicInsurance.count({
+    where: { clinicId: clinic.id },
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: insurances,
+  };
+};
+
+const createPhotoGallery = async (userId: string, payload: any) => {
+  const clinic = await prisma.clinic.findUnique({ where: { userId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  return await prisma.photoGallery.create({
+    data: {
+      clinicId: clinic.id,
+      ...payload,
+    },
+  });
+};
+
+const getPhotoGalleries = async (userId: string, options: any) => {
+  const clinic = await prisma.clinic.findUnique({ where: { userId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  const { page, limit, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+
+  const galleries = await prisma.photoGallery.findMany({
+    where: { clinicId: clinic.id },
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy]: sortOrder,
+    },
+  });
+
+  const total = await prisma.photoGallery.count({
+    where: { clinicId: clinic.id },
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: galleries,
+  };
+};
+
+const updateBookingStatus = async (
+  userId: string,
+  bookingId: string,
+  status: string
+) => {
+  const booking = await prisma.bookingAppointment.findUnique({
+    where: { id: bookingId },
+  });
+  if (!booking || booking.clinicId !== userId) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Booking not found");
+  }
+
+  return await prisma.bookingAppointment.update({
+    where: { id: bookingId },
+    data: { status: status as any },
+  });
+};
+
+export const ClinicService = {
+  updateClinicProfile,
+  getClinicProfile,
+  createClinicSpecialist,
+  getClinicSpecialists,
+  createClinicInsurance,
+  getClinicInsurances,
+  createPhotoGallery,
+  getPhotoGalleries,
+  updateBookingStatus,
+};

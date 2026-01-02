@@ -1,0 +1,273 @@
+// datasource and generator setup
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  PATIENT
+  DOCTOR
+  CLINIC
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum BookingStatus {
+  PENDING
+  INPROGRESS
+  COMPLETE
+}
+
+model User {
+  id String @id @default(cuid())
+
+  phoneNumber           String  @unique
+  otp                   String?
+  otpExpiresAt          DateTime?
+  status                UserStatus @default(ACTIVE)
+  role                  UserRole?
+  referralCode          String?     @unique
+
+  // Common profile fields
+  fullName           String?
+  gender             String?
+  dateOfBirth        DateTime?
+  country            String?
+  city               String?
+  address            String?
+  profileCompleted   Boolean @default(false)
+
+  // Relations
+  patient            Patient?
+  doctor             Doctor?
+  clinic             Clinic?
+  referralsGiven     Referral[] @relation("Referrer")
+  referralsReceived  Referral[] @relation("Referred")
+  ratingsGiven       Rating[] @relation("PatientRating")
+  ratingsReceived    Rating[] @relation("DoctorRating")
+  bookingsAsPatient  BookingAppointment[] @relation("PatientBooking")
+  bookingsAsDoctor   BookingAppointment[] @relation("DoctorBooking")
+  bookingsAsClinic   BookingAppointment[] @relation("ClinicBooking")
+  workingHours       WorkingHours[]
+
+  accessToken  String?
+  refreshToken String?
+
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([phoneNumber])
+  @@index([role])
+  @@map("users")
+}
+
+model Patient {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  latitude  Float?
+  longitude Float?
+  wallet    Float @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("patients")
+}
+
+model Doctor {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  speciality     String?
+  experience     String?
+  licenseNumber  String?
+  consultFee     Float?
+  clinicId       String? // clinic id
+  clinic         Clinic? @relation("DoctorClinic", fields: [clinicId], references: [id])
+  wallet         Float @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clinicId])
+  @@map("doctors")
+}
+
+model Clinic {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  managerName   String?
+  managerPhone  String?
+  logo          String?
+  clinicName    String?
+  about         String?
+  contactPhone  String?
+  location      String?
+  latitude      Float?
+  longitude     Float?
+
+  specialists ClinicSpecialist[]
+  insurances  ClinicInsurance[]
+  galleries   PhotoGallery[]
+  doctors     Doctor[] @relation("DoctorClinic") // doctors in this clinic
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("clinics")
+}
+
+model ClinicSpecialist {
+  id String @id @default(cuid())
+  image String
+  specialistDetails String
+
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clinicId])
+  @@map("clinic_specialists")
+}
+
+model ClinicInsurance {
+  id String @id @default(cuid())
+  image String
+  insuranceDetails String
+
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clinicId])
+  @@map("clinic_insurances")
+}
+
+model PhotoGallery {
+  id String @id @default(cuid())
+  image String[]
+
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clinicId])
+  @@map("photo_galleries")
+}
+
+model Referral {
+  id String @id @default(cuid())
+
+  firstLogin Boolean @default(false)
+
+  referrerId String
+  referrer   User @relation("Referrer", fields: [referrerId], references: [id])
+
+  referredId String
+  referred   User @relation("Referred", fields: [referredId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([referrerId, referredId])
+  @@index([referrerId])
+  @@index([referredId])
+  @@map("referrals")
+}
+
+model Rating {
+  id String @id @default(cuid())
+
+  rating Float
+
+  patientId String
+  patient   User @relation("PatientRating", fields: [patientId], references: [id])
+
+  doctorId String
+  doctor    User @relation("DoctorRating", fields: [doctorId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([patientId])
+  @@index([doctorId])
+  @@map("ratings")
+}
+
+model BookingAppointment {
+  id String @id @default(cuid())
+
+  clinicId String
+  clinic   User @relation("ClinicBooking", fields: [clinicId], references: [id])
+
+  doctorId String
+  doctor   User @relation("DoctorBooking", fields: [doctorId], references: [id])
+
+  patientId String
+  patient   User @relation("PatientBooking", fields: [patientId], references: [id])
+
+  date DateTime
+  time String
+  serialNumber Int
+  status BookingStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clinicId])
+  @@index([doctorId])
+  @@index([patientId])
+  @@index([date])
+  @@index([status])
+  @@map("booking_appointments")
+}
+
+model WorkingHours {
+  id String @id @default(cuid())
+
+  doctorId String
+  doctor   User @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  day String
+  slots String[] // array of time slots, e.g., ["09:00", "10:00"]
+  capacity Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([doctorId])
+  @@index([day])
+  @@map("working_hours")
+}
+
+model Test {
+  id String @id @default(cuid())
+
+  name String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("tests")
+}
