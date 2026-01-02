@@ -6,9 +6,9 @@ import sendResponse from "../../../shared/sendResponse";
 import { AuthServices } from "./auth.service";
 
 const sendOTP = catchAsync(async (req: Request, res: Response) => {
-  const { phoneNumber, referralCode } = req.body;
+  const { phoneNumber } = req.body;
 
-  const result = await AuthServices.sendOTP(phoneNumber, referralCode);
+  const result = await AuthServices.sendOTP(phoneNumber);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

@@ -36,7 +36,7 @@ const generateTokens = (user: User) => {
 };
 
 // Send OTP to phone number
-const sendOTP = async (phoneNumber: string, referralCode?: string) => {
+const sendOTP = async (phoneNumber: string) => {
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
   const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
   const hashedOTP = await bcrypt.hash(otp, 10);
@@ -63,7 +63,6 @@ const sendOTP = async (phoneNumber: string, referralCode?: string) => {
       phoneNumber,
       otp: hashedOTP,
       otpExpiresAt,
-      referredByCode: referralCode,
     },
   });
 
