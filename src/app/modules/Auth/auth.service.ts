@@ -36,24 +36,29 @@ const generateTokens = (user: User) => {
 };
 
 // Send OTP to phone number
-const sendOTP = async (phoneNumber: string) => {
+const sendOTP = async (phoneNumber: string, OTPSender: string) => {
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
   const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
   const hashedOTP = await bcrypt.hash(otp, 10);
 
   // Send SMS
-  await client.messages.create({
-    body: `Your OTP is ${otp}`,
-    from: config.twilio.phoneNumber,
-    to: phoneNumber,
-  });
+  if (OTPSender === "sms") {
+    await client.messages.create({
+      body: `Your OTP is ${otp}`,
+      from: config.twilio.phoneNumber,
+      to: phoneNumber,
+    });
+  }
 
   // Send WhatsApp
-  await client.messages.create({
-    body: `Your OTP is ${otp}`,
-    from: `whatsapp:${config.twilio.phoneNumber}`,
-    to: `whatsapp:${phoneNumber}`,
-  });
+  else if (OTPSender === "whatsapp") {
+    await client.messages.create({
+      body: `Your OTP is ${otp}`,
+      // from: `whatsapp:${config.twilio.phoneNumber}`,
+      from: "whatsapp:+14155238886",
+      to: `whatsapp:${phoneNumber}`,
+    });
+  }
 
   // Upsert user
   await prisma.user.upsert({
