@@ -44,6 +44,7 @@ model User {
   country            String?
   city               String?
   address            String?
+  profileImage       String?
   profileCompleted   Boolean @default(false)
 
   // Relations

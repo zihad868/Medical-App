@@ -4,13 +4,17 @@ import validateRequest from "../../middlewares/validateRequest";
 import { UserRole } from "@prisma/client";
 import { PatientController } from "./patient.controller";
 import { patientValidation } from "./patient.validation";
+import { s3Uploader } from "../../../helpars/s3Bucket/fileUploadToS3";
 
 const router = express.Router();
 
+const fileUpload = s3Uploader.single("profilePicture");
+
 router.patch(
-  "/profile",
-  auth(UserRole.PATIENT),
-  validateRequest(patientValidation.updatePatientProfileValidationSchema),
+  "/profile-update",
+  fileUpload,
+  auth(),
+  // validateRequest(patientValidation.updatePatientProfileValidationSchema),
   PatientController.updatePatientProfile
 );
 

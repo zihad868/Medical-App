@@ -79,8 +79,10 @@ const verifyUserByOTP = async (phoneNumber: string, otp: string) => {
   const user = await prisma.user.findUnique({ where: { phoneNumber } });
 
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+
+
   if (!user.otp || !user.otpExpiresAt)
-    throw new ApiError(httpStatus.BAD_REQUEST, "OTP not sent");
+    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP");
 
   if (user.otpExpiresAt < new Date())
     throw new ApiError(httpStatus.BAD_REQUEST, "OTP expired");

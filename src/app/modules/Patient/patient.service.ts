@@ -34,24 +34,17 @@ const updatePatientProfile = async (userId: string, payload: any) => {
       ...(payload.address && { address: payload.address }),
       role: UserRole.PATIENT,
       profileCompleted: true,
+      Patient: {
+      where: { userId },
+        update: {
+         ...(payload.latitude && { latitude: payload.latitude }),
+         ...(payload.longitude && { longitude: payload.longitude }),
+  },
+},
+
     },
   });
 
-  // Upsert Patient
-  await prisma.patient.upsert({
-    where: { userId },
-    update: {
-      ...(payload.latitude !== undefined && { latitude: payload.latitude }),
-      ...(payload.longitude !== undefined && { longitude: payload.longitude }),
-      ...(payload.wallet !== undefined && { wallet: payload.wallet }),
-    },
-    create: {
-      userId,
-      latitude: payload.latitude,
-      longitude: payload.longitude,
-      wallet: payload.wallet || 0,
-    },
-  });
 
   return updatedUser;
 };

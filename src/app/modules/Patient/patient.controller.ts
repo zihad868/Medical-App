@@ -5,12 +5,33 @@ import catchAsync from "../../../shared/catchAsync";
 import pick from "../../../shared/pick";
 import sendResponse from "../../../shared/sendResponse";
 import { PatientService } from "./patient.service";
+import { fileUploadToS3 } from "../../../helpars/s3Bucket/fileUploadToS3";
 
 const updatePatientProfile = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
-  const payload = req.body;
+    let profileImage = "";
 
-  const result = await PatientService.updatePatientProfile(userId!, payload);
+  if (req.file) {
+    const file = req.file;
+
+    const uploadedUrl = await fileUploadToS3(
+      "profile",
+      "patient",
+      file.originalname,
+      file.mimetype,
+      file.path
+    );
+
+    profileImage = uploadedUrl;
+  }
+
+  console.log("profileImage: ",profileImage);
+
+  const parsedData = JSON.parse(req.body.data);
+
+  const productData = { ...parsedData, profileImage: profileImage };
+
+  const result = await PatientService.updatePatientProfile(userId, productData);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
