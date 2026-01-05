@@ -41,6 +41,8 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
   const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
   const hashedOTP = await bcrypt.hash(otp, 10);
 
+  console.log("otp", otp);
+
   // Send SMS
   if (OTPSender === "sms") {
     await client.messages.create({

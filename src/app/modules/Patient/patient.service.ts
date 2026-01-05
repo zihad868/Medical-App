@@ -7,8 +7,28 @@ import prisma from "../../../shared/prisma";
 const getPatientProfile = async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: {
-      patient: true,
+    select: {
+      fullName: true,
+      gender: true,
+      dateOfBirth: true,
+      country: true,
+      city: true,
+      address: true,
+      profileImage: true,
+
+
+      phoneNumber: true,
+      status: true,
+      role: true,
+      referralCode: true,
+
+      patient: {
+        select: {
+          latitude: true,
+          longitude: true,
+          wallet: true,
+        },
+      },
     },
   });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
@@ -17,32 +37,72 @@ const getPatientProfile = async (userId: string) => {
 };
 
 const updatePatientProfile = async (userId: string, payload: any) => {
-  // Find the user first
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
-  // Update User and nested Patient (upsert)
   const updatedUser = await prisma.user.update({
     where: { id: userId },
     data: {
       ...(payload.fullName && { fullName: payload.fullName }),
       ...(payload.gender && { gender: payload.gender }),
-      ...(payload.dateOfBirth && { dateOfBirth: new Date(payload.dateOfBirth) }),
+      ...(payload.dateOfBirth && {
+        dateOfBirth: new Date(payload.dateOfBirth),
+      }),
       ...(payload.country && { country: payload.country }),
       ...(payload.city && { city: payload.city }),
       ...(payload.address && { address: payload.address }),
+      ...(payload.profileImage && { profileImage: payload.profileImage }),
+      ...(payload.profileCompleted !== undefined && {
+        profileCompleted: payload.profileCompleted,
+      }),
       role: UserRole.PATIENT,
-      profileCompleted: true,
       patient: {
         upsert: {
           create: {
-            latitude: payload.latitude !== undefined ? parseFloat(payload.latitude as any) : undefined,
-            longitude: payload.longitude !== undefined ? parseFloat(payload.longitude as any) : undefined,
+            latitude:
+              payload.latitude !== undefined
+                ? parseFloat(payload.latitude)
+                : undefined,
+            longitude:
+              payload.longitude !== undefined
+                ? parseFloat(payload.longitude)
+                : undefined,
           },
           update: {
-            ...(payload.latitude !== undefined && { latitude: parseFloat(payload.latitude as any) }),
-            ...(payload.longitude !== undefined && { longitude: parseFloat(payload.longitude as any) }),
+            ...(payload.latitude !== undefined && {
+              latitude: parseFloat(payload.latitude),
+            }),
+            ...(payload.longitude !== undefined && {
+              longitude: parseFloat(payload.longitude),
+            }),
           },
+        },
+      },
+    },
+
+    // 👇 RETURN ONLY REQUIRED FIELDS
+    select: {
+
+      fullName: true,
+      gender: true,
+      dateOfBirth: true,
+      country: true,
+      city: true,
+      address: true,
+      profileImage: true,
+
+      phoneNumber: true,
+      status: true,
+      role: true,
+      referralCode: true,
+
+    
+
+      patient: {
+        select: {
+          latitude: true,
+          longitude: true,
+          wallet: true,
         },
       },
     },
@@ -50,6 +110,7 @@ const updatePatientProfile = async (userId: string, payload: any) => {
 
   return updatedUser;
 };
+
 
 const getPopularDoctors = async (options: any, filters: any) => {
   const { page, limit, skip, sortBy, sortOrder } =

@@ -20,7 +20,7 @@ router.patch(
 
 router.get(
   "/profile",
-  auth(UserRole.PATIENT),
+  auth(),
   PatientController.getPatientProfile
 );
 
