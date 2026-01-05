@@ -21,7 +21,7 @@ router.patch(
 
 router.get(
   "/profile",
-  auth(UserRole.DOCTOR),
+  auth(),
   DoctorController.getDoctorProfile
 );
 
