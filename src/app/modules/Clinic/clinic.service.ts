@@ -23,7 +23,11 @@ const getClinicProfile = async (userId: string) => {
 };
 
 const updateClinicProfile = async (userId: string, payload: any) => {
-  // Update User
+  // 1️⃣ Check if user exists
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+
+  // 2️⃣ Update user & upsert clinic
   const updatedUser = await prisma.user.update({
     where: { id: userId },
     data: {
@@ -32,40 +36,70 @@ const updateClinicProfile = async (userId: string, payload: any) => {
       ...(payload.city && { city: payload.city }),
       ...(payload.address && { address: payload.address }),
       role: UserRole.CLINIC,
-      profileCompleted: true,
-    },
-  });
+      ...(payload.profileCompleted !== undefined && {
+        profileCompleted: payload.profileCompleted,
+      }),
 
-  // Upsert Clinic
-  await prisma.clinic.upsert({
-    where: { userId },
-    update: {
-      ...(payload.managerName && { managerName: payload.managerName }),
-      ...(payload.managerPhone && { managerPhone: payload.managerPhone }),
-      ...(payload.logo && { logo: payload.logo }),
-      ...(payload.clinicName && { clinicName: payload.clinicName }),
-      ...(payload.about && { about: payload.about }),
-      ...(payload.contactPhone && { contactPhone: payload.contactPhone }),
-      ...(payload.location && { location: payload.location }),
-      ...(payload.latitude && { latitude: payload.latitude }),
-      ...(payload.longitude && { longitude: payload.longitude }),
+      clinic: {
+        upsert: {
+          create: {
+            managerName: payload.managerName,
+            managerPhone: payload.managerPhone,
+            logo: payload.logo,
+            clinicName: payload.clinicName,
+            about: payload.about,
+            contactPhone: payload.contactPhone,
+            location: payload.location,
+            latitude: payload.latitude,
+            longitude: payload.longitude,
+          },
+          update: {
+            ...(payload.managerName && { managerName: payload.managerName }),
+            ...(payload.managerPhone && { managerPhone: payload.managerPhone }),
+            ...(payload.logo && { logo: payload.logo }),
+            ...(payload.clinicName && { clinicName: payload.clinicName }),
+            ...(payload.about && { about: payload.about }),
+            ...(payload.contactPhone && { contactPhone: payload.contactPhone }),
+            ...(payload.location && { location: payload.location }),
+            ...(payload.latitude && { latitude: payload.latitude }),
+            ...(payload.longitude && { longitude: payload.longitude }),
+          },
+        },
+      },
     },
-    create: {
-      userId,
-      managerName: payload.managerName,
-      managerPhone: payload.managerPhone,
-      logo: payload.logo,
-      clinicName: payload.clinicName,
-      about: payload.about,
-      contactPhone: payload.contactPhone,
-      location: payload.location,
-      latitude: payload.latitude,
-      longitude: payload.longitude,
+
+    // 3️⃣ RETURN ONLY REQUIRED FIELDS
+    select: {
+      fullName: true,
+      country: true,
+      city: true,
+      address: true,
+
+      phoneNumber: true,
+      status: true,
+      role: true,
+      referralCode: true,
+
+      clinic: {
+        select: {
+          managerName: true,
+          managerPhone: true,
+          logo: true,
+          clinicName: true,
+          about: true,
+          contactPhone: true,
+          location: true,
+          latitude: true,
+          longitude: true,
+        },
+      },
     },
   });
 
   return updatedUser;
 };
+
+
 
 // ClinicSpecialist CRUD
 const createClinicSpecialist = async (userId: string, payload: any) => {

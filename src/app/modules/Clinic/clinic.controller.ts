@@ -5,12 +5,36 @@ import catchAsync from "../../../shared/catchAsync";
 import pick from "../../../shared/pick";
 import sendResponse from "../../../shared/sendResponse";
 import { ClinicService } from "./clinic.service";
+import { fileUploadToS3 } from "../../../helpars/s3Bucket/fileUploadToS3";
 
 const updateClinicProfile = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
-  const payload = req.body;
+  let logoUrl = "";
 
-  const result = await ClinicService.updateClinicProfile(userId!, payload);
+  // Upload clinic logo if provided
+  if (req.file) {
+    const file = req.file;
+    const uploadedUrl = await fileUploadToS3(
+      "profile",
+      "clinic",
+      file.originalname,
+      file.mimetype,
+      file.path
+    );
+    logoUrl = uploadedUrl;
+  }
+
+  // Parse payload
+  let payload;
+  if (req.body.data) {
+    payload = JSON.parse(req.body.data);
+  } else {
+    payload = req.body;
+  }
+
+  const clinicData = { ...payload, ...(logoUrl && { logo: logoUrl }) };
+
+  const result = await ClinicService.updateClinicProfile(userId!, clinicData);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

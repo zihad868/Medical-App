@@ -4,13 +4,16 @@ import validateRequest from "../../middlewares/validateRequest";
 import { UserRole } from "@prisma/client";
 import { ClinicController } from "./clinic.controller";
 import { clinicValidation } from "./clinic.validation";
+import { s3Uploader } from "../../../helpars/s3Bucket/fileUploadToS3";
 
 const router = express.Router();
 
+const fileUpload = s3Uploader.single("companyLogo");
+
 router.patch(
-  "/profile",
-  auth(UserRole.CLINIC),
-  validateRequest(clinicValidation.updateClinicProfileValidationSchema),
+  "/update-info",
+  auth(),
+  fileUpload,
   ClinicController.updateClinicProfile
 );
 
