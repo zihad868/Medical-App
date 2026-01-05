@@ -131,7 +131,7 @@ export const getPopularDoctors = async (
 
   const { search, rating, consultFee, speciality, city, country } = filters;
 
-  console.log(search, rating, consultFee, speciality, city, country)
+  // console.log(search, rating, consultFee, speciality, city, country)
 
   // 1️⃣ Build Prisma WHERE conditions
   const andConditions: Prisma.UserWhereInput[] = [
