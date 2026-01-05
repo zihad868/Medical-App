@@ -1,8 +1,9 @@
-import { UserRole } from "@prisma/client";
+import { Prisma, UserRole } from "@prisma/client";
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
+import { IPaginationOptions } from "../../../interfaces/paginations";
 
 const getPatientProfile = async (userId: string) => {
   const user = await prisma.user.findUnique({
@@ -112,61 +113,147 @@ const updatePatientProfile = async (userId: string, payload: any) => {
 };
 
 
-const getPopularDoctors = async (options: any, filters: any) => {
-  const { page, limit, skip, sortBy, sortOrder } =
+interface DoctorFilters {
+  search?: string;        // name or speciality
+  rating?: number;        // minimum avg rating
+  consultFee?: number;    // max fee
+  city?: string;
+  country?: string;
+  speciality?: string;
+}
+
+export const getPopularDoctors = async (
+  filters: DoctorFilters,
+  options: IPaginationOptions
+) => {
+  const { page, skip, limit } =
     paginationHelpers.calculatePagination(options);
 
-  const { rating, consultFee, city, country } = filters;
+  const { search, rating, consultFee, speciality, city, country } = filters;
 
-  const doctors = await prisma.user.findMany({
-    where: {
-      role: UserRole.DOCTOR,
-      ...(city && { city }),
-      ...(country && { country }),
+  console.log(search, rating, consultFee, speciality, city, country)
+
+  // 1️⃣ Build Prisma WHERE conditions
+  const andConditions: Prisma.UserWhereInput[] = [
+    { role: UserRole.DOCTOR },
+  ];
+
+  if (city) {
+    andConditions.push({ city });
+  }
+
+  if (country) {
+    andConditions.push({ country });
+  }
+
+  if (consultFee) {
+    andConditions.push({
       doctor: {
-        ...(consultFee && { consultFee: { lte: consultFee } }),
+        consultFee: { lte: Number(consultFee) },
       },
-    },
+    });
+  }
+
+  if (speciality) {
+    andConditions.push({
+      doctor: {
+        speciality: {
+          contains: speciality,
+          mode: "insensitive",
+        },
+      },
+    });
+  }
+
+  if (search) {
+    andConditions.push({
+      OR: [
+        {
+          fullName: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          doctor: {
+            speciality: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  const whereConditions: Prisma.UserWhereInput = {
+    AND: andConditions,
+  };
+
+  // 2️⃣ Fetch doctors
+  const doctors = await prisma.user.findMany({
+    where: whereConditions,
     include: {
       doctor: true,
       ratingsReceived: {
         select: { rating: true },
       },
     },
-    skip,
-    take: limit,
-    orderBy: {
-      ratingsReceived: {
-        _count: sortOrder === "desc" ? "desc" : "asc",
-      },
-    },
   });
 
-  // Calculate average rating
-  const doctorsWithRating = doctors.map((doctor) => {
-    const ratings = doctor.ratingsReceived.map((r) => r.rating);
-    const avgRating = ratings.length
-      ? ratings.reduce((a, b) => a + b) / ratings.length
+  // 3️⃣ Calculate rating & weighted score
+  const doctorsWithRating = doctors.map((doc) => {
+    const ratings = doc.ratingsReceived.map((r) => r.rating);
+    const reviewCount = ratings.length;
+    const averageRating = reviewCount
+      ? ratings.reduce((a, b) => a + b, 0) / reviewCount
       : 0;
-    return { ...doctor, averageRating: avgRating };
+
+    return {
+      id: doc.id,
+      name: doc.fullName,
+      country: doc.country,
+      city: doc.city,
+      specialty: doc.doctor?.speciality,
+      experience: doc.doctor?.experience,
+      fee: doc.doctor?.consultFee,
+      profileImage: doc.profileImage,
+      rating: Number(averageRating.toFixed(1)),
+      reviewCount,
+      weightedScore: averageRating * Math.log(1 + reviewCount),
+    };
   });
 
-  // Filter by rating if provided
-  const filtered = rating
-    ? doctorsWithRating.filter((d) => d.averageRating >= rating)
+  // 4️⃣ Filter by minimum rating
+  const filteredDoctors = rating
+    ? doctorsWithRating.filter(
+        (d) => d.rating >= Number(rating)
+      )
     : doctorsWithRating;
 
-  const total = filtered.length;
+  // 5️⃣ Sort by popularity (weighted score)
+  const sortedDoctors = filteredDoctors.sort(
+    (a, b) => b.weightedScore - a.weightedScore
+  );
+
+  // 6️⃣ Pagination
+  const paginatedDoctors = sortedDoctors.slice(
+    skip,
+    skip + limit
+  );
 
   return {
     meta: {
       page,
       limit,
-      total,
+      total: filteredDoctors.length,
     },
-    data: filtered.slice(skip, skip + limit),
+    data: paginatedDoctors,
   };
 };
+
+
+
 
 const getNearestClinics = async (
   userLat: number,

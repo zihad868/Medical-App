@@ -56,9 +56,9 @@ const getPatientProfile = catchAsync(async (req: Request, res: Response) => {
 
 const getPopularDoctors = catchAsync(async (req: Request, res: Response) => {
   const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["rating", "consultFee", "city", "country"]);
+  const filters = pick(req.query, ["search", "rating", "consultFee", "city", "country", "speciality"]);
 
-  const result = await PatientService.getPopularDoctors(options, filters);
+  const result = await PatientService.getPopularDoctors(filters, options);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -67,6 +67,7 @@ const getPopularDoctors = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
+
 
 const getNearestClinics = catchAsync(async (req: Request, res: Response) => {
   const userLat = parseFloat(req.query.lat as string);

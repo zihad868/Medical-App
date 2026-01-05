@@ -26,13 +26,13 @@ router.get(
 
 router.get(
   "/doctors/popular",
-  auth(UserRole.PATIENT),
+  auth(),
   PatientController.getPopularDoctors
 );
 
 router.get(
   "/clinics/nearest",
-  auth(UserRole.PATIENT),
+  auth(),
   PatientController.getNearestClinics
 );
 

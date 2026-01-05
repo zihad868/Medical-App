@@ -27,14 +27,14 @@ router.get(
 
 router.post(
   "/working-hours",
-  auth(UserRole.DOCTOR),
+  auth(),
   validateRequest(doctorValidation.addWorkingHoursValidationSchema),
   DoctorController.addWorkingHours
 );
 
 router.get(
   "/appointments",
-  auth(UserRole.DOCTOR),
+  auth(),
   DoctorController.getAppointments
 );
 
