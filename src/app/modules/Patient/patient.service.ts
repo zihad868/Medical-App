@@ -5,6 +5,15 @@ import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 
+interface DoctorFilters {
+  search?: string;        // name or speciality
+  rating?: number;        // minimum avg rating
+  consultFee?: number;    // max fee
+  city?: string;
+  country?: string;
+  speciality?: string;
+}
+
 const getPatientProfile = async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -113,16 +122,7 @@ const updatePatientProfile = async (userId: string, payload: any) => {
 };
 
 
-interface DoctorFilters {
-  search?: string;        // name or speciality
-  rating?: number;        // minimum avg rating
-  consultFee?: number;    // max fee
-  city?: string;
-  country?: string;
-  speciality?: string;
-}
-
-export const getPopularDoctors = async (
+const getPopularDoctors = async (
   filters: DoctorFilters,
   options: IPaginationOptions
 ) => {
@@ -251,8 +251,6 @@ export const getPopularDoctors = async (
     data: paginatedDoctors,
   };
 };
-
-
 
 
 const getNearestClinics = async (
