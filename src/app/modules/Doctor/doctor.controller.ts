@@ -6,11 +6,34 @@ import pick from "../../../shared/pick";
 import sendResponse from "../../../shared/sendResponse";
 import { DoctorService } from "./doctor.service";
 
+import { fileUploadToS3 } from "../../../helpars/s3Bucket/fileUploadToS3";
+
 const updateDoctorProfile = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
-  const payload = req.body;
+  let profileImage = "";
 
-  const result = await DoctorService.updateDoctorProfile(userId!, payload);
+  if (req.file) {
+    const file = req.file;
+    const uploadedUrl = await fileUploadToS3(
+      "profile",
+      "doctor",
+      file.originalname,
+      file.mimetype,
+      file.path
+    );
+    profileImage = uploadedUrl;
+  }
+
+  let payload;
+  if (req.body.data) {
+     payload = JSON.parse(req.body.data);
+  } else {
+     payload = req.body;
+  }
+  
+  const doctorData = { ...payload, ...(profileImage && { profileImage }) };
+
+  const result = await DoctorService.updateDoctorProfile(userId!, doctorData);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

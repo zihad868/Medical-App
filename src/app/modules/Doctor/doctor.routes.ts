@@ -7,10 +7,15 @@ import { doctorValidation } from "./doctor.validation";
 
 const router = express.Router();
 
+import { s3Uploader } from "../../../helpars/s3Bucket/fileUploadToS3";
+
+const fileUpload = s3Uploader.single("profilePicture");
+
 router.patch(
-  "/profile",
-  auth(UserRole.DOCTOR),
-  validateRequest(doctorValidation.updateDoctorProfileValidationSchema),
+  "/profile-update",
+  auth(),
+  fileUpload,
+  // validateRequest(doctorValidation.updateDoctorProfileValidationSchema),
   DoctorController.updateDoctorProfile
 );
 

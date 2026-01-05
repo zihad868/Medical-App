@@ -21,6 +21,9 @@ const getDoctorProfile = async (userId: string) => {
 };
 
 const updateDoctorProfile = async (userId: string, payload: any) => {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+
   const updatedUser = await prisma.user.update({
     where: { id: userId },
     data: {
@@ -32,35 +35,79 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
       ...(payload.country && { country: payload.country }),
       ...(payload.city && { city: payload.city }),
       ...(payload.address && { address: payload.address }),
-      role: UserRole.DOCTOR,
-      profileCompleted: true,
-    },
-  });
+      ...(payload.profileImage && { profileImage: payload.profileImage }),
+      ...(payload.profileCompleted !== undefined && {
+        profileCompleted: payload.profileCompleted,
+      }),
 
-  // Upsert Doctor
-  await prisma.doctor.upsert({
-    where: { userId },
-    update: {
-      ...(payload.speciality && { speciality: payload.speciality }),
-      ...(payload.experience && { experience: payload.experience }),
-      ...(payload.licenseNumber && { licenseNumber: payload.licenseNumber }),
-      ...(payload.consultFee && { consultFee: payload.consultFee }),
-      ...(payload.clinicId && { clinicId: payload.clinicId }),
-      ...(payload.wallet !== undefined && { wallet: payload.wallet }),
+      role: UserRole.DOCTOR,
+
+      doctor: {
+        upsert: {
+          create: {
+            speciality: payload.speciality,
+            experience:
+              payload.experience !== undefined
+                ? Number(payload.experience)
+                : undefined,
+            licenseNumber: payload.licenseNumber,
+            consultFee:
+              payload.consultFee !== undefined
+                ? Number(payload.consultFee)
+                : undefined,
+            clinicId: payload.clinicId,
+          },
+          update: {
+            ...(payload.speciality && {
+              speciality: payload.speciality,
+            }),
+            ...(payload.experience !== undefined && {
+              experience: Number(payload.experience),
+            }),
+            ...(payload.licenseNumber && {
+              licenseNumber: payload.licenseNumber,
+            }),
+            ...(payload.consultFee !== undefined && {
+              consultFee: Number(payload.consultFee),
+            }),
+            ...(payload.clinicId && {
+              clinicId: payload.clinicId,
+            }),
+          },
+        },
+      },
     },
-    create: {
-      userId,
-      speciality: payload.speciality,
-      experience: payload.experience,
-      licenseNumber: payload.licenseNumber,
-      consultFee: payload.consultFee,
-      clinicId: payload.clinicId,
-      wallet: payload.wallet || 0,
+
+    // 👇 RETURN ONLY REQUIRED FIELDS (same pattern as patient)
+    select: {
+      fullName: true,
+      gender: true,
+      dateOfBirth: true,
+      country: true,
+      city: true,
+      address: true,
+      profileImage: true,
+
+      phoneNumber: true,
+      status: true,
+      role: true,
+      referralCode: true,
+
+      doctor: {
+        select: {
+          speciality: true,
+          experience: true,
+          licenseNumber: true,
+          consultFee: true,
+          clinicId: true,
+        },
+      },
     },
   });
 
   return updatedUser;
 };
+
 
 const addWorkingHours = async (userId: string, payload: any) => {
   const { day, slots, capacity } = payload;
