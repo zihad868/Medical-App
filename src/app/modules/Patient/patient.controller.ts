@@ -70,13 +70,14 @@ const getPopularDoctors = catchAsync(async (req: Request, res: Response) => {
 
 
 const getNearestClinics = catchAsync(async (req: Request, res: Response) => {
-  const userLat = parseFloat(req.query.lat as string);
-  const userLng = parseFloat(req.query.lng as string);
-  const options = pick(req.query, paginationFields);
+  const userId = req.user?.id;
+    const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, ["search", "rating", "consultFee", "city", "country", "speciality"]);
+
 
   const result = await PatientService.getNearestClinics(
-    userLat,
-    userLng,
+    userId!,
+    filters,
     options
   );
 
@@ -88,9 +89,23 @@ const getNearestClinics = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getClinicDetailsById = catchAsync(async (req: Request, res: Response) => {
+  const clinicUserId = req.params.clinicUserId;
+
+  const result = await PatientService.getClinicDetailsById(clinicUserId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Clinic details retrieved successfully",
+    data: result,
+  });
+});
+
 export const PatientController = {
   updatePatientProfile,
   getPatientProfile,
   getPopularDoctors,
   getNearestClinics,
+  getClinicDetailsById
 };

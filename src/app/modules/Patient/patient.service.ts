@@ -253,64 +253,234 @@ const getPopularDoctors = async (
 };
 
 
-const getNearestClinics = async (
-  userLat: number,
-  userLng: number,
-  options: any
-) => {
-  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+// const getNearestClinics = async (
+//   userId: string,
+//   filters: DoctorFilters,
+//   options: IPaginationOptions
+// ) => {
+//   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+//   const { search, city, country } = filters;
 
-  const clinics = await prisma.user.findMany({
-    where: { role: UserRole.CLINIC },
-    include: {
-      clinic: {
-        include: {
-          specialists: true,
-          insurances: true,
-          galleries: true,
+//   // 1️⃣ Get User Location
+//   const user = await prisma.user.findUnique({
+//     where: { id: userId },
+//     select: {
+//       patient: {
+//         select: {
+//           latitude: true,
+//           longitude: true,
+//         },
+//       },
+//     },
+//   });
+
+//   const userLat = user?.patient?.latitude || 0;
+//   const userLng = user?.patient?.longitude || 0;
+
+//   // 2️⃣ Build Prisma WHERE conditions for Clinics
+//   const andConditions: Prisma.UserWhereInput[] = [
+//     { role: UserRole.CLINIC },
+//   ];
+
+//   if (city) {
+//     andConditions.push({ city: { contains: city, mode: "insensitive" } });
+//   }
+
+//   if (country) {
+//     andConditions.push({ country: { contains: country, mode: "insensitive" } });
+//   }
+
+//   if (search) {
+//     andConditions.push({
+//       OR: [
+//         {
+//           clinic: {
+//             clinicName: {
+//               contains: search,
+//               mode: "insensitive",
+//             },
+//           },
+//         },
+//         {
+//           city: {
+//             contains: search,
+//             mode: "insensitive",
+//           },
+//         },
+//       ],
+//     });
+//   }
+
+//   const whereConditions: Prisma.UserWhereInput = {
+//     AND: andConditions,
+//   };
+
+//   // 3️⃣ Fetch all matching clinics (filtering applied DB-side)
+//   const clinics = await prisma.user.findMany({
+//     where: whereConditions,
+//     include: {
+//       clinic: {
+//         include: {
+//           specialists: true,
+//           insurances: true,
+//           galleries: true,
+//         },
+//       },
+//     },
+//   });
+
+//   // 4️⃣ Calculate distance and add doctor count
+//   const clinicsWithDetails = await Promise.all(
+//     clinics.map(async (clinic) => {
+//       const distance = calculateDistance(
+//         userLat,
+//         userLng,
+//         clinic.clinic?.latitude || 0,
+//         clinic.clinic?.longitude || 0
+//       );
+//       const doctorCount = await prisma.doctor.count({
+//         where: { clinicId: clinic.clinic?.id },
+//       });
+//       return {
+//         ...clinic,
+//         distance,
+//         doctorCount,
+//       };
+//     })
+//   );
+
+//   // 5️⃣ Sort by distance
+//   clinicsWithDetails.sort((a, b) => a.distance - b.distance);
+
+//   // 6️⃣ Pagination
+//   const paginatedClinics = clinicsWithDetails.slice(skip, skip + limit);
+
+//   return {
+//     meta: {
+//       page,
+//       limit,
+//       total: clinicsWithDetails.length,
+//     },
+//     data: paginatedClinics,
+//   };
+// };
+
+// Helper function to calculate distance
+
+const getNearestClinics = async (
+  userId: string,
+  filters: DoctorFilters,
+  options: IPaginationOptions
+) => {
+  const { page, limit, skip } =
+    paginationHelpers.calculatePagination(options);
+
+  const { search, city, country } = filters;
+
+  // 1️⃣ Get user location
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      patient: {
+        select: {
+          latitude: true,
+          longitude: true,
         },
       },
     },
-    skip,
-    take: limit,
   });
 
-  // Calculate distance and add doctor count
-  const clinicsWithDetails = await Promise.all(
-    clinics.map(async (clinic) => {
-      const distance = calculateDistance(
-        userLat,
-        userLng,
-        clinic.clinic?.latitude || 0,
-        clinic.clinic?.longitude || 0
-      );
-      const doctorCount = await prisma.doctor.count({
-        where: { clinicId: clinic.clinic?.id },
-      });
+  const userLat = user?.patient?.latitude ?? 0;
+  const userLng = user?.patient?.longitude ?? 0;
+
+  // 2️⃣ Build WHERE conditions
+  const andConditions: Prisma.UserWhereInput[] = [
+    { role: UserRole.CLINIC },
+  ];
+
+  if (city) {
+    andConditions.push({
+      city: { contains: city, mode: "insensitive" },
+    });
+  }
+
+  if (country) {
+    andConditions.push({
+      country: { contains: country, mode: "insensitive" },
+    });
+  }
+
+  if (search) {
+    andConditions.push({
+      clinic: {
+        clinicName: {
+          contains: search,
+          mode: "insensitive",
+        },
+      },
+    });
+  }
+
+  // 3️⃣ Fetch only required clinic data
+  const clinics = await prisma.user.findMany({
+    where: { AND: andConditions },
+    select: {
+      id: true,
+      clinic: {
+        select: {
+          id: true,
+          clinicName: true,
+          logo: true,
+          latitude: true,
+          longitude: true,
+          specialists: {
+            select: { id: true },
+          },
+        },
+      },
+    },
+  });
+
+  // 4️⃣ Calculate distance & specialist count
+  const clinicsWithDistance = clinics
+    .filter(c => c.clinic)
+    .map(c => {
+      const clinic = c.clinic!;
       return {
-        ...clinic,
-        distance,
-        doctorCount,
+        clinicUserId: c.id,
+        clinicId: clinic.id,
+        clinicName: clinic.clinicName,
+        logo: clinic.logo,
+        specialistCount: clinic.specialists.length,
+        distance: calculateDistance(
+          userLat,
+          userLng,
+          clinic.latitude || 0,
+          clinic.longitude || 0
+        ),
       };
-    })
+    });
+
+  // 5️⃣ Sort by nearest
+  clinicsWithDistance.sort((a, b) => a.distance - b.distance);
+
+  // 6️⃣ Pagination
+  const paginatedData = clinicsWithDistance.slice(
+    skip,
+    skip + limit
   );
-
-  // Sort by distance
-  clinicsWithDetails.sort((a, b) => a.distance - b.distance);
-
-  const total = clinicsWithDetails.length;
 
   return {
     meta: {
       page,
       limit,
-      total,
+      total: clinicsWithDistance.length,
     },
-    data: clinicsWithDetails.slice(skip, skip + limit),
+    data: paginatedData,
   };
 };
 
-// Helper function to calculate distance
+
 const calculateDistance = (
   lat1: number,
   lng1: number,
@@ -330,9 +500,76 @@ const calculateDistance = (
   return R * c;
 };
 
+const getClinicDetailsById = async (clinicUserId: string) => {
+  const clinicUser = await prisma.user.findUnique({
+    where: {
+      id: clinicUserId,
+      role: UserRole.CLINIC,
+    },
+    select: {
+      id: true,
+      phoneNumber: true,
+      fullName: true,
+      country: true,
+      city: true,
+      address: true,
+      profileImage: true,
+      clinic: {
+        select: {
+          id: true,
+          clinicName: true,
+          logo: true,
+          about: true,
+          contactPhone: true,
+          location: true,
+          latitude: true,
+          longitude: true,
+          specialists: {
+            select: { id: true },
+          },
+          insurances: true,
+          galleries: true,
+          createdAt: true,
+        },
+      },
+    },
+  });
+
+  if (!clinicUser || !clinicUser.clinic) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  }
+
+  const doctorCount = await prisma.doctor.count({
+    where: {
+      clinicId: clinicUser.clinic.id,
+    },
+  });
+
+  return {
+    clinicId: clinicUser.clinic.id,
+    clinicName: clinicUser.clinic.clinicName,
+    logo: clinicUser.clinic.logo,
+    phoneNumber: clinicUser.phoneNumber,
+    address: clinicUser.address,
+    location: clinicUser.clinic.location,
+    latitude: clinicUser.clinic.latitude,
+    longitude: clinicUser.clinic.longitude,
+    specialistCount: clinicUser.clinic.specialists.length,
+    doctorCount,
+    insurances: clinicUser.clinic.insurances,
+    galleries: clinicUser.clinic.galleries,
+    createdAt: clinicUser.clinic.createdAt,
+  };
+};
+
+
+
+
+
 export const PatientService = {
   updatePatientProfile,
   getPatientProfile,
   getPopularDoctors,
   getNearestClinics,
+  getClinicDetailsById,
 };

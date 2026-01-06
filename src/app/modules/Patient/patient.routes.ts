@@ -36,4 +36,10 @@ router.get(
   PatientController.getNearestClinics
 );
 
+router.get(
+  "/clinics/:clinicUserId",
+  auth(),
+  PatientController.getClinicDetailsById
+);
+
 export const PatientRoutes = router;

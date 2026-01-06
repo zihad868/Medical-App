@@ -7,12 +7,23 @@ import prisma from "../../../shared/prisma";
 const getClinicProfile = async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: {
+    select: {
+      id: true,
+      country: true,
+      city: true,
+      address: true,
+      phoneNumber: true,
       clinic: {
-        include: {
-          specialists: true,
-          insurances: true,
-          galleries: true,
+        select: {
+          managerName: true,
+          managerPhone: true,
+          logo: true,
+          clinicName: true,
+          about: true,
+          contactPhone: true,
+          location: true,
+          latitude: true,
+          longitude: true,
         },
       },
     },

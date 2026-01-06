@@ -18,14 +18,14 @@ router.patch(
 );
 
 router.get(
-  "/profile",
-  auth(UserRole.CLINIC),
+  "/info",
+  auth(),
   ClinicController.getClinicProfile
 );
 
 router.post(
   "/specialists",
-  auth(UserRole.CLINIC),
+  auth(),
   validateRequest(clinicValidation.createClinicSpecialistValidationSchema),
   ClinicController.createClinicSpecialist
 );
