@@ -22,7 +22,7 @@ const createRating = async (
     );
   }
 
-  return await prisma.rating.create({
+  return await prisma.doctorRating.create({
     data: {
       patientId,
       doctorId,
@@ -32,7 +32,7 @@ const createRating = async (
 };
 
 const getRatingsForDoctor = async (doctorId: string) => {
-  const ratings = await prisma.rating.findMany({
+  const ratings = await prisma.doctorRating.findMany({
     where: { doctorId },
     include: { patient: true },
   });
