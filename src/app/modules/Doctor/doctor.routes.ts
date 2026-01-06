@@ -31,6 +31,15 @@ router.post(
   DoctorController.addWorkingHours
 );
 
+
+router.get(
+  "/working-hours",
+  auth(),
+  DoctorController.getWorkingHoursByDay
+);
+
+
+
 router.get(
   "/appointments",
   auth(),

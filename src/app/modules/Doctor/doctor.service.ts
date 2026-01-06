@@ -125,18 +125,109 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
 };
 
 
-const addWorkingHours = async (userId: string, payload: any) => {
-  const { day, slots, capacity } = payload;
+const addWorkingHours = async (
+  userId: string,
+  payload: {
+    day: string;
+    slots: {
+      startTime: string;
+      endTime: string;
+      capacity: number;
+    }[];
+  }
+) => {
+  const doctor = await prisma.doctor.findUnique({
+    where: { userId },
+  });
 
-  return await prisma.workingHours.create({
-    data: {
-      doctorId: userId,
-      day,
-      slots,
-      capacity,
+  if (!doctor) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+  }
+
+  // 1️⃣ Upsert working day
+  const workingDay = await prisma.workingDay.upsert({
+    where: {
+      doctorId_day: {
+        doctorId: doctor.id,
+        day: payload.day as any,
+      },
+    },
+    create: {
+      doctorId: doctor.id,
+      day: payload.day as any,
+    },
+    update: {},
+  });
+
+  // 2️⃣ Remove existing slots (replace mode)
+  await prisma.workingSlot.deleteMany({
+    where: {
+      workingDayId: workingDay.id,
     },
   });
+
+  // 3️⃣ Create new slots
+  const slotsData = payload.slots.map(slot => ({
+    workingDayId: workingDay.id,
+    startTime: slot.startTime,
+    endTime: slot.endTime,
+    capacity: slot.capacity,
+  }));
+
+  await prisma.workingSlot.createMany({
+    data: slotsData,
+  });
+
+  return {
+    day: payload.day,
+    slots: slotsData,
+  };
 };
+
+const getWorkingHoursByDay = async (userId: string, day: string) => {
+  const doctor = await prisma.doctor.findUnique({
+    where: { userId },
+  });
+
+  if (!doctor) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+  }
+
+  const workingDay = await prisma.workingDay.findUnique({
+    where: {
+      doctorId_day: {
+        doctorId: doctor.id,
+        day: day as any,
+      },
+    },
+    include: {
+      slots: {
+        select: {
+          id: true,
+          startTime: true,
+          endTime: true,
+          capacity: true,
+        },
+        orderBy: {
+          startTime: "asc",
+        },
+      },
+    },
+  });
+
+  if (!workingDay) {
+    return {
+      day,
+      slots: [],
+    };
+  }
+
+  return {
+    day: workingDay.day,
+    slots: workingDay.slots,
+  };
+};
+
 
 const getAppointments = async (userId: string, options: any) => {
   const { page, limit, skip, sortBy, sortOrder } =
@@ -169,9 +260,12 @@ const getAppointments = async (userId: string, options: any) => {
   };
 };
 
+
+
 export const DoctorService = {
   updateDoctorProfile,
   getDoctorProfile,
   addWorkingHours,
   getAppointments,
+  getWorkingHoursByDay
 };

@@ -7,6 +7,7 @@ import sendResponse from "../../../shared/sendResponse";
 import { DoctorService } from "./doctor.service";
 
 import { fileUploadToS3 } from "../../../helpars/s3Bucket/fileUploadToS3";
+import ApiError from "../../../errors/ApiErrors";
 
 const updateDoctorProfile = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
@@ -56,19 +57,47 @@ const getDoctorProfile = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+
 const addWorkingHours = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.user?.id;
+  const userId = req.user.id;
   const payload = req.body;
 
-  const result = await DoctorService.addWorkingHours(userId!, payload);
+  const result = await DoctorService.addWorkingHours(userId, payload);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "Working hours added successfully",
+    message: "Working hours saved successfully",
     data: result,
   });
 });
+
+
+const getWorkingHoursByDay = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+  const { day } = req.query;
+  
+  console.log("-->",day);
+
+  if (!day) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Day is required");
+  }
+
+  const result = await DoctorService.getWorkingHoursByDay(
+    userId!,
+    day as string
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: `Working hours for ${day} retrieved successfully`,
+    data: result,
+  });
+});
+
+
 
 const getAppointments = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
@@ -88,5 +117,6 @@ export const DoctorController = {
   updateDoctorProfile,
   getDoctorProfile,
   addWorkingHours,
+  getWorkingHoursByDay,
   getAppointments,
 };
