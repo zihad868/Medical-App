@@ -111,7 +111,6 @@ const updateClinicProfile = async (userId: string, payload: any) => {
 };
 
 
-
 // ClinicSpecialist CRUD
 const createClinicSpecialist = async (userId: string, payload: any) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });

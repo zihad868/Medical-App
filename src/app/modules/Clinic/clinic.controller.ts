@@ -59,10 +59,10 @@ const getClinicProfile = catchAsync(async (req: Request, res: Response) => {
 
 const createClinicSpecialist = catchAsync(
   async (req: Request, res: Response) => {
-    const userId = req.user?.id;
+    const userId = req.user.id;
     const payload = req.body;
 
-    const result = await ClinicService.createClinicSpecialist(userId!, payload);
+    const result = await ClinicService.createClinicSpecialist(userId, payload);
 
     sendResponse(res, {
       statusCode: httpStatus.CREATED,

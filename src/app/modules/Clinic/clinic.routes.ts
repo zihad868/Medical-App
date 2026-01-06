@@ -26,45 +26,44 @@ router.get(
 router.post(
   "/specialists",
   auth(),
-  validateRequest(clinicValidation.createClinicSpecialistValidationSchema),
   ClinicController.createClinicSpecialist
 );
 
 router.get(
   "/specialists",
-  auth(UserRole.CLINIC),
+  auth(),
   ClinicController.getClinicSpecialists
 );
 
 router.post(
   "/insurances",
-  auth(UserRole.CLINIC),
+  auth(),
   validateRequest(clinicValidation.createClinicInsuranceValidationSchema),
   ClinicController.createClinicInsurance
 );
 
 router.get(
   "/insurances",
-  auth(UserRole.CLINIC),
+  auth(),
   ClinicController.getClinicInsurances
 );
 
 router.post(
   "/galleries",
-  auth(UserRole.CLINIC),
+  auth(),
   validateRequest(clinicValidation.createPhotoGalleryValidationSchema),
   ClinicController.createPhotoGallery
 );
 
 router.get(
   "/galleries",
-  auth(UserRole.CLINIC),
+  auth(),
   ClinicController.getPhotoGalleries
 );
 
 router.patch(
   "/bookings/status",
-  auth(UserRole.CLINIC),
+  auth(),
   validateRequest(clinicValidation.updateBookingStatusValidationSchema),
   ClinicController.updateBookingStatus
 );
