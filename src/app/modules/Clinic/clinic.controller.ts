@@ -57,21 +57,52 @@ const getClinicProfile = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const createClinicSpecialist = catchAsync(
-  async (req: Request, res: Response) => {
-    const userId = req.user.id;
-    const payload = req.body;
+const createClinicSpecialist = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  let imageUrl = "";
 
-    const result = await ClinicService.createClinicSpecialist(userId, payload);
-
-    sendResponse(res, {
-      statusCode: httpStatus.CREATED,
-      success: true,
-      message: "Clinic specialist created successfully",
-      data: result,
-    });
+  if (req.file) {
+    imageUrl = await fileUploadToS3(
+      "clinic",
+      "specialist",
+      req.file.originalname,
+      req.file.mimetype,
+      req.file.path
+    );
   }
-);
+
+  const bodyData = req.body.data ? JSON.parse(req.body.data) : req.body;
+
+  const payload = {
+    specialistDetails: bodyData.specialistDetails, // ✅ FIX
+    image: imageUrl,
+  };
+
+  const result = await ClinicService.createClinicSpecialist(userId, payload);
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Clinic specialist created successfully",
+    data: result,
+  });
+});
+
+
+const deleteClinicSpecialist = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  const specialistId = req.params.id;
+
+  const result = await ClinicService.deleteClinicSpecialist(userId, specialistId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Clinic specialist deleted successfully",
+    data: result,
+  });
+});
+
 
 const getClinicSpecialists = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
@@ -87,21 +118,35 @@ const getClinicSpecialists = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const createClinicInsurance = catchAsync(
-  async (req: Request, res: Response) => {
-    const userId = req.user?.id;
-    const payload = req.body;
+const createClinicInsurance = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  let imageUrl = "";
 
-    const result = await ClinicService.createClinicInsurance(userId!, payload);
-
-    sendResponse(res, {
-      statusCode: httpStatus.CREATED,
-      success: true,
-      message: "Clinic insurance created successfully",
-      data: result,
-    });
+  if (req.file) {
+    imageUrl = await fileUploadToS3(
+      "clinic",
+      "insurance",
+      req.file.originalname,
+      req.file.mimetype,
+      req.file.path
+    );
   }
-);
+
+  const payload = {
+    insuranceDetails: req.body.data,
+    image: imageUrl,
+  };
+
+  const result = await ClinicService.createClinicInsurance(userId, payload);
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Clinic insurance created successfully",
+    data: result,
+  });
+});
+
 
 const getClinicInsurances = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
@@ -117,19 +162,47 @@ const getClinicInsurances = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const createPhotoGallery = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.user?.id;
-  const payload = req.body;
 
-  const result = await ClinicService.createPhotoGallery(userId!, payload);
+const deleteClinicInsurance = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  const insuranceId = req.params.id;
+
+  const result = await ClinicService.deleteClinicInsurance(userId, insuranceId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Clinic insurance deleted successfully",
+    data: result,
+  });
+});
+
+const createPhotoGallery = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  let imageUrl = "";
+
+  if (req.file) {
+    imageUrl = await fileUploadToS3(
+      "clinic",
+      "gallery",
+      req.file.originalname,
+      req.file.mimetype,
+      req.file.path
+    );
+  }
+
+  const result = await ClinicService.createPhotoGallery(userId, {
+    image: imageUrl,
+  });
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
-    message: "Photo gallery created successfully",
+    message: "Photo added successfully",
     data: result,
   });
 });
+
 
 const getPhotoGalleries = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
@@ -141,6 +214,20 @@ const getPhotoGalleries = catchAsync(async (req: Request, res: Response) => {
     statusCode: httpStatus.OK,
     success: true,
     message: "Photo galleries retrieved successfully",
+    data: result,
+  });
+});
+
+const deletePhotoGallery = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  const galleryId = req.params.id;
+
+  const result = await ClinicService.deletePhotoGallery(userId, galleryId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Photo gallery deleted successfully",
     data: result,
   });
 });
@@ -170,7 +257,10 @@ export const ClinicController = {
   getClinicSpecialists,
   createClinicInsurance,
   getClinicInsurances,
+  deleteClinicSpecialist,
+  deleteClinicInsurance,
   createPhotoGallery,
   getPhotoGalleries,
+  deletePhotoGallery,
   updateBookingStatus,
 };

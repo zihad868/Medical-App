@@ -111,16 +111,41 @@ const updateClinicProfile = async (userId: string, payload: any) => {
 };
 
 
-// ClinicSpecialist CRUD
-const createClinicSpecialist = async (userId: string, payload: any) => {
+
+const createClinicSpecialist = async (
+  userId: string,
+  payload: {
+    specialistDetails: string;
+    image: string;
+  }
+) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
-  return await prisma.clinicSpecialist.create({
+  console.log(payload.specialistDetails); 
+  console.log(payload.image);
+
+  return prisma.clinicSpecialist.create({
     data: {
       clinicId: clinic.id,
-      ...payload,
+      specialistDetails: payload.specialistDetails,
+      image: payload.image,
     },
+  });
+};
+
+
+const deleteClinicSpecialist = async (userId: string, specialistId: string) => {
+  const clinic = await prisma.clinic.findUnique({ where: { userId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  const specialist = await prisma.clinicSpecialist.findUnique({
+    where: { id: specialistId },
+  });
+  if (!specialist) throw new ApiError(httpStatus.NOT_FOUND, "Specialist not found");
+
+  return await prisma.clinicSpecialist.delete({
+    where: { id: specialistId },
   });
 };
 
@@ -198,6 +223,20 @@ const getClinicInsurances = async (userId: string, options: any) => {
   };
 };
 
+const deleteClinicInsurance = async (userId: string, insuranceId: string) => {
+  const clinic = await prisma.clinic.findUnique({ where: { userId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  const insurance = await prisma.clinicInsurance.findUnique({
+    where: { id: insuranceId },
+  });
+  if (!insurance) throw new ApiError(httpStatus.NOT_FOUND, "Insurance not found");
+
+  return await prisma.clinicInsurance.delete({
+    where: { id: insuranceId },
+  });
+};
+
 const createPhotoGallery = async (userId: string, payload: any) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
@@ -240,6 +279,20 @@ const getPhotoGalleries = async (userId: string, options: any) => {
   };
 };
 
+const deletePhotoGallery = async (userId: string, galleryId: string) => {
+  const clinic = await prisma.clinic.findUnique({ where: { userId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  const gallery = await prisma.photoGallery.findUnique({
+    where: { id: galleryId },
+  });
+  if (!gallery) throw new ApiError(httpStatus.NOT_FOUND, "Gallery not found");
+
+  return await prisma.photoGallery.delete({
+    where: { id: galleryId },
+  });
+};
+
 const updateBookingStatus = async (
   userId: string,
   bookingId: string,
@@ -267,5 +320,8 @@ export const ClinicService = {
   getClinicInsurances,
   createPhotoGallery,
   getPhotoGalleries,
+  deletePhotoGallery,
   updateBookingStatus,
+  deleteClinicSpecialist,
+  deleteClinicInsurance,
 };

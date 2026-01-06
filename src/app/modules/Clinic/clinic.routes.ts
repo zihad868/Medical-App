@@ -9,6 +9,7 @@ import { s3Uploader } from "../../../helpars/s3Bucket/fileUploadToS3";
 const router = express.Router();
 
 const fileUpload = s3Uploader.single("companyLogo");
+const imageUpload = s3Uploader.single("image");
 
 router.patch(
   "/update-info",
@@ -26,6 +27,7 @@ router.get(
 router.post(
   "/specialists",
   auth(),
+  imageUpload,
   ClinicController.createClinicSpecialist
 );
 
@@ -35,10 +37,16 @@ router.get(
   ClinicController.getClinicSpecialists
 );
 
+router.delete(
+  "/specialists/:id",
+  auth(),
+  ClinicController.deleteClinicSpecialist
+);
+
 router.post(
   "/insurances",
   auth(),
-  validateRequest(clinicValidation.createClinicInsuranceValidationSchema),
+  imageUpload,
   ClinicController.createClinicInsurance
 );
 
@@ -48,10 +56,15 @@ router.get(
   ClinicController.getClinicInsurances
 );
 
+router.delete(
+  "/insurances/:id",
+  auth(),
+  ClinicController.deleteClinicInsurance
+);
 router.post(
   "/galleries",
   auth(),
-  validateRequest(clinicValidation.createPhotoGalleryValidationSchema),
+  imageUpload,
   ClinicController.createPhotoGallery
 );
 
@@ -61,10 +74,15 @@ router.get(
   ClinicController.getPhotoGalleries
 );
 
+router.delete(
+  "/galleries/:id",
+  auth(),
+  ClinicController.deletePhotoGallery
+);
+
 router.patch(
   "/bookings/status",
   auth(),
-  validateRequest(clinicValidation.updateBookingStatusValidationSchema),
   ClinicController.updateBookingStatus
 );
 
