@@ -218,3 +218,10 @@
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/galleries","service":"default-service-name","timestamp":"2026-01-06 12:10:35"}
 {"level":"info","message":"Incoming request: DELETE /api/v1/clinic/galleries/cmk26wvsq0001tcb4wk0qcgg0","service":"default-service-name","timestamp":"2026-01-06 12:11:11"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/galleries","service":"default-service-name","timestamp":"2026-01-06 12:11:16"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-01-06 12:35:44"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/doctor/profile-update","service":"default-service-name","timestamp":"2026-01-06 12:36:05"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/doctor/profile-update","service":"default-service-name","timestamp":"2026-01-06 12:36:29"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/doctor/profile-update","service":"default-service-name","timestamp":"2026-01-06 12:37:23"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/nearest","service":"default-service-name","timestamp":"2026-01-06 12:38:32"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/doctor/profile-update","service":"default-service-name","timestamp":"2026-01-06 12:38:49"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-06 12:40:25"}

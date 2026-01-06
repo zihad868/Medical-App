@@ -25,13 +25,11 @@ const getPatientProfile = async (userId: string) => {
       city: true,
       address: true,
       profileImage: true,
-
-
       phoneNumber: true,
       status: true,
       role: true,
       referralCode: true,
-
+      profileCompleted: true,
       patient: {
         select: {
           latitude: true,
