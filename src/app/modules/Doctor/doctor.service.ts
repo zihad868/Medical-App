@@ -133,6 +133,7 @@ const addWorkingHours = async (
       startTime: string;
       endTime: string;
       capacity: number;
+      isActive: boolean;
     }[];
   }
 ) => {
@@ -172,6 +173,7 @@ const addWorkingHours = async (
     startTime: slot.startTime,
     endTime: slot.endTime,
     capacity: slot.capacity,
+    isActive: slot.isActive,
   }));
 
   await prisma.workingSlot.createMany({
@@ -259,7 +261,6 @@ const getAppointments = async (userId: string, options: any) => {
     data: appointments,
   };
 };
-
 
 
 export const DoctorService = {
