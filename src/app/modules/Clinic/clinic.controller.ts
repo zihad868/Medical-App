@@ -132,8 +132,10 @@ const createClinicInsurance = catchAsync(async (req, res) => {
     );
   }
 
+  const bodyData = req.body.data ? JSON.parse(req.body.data) : req.body;
+
   const payload = {
-    insuranceDetails: req.body.data,
+    insuranceDetails: bodyData.insuranceDetails,
     image: imageUrl,
   };
 

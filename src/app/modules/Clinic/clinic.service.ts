@@ -122,8 +122,6 @@ const createClinicSpecialist = async (
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
-  console.log(payload.specialistDetails); 
-  console.log(payload.image);
 
   return prisma.clinicSpecialist.create({
     data: {
@@ -144,7 +142,7 @@ const deleteClinicSpecialist = async (userId: string, specialistId: string) => {
   });
   if (!specialist) throw new ApiError(httpStatus.NOT_FOUND, "Specialist not found");
 
-  return await prisma.clinicSpecialist.delete({
+  await prisma.clinicSpecialist.delete({
     where: { id: specialistId },
   });
 };
@@ -181,14 +179,18 @@ const getClinicSpecialists = async (userId: string, options: any) => {
 
 // Similar for ClinicInsurance and PhotoGallery
 
-const createClinicInsurance = async (userId: string, payload: any) => {
+const createClinicInsurance = async (userId: string, payload: {
+  insuranceDetails: string;
+  image: string;
+}) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
   return await prisma.clinicInsurance.create({
     data: {
       clinicId: clinic.id,
-      ...payload,
+      insuranceDetails: payload.insuranceDetails,
+      image: payload.image,
     },
   });
 };
@@ -232,7 +234,7 @@ const deleteClinicInsurance = async (userId: string, insuranceId: string) => {
   });
   if (!insurance) throw new ApiError(httpStatus.NOT_FOUND, "Insurance not found");
 
-  return await prisma.clinicInsurance.delete({
+  await prisma.clinicInsurance.delete({
     where: { id: insuranceId },
   });
 };
@@ -241,10 +243,11 @@ const createPhotoGallery = async (userId: string, payload: any) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
+
   return await prisma.photoGallery.create({
     data: {
       clinicId: clinic.id,
-      ...payload,
+      image: payload.image,
     },
   });
 };
@@ -288,7 +291,7 @@ const deletePhotoGallery = async (userId: string, galleryId: string) => {
   });
   if (!gallery) throw new ApiError(httpStatus.NOT_FOUND, "Gallery not found");
 
-  return await prisma.photoGallery.delete({
+  await prisma.photoGallery.delete({
     where: { id: galleryId },
   });
 };
