@@ -106,7 +106,7 @@ const verifyUserByOTP = async (phoneNumber: string, otp: string) => {
     data: { accessToken, refreshToken },
   });
 
-  return { accessToken, refreshToken };
+  return { accessToken, refreshToken, profileCompleted: user.profileCompleted, role: user.role };
 };
 
 // Refresh access token using refresh token
