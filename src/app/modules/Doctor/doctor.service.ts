@@ -63,12 +63,12 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
           create: {
             speciality: payload.speciality,
             experience:
-              payload.experience !== undefined
-                ? Number(payload.experience)
+              payload.experience
+                ? (payload.experience)
                 : undefined,
             licenseNumber: payload.licenseNumber,
             consultFee:
-              payload.consultFee !== undefined
+              payload.consultFee
                 ? Number(payload.consultFee)
                 : undefined,
             clinicId: payload.clinicId,
@@ -77,8 +77,8 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
             ...(payload.speciality && {
               speciality: payload.speciality,
             }),
-            ...(payload.experience !== undefined && {
-              experience: Number(payload.experience),
+            ...(payload.experience  && {
+              experience: (payload.experience),
             }),
             ...(payload.licenseNumber && {
               licenseNumber: payload.licenseNumber,

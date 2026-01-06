@@ -27,6 +27,16 @@ enum BookingStatus {
   COMPLETE
 }
 
+enum WeekDay {
+  SUNDAY
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+}
+
 model User {
   id String @id @default(cuid())
 
@@ -53,8 +63,8 @@ model User {
   clinic             Clinic?
   referralsGiven     Referral[] @relation("Referrer")
   referralsReceived  Referral[] @relation("Referred")
-  ratingsGiven       Rating[] @relation("PatientRating")
-  ratingsReceived    Rating[] @relation("DoctorRating")
+  ratingsGiven       DoctorRating[] @relation("PatientRating")
+  ratingsReceived    DoctorRating[] @relation("DoctorRating")
   bookingsAsPatient  BookingAppointment[] @relation("PatientBooking")
   bookingsAsDoctor   BookingAppointment[] @relation("DoctorBooking")
   bookingsAsClinic   BookingAppointment[] @relation("ClinicBooking")
@@ -104,9 +114,49 @@ model Doctor {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  workingDays WorkingDay[]
+
   @@index([clinicId])
   @@map("doctors")
 }
+
+
+
+model WorkingDay {
+  id        String   @id @default(cuid())
+  doctorId  String
+  day       WeekDay
+  isActive  Boolean  @default(true)
+
+  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  slots     WorkingSlot[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([doctorId, day])
+  @@map("working_days")
+}
+
+
+model WorkingSlot {
+  id           String   @id @default(cuid())
+  workingDayId String
+
+  startTime    String   // "10:00"
+  endTime      String   // "13:00"
+  capacity     Int
+  isActive     Boolean  @default(true)
+
+  workingDay   WorkingDay @relation(fields: [workingDayId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("working_slots")
+}
+
+
 
 model Clinic {
   id String @id @default(cuid())
@@ -198,7 +248,7 @@ model Referral {
   @@map("referrals")
 }
 
-model Rating {
+model DoctorRating {
   id String @id @default(cuid())
 
   rating Float

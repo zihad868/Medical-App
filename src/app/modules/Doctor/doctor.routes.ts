@@ -28,7 +28,6 @@ router.get(
 router.post(
   "/working-hours",
   auth(),
-  validateRequest(doctorValidation.addWorkingHoursValidationSchema),
   DoctorController.addWorkingHours
 );
 
