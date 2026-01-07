@@ -620,27 +620,27 @@ const getClinicDoctors = async (
       doctor: {
         include: {
           clinic: {
-            include: {
-              galleries: {
-                select: {
-                  image: true,
-                },
-              },
-            },
+            // include: {
+            //   galleries: {
+            //     select: {
+            //       image: true,
+            //     },
+            //   },
+            // },
           },
-          workingDays: {
-            select: {
-              day: true,
-              slots: {
-                select: {
-                  startTime: true,
-                  endTime: true,
-                  capacity: true,
-                  isActive: true,
-                }
-              }
-            }
-          }
+          // workingDays: {
+          //   select: {
+          //     day: true,
+          //     slots: {
+          //       select: {
+          //         startTime: true,
+          //         endTime: true,
+          //         capacity: true,
+          //         isActive: true,
+          //       }
+          //     }
+          //   }
+          // }
         },
       },
       ratingsReceived: { select: { rating: true } },
@@ -667,11 +667,11 @@ const getClinicDoctors = async (
       
       clinicName: doc.doctor?.clinic?.clinicName,
       clinicLogo: doc.doctor?.clinic?.logo,
-      clinicPhoto: doc.doctor?.clinic?.galleries,
+      // clinicPhoto: doc.doctor?.clinic?.galleries,
       rating: Number(averageRating.toFixed(1)), // include in response
       reviewCount,
-      schedule: doc.doctor?.workingDays,
-      about: doc.doctor?.about,
+      // schedule: doc.doctor?.workingDays,
+      // about: doc.doctor?.about,
       clinicId: doc.doctor?.clinicId,
       doctorId: doc.doctor?.id,
     };
