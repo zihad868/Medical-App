@@ -617,7 +617,32 @@ const getClinicDoctors = async (
   const doctors = await prisma.user.findMany({
     where: whereConditions,
     include: {
-      doctor: { include: { clinic: true } },
+      doctor: {
+        include: {
+          clinic: {
+            include: {
+              galleries: {
+                select: {
+                  image: true,
+                },
+              },
+            },
+          },
+          workingDays: {
+            select: {
+              day: true,
+              slots: {
+                select: {
+                  startTime: true,
+                  endTime: true,
+                  capacity: true,
+                  isActive: true,
+                }
+              }
+            }
+          }
+        },
+      },
       ratingsReceived: { select: { rating: true } },
     },
   });
@@ -637,13 +662,15 @@ const getClinicDoctors = async (
       city: doc.city,
       specialty: doc.doctor?.speciality,
       experience: doc.doctor?.experience,
-      fee: doc.doctor?.consultFee,
+      consultFee: doc.doctor?.consultFee,
       profileImage: doc.profileImage,
       clinicName: doc.doctor?.clinic?.clinicName,
       clinicLogo: doc.doctor?.clinic?.logo,
-      
+      clinicPhoto: doc.doctor?.clinic?.galleries,
       rating: Number(averageRating.toFixed(1)), // include in response
       reviewCount,
+      schedule: doc.doctor?.workingDays,
+      about: doc.doctor?.about,
     };
   });
 
