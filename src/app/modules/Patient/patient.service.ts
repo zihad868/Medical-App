@@ -723,6 +723,7 @@ const getDoctor = async (doctorId: string) => {
               day: true,
               slots: {
                 select: {
+                  id: true,
                   startTime: true,
                   endTime: true,
                   capacity: true,

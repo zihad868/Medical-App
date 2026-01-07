@@ -151,6 +151,8 @@ model WorkingSlot {
 
   workingDay   WorkingDay @relation(fields: [workingDayId], references: [id], onDelete: Cascade)
 
+  appointments BookingAppointment[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -279,8 +281,10 @@ model BookingAppointment {
   patientId String
   patient   User @relation("PatientBooking", fields: [patientId], references: [id])
 
-  date String
-  time String
+  workingSlotId String
+  workingSlot   WorkingSlot @relation(fields: [workingSlotId], references: [id], onDelete: Cascade)
+  
+  consultDate  DateTime
   serialNumber Int
   status BookingStatus @default(PENDING)
 
@@ -290,7 +294,6 @@ model BookingAppointment {
   @@index([clinicId])
   @@index([doctorId])
   @@index([patientId])
-  @@index([date])
   @@index([status])
   @@map("booking_appointments")
 }
