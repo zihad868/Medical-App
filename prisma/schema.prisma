@@ -23,6 +23,8 @@ enum UserStatus {
 
 enum BookingStatus {
   PENDING
+  CANCELLED
+  CONFIRMED
   INPROGRESS
   COMPLETE
 }
