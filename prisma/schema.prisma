@@ -279,7 +279,7 @@ model BookingAppointment {
   patientId String
   patient   User @relation("PatientBooking", fields: [patientId], references: [id])
 
-  date DateTime
+  date String
   time String
   serialNumber Int
   status BookingStatus @default(PENDING)

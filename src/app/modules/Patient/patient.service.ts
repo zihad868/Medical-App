@@ -664,6 +664,7 @@ const getClinicDoctors = async (
       experience: doc.doctor?.experience,
       consultFee: doc.doctor?.consultFee,
       profileImage: doc.profileImage,
+      
       clinicName: doc.doctor?.clinic?.clinicName,
       clinicLogo: doc.doctor?.clinic?.logo,
       clinicPhoto: doc.doctor?.clinic?.galleries,
@@ -671,6 +672,8 @@ const getClinicDoctors = async (
       reviewCount,
       schedule: doc.doctor?.workingDays,
       about: doc.doctor?.about,
+      clinicId: doc.doctor?.clinicId,
+      doctorId: doc.doctor?.id,
     };
   });
 
