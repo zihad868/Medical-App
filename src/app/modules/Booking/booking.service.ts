@@ -26,8 +26,8 @@ const createBooking = async (patientId: string, payload: any) => {
   const existingBookings = await prisma.bookingAppointment.count({
     where: {
       doctorId,
-      date: new Date(date),
-      time,
+      // date: new Date(date),
+      // time,
       status: { in: [BookingStatus.PENDING, BookingStatus.INPROGRESS] },
     },
   });
@@ -37,22 +37,22 @@ const createBooking = async (patientId: string, payload: any) => {
 
   // Get serial number
   const lastBooking = await prisma.bookingAppointment.findFirst({
-    where: { doctorId, date: new Date(date), time },
+    // where: { doctorId, date: new Date(date), time },
     orderBy: { serialNumber: "desc" },
   });
   const serialNumber = lastBooking ? lastBooking.serialNumber + 1 : 1;
 
-  return await prisma.bookingAppointment.create({
-    data: {
-      clinicId,
-      doctorId,
-      patientId,
-      date: new Date(date),
-      time,
-      serialNumber,
-      status: BookingStatus.PENDING,
-    },
-  });
+  // return await prisma.bookingAppointment.create({
+  //   data: {
+  //     clinicId,
+  //     doctorId,
+  //     patientId,
+  //     // date: new Date(date),
+  //     // time,
+  //     serialNumber,
+  //     status: BookingStatus.PENDING,
+  //   },
+  // });
 };
 
 const getBookings = async (userId: string, role: string, options: any) => {
