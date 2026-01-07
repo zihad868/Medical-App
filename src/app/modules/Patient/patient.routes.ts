@@ -42,4 +42,10 @@ router.get(
   PatientController.getClinicDetailsById
 );
 
+router.get(
+  "/get-clinic-doctors/:clinicUserId",
+  auth(),
+  PatientController.getClinicDoctors
+);
+
 export const PatientRoutes = router;

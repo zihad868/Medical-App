@@ -566,6 +566,107 @@ const getClinicDetailsById = async (clinicUserId: string) => {
 };
 
 
+const getClinicDoctors = async (
+  clinicUserId: string,
+  filters: DoctorFilters,
+  options: IPaginationOptions
+) => {
+  const { page, skip, limit } = paginationHelpers.calculatePagination(options);
+  const { search, rating, consultFee, speciality } = filters;
+
+  // 1️⃣ Get Clinic ID from User ID
+  const clinicUser = await prisma.user.findUnique({
+    where: { id: clinicUserId, role: UserRole.CLINIC },
+    include: { clinic: true },
+  });
+
+  if (!clinicUser || !clinicUser.clinic) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  }
+
+  const clinicId = clinicUser.clinic.id;
+
+  // 2️⃣ Build Prisma WHERE conditions
+  const andConditions: Prisma.UserWhereInput[] = [
+    { role: UserRole.DOCTOR },
+    { doctor: { clinicId } },
+  ];
+
+  if (consultFee) {
+    andConditions.push({ doctor: { consultFee: { lte: Number(consultFee) } } });
+  }
+
+  if (speciality) {
+    andConditions.push({
+      doctor: { speciality: { contains: speciality, mode: "insensitive" } },
+    });
+  }
+
+  if (search) {
+    andConditions.push({
+      OR: [
+        { fullName: { contains: search, mode: "insensitive" } },
+        { doctor: { speciality: { contains: search, mode: "insensitive" } } },
+      ],
+    });
+  }
+
+  const whereConditions: Prisma.UserWhereInput = { AND: andConditions };
+
+  // 3️⃣ Fetch doctors
+  const doctors = await prisma.user.findMany({
+    where: whereConditions,
+    include: {
+      doctor: { include: { clinic: true } },
+      ratingsReceived: { select: { rating: true } },
+    },
+  });
+
+  // 4️⃣ Calculate average rating
+  const doctorsWithRating = doctors.map((doc) => {
+    const ratings = doc.ratingsReceived.map((r) => r.rating);
+    const reviewCount = ratings.length;
+    const averageRating = reviewCount
+      ? ratings.reduce((a, b) => a + b, 0) / reviewCount
+      : 0;
+
+    return {
+      id: doc.id,
+      name: doc.fullName,
+      country: doc.country,
+      city: doc.city,
+      specialty: doc.doctor?.speciality,
+      experience: doc.doctor?.experience,
+      fee: doc.doctor?.consultFee,
+      profileImage: doc.profileImage,
+      clinicName: doc.doctor?.clinic?.clinicName,
+      clinicLogo: doc.doctor?.clinic?.logo,
+      
+      rating: Number(averageRating.toFixed(1)), // include in response
+      reviewCount,
+    };
+  });
+
+  // 5️⃣ Filter by minimum rating
+  const filteredDoctors = rating
+    ? doctorsWithRating.filter((d) => d.rating >= Number(rating))
+    : doctorsWithRating;
+
+  // 6️⃣ Sort by average rating high → low
+  const sortedDoctors = filteredDoctors.sort((a, b) => b.rating - a.rating);
+
+  // 7️⃣ Pagination
+  const paginatedDoctors = sortedDoctors.slice(skip, skip + limit);
+
+  return {
+    meta: {
+      page,
+      limit,
+      total: filteredDoctors.length,
+    },
+    data: paginatedDoctors,
+  };
+};
 
 
 
@@ -575,4 +676,5 @@ export const PatientService = {
   getPopularDoctors,
   getNearestClinics,
   getClinicDetailsById,
+  getClinicDoctors,
 };

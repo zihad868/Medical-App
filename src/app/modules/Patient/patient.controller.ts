@@ -102,10 +102,35 @@ const getClinicDetailsById = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getClinicDoctors = catchAsync(async (req: Request, res: Response) => {
+  const { clinicUserId } = req.params;
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, [
+    "search",
+    "rating",
+    "consultFee",
+    "speciality",
+  ]);
+
+  const result = await PatientService.getClinicDoctors(
+    clinicUserId,
+    filters,
+    options
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Clinic doctors retrieved successfully",
+    data: result,
+  });
+});
+
 export const PatientController = {
   updatePatientProfile,
   getPatientProfile,
   getPopularDoctors,
   getNearestClinics,
-  getClinicDetailsById
+  getClinicDetailsById,
+  getClinicDoctors,
 };

@@ -307,3 +307,9 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-07 12:06:00"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/nearest","service":"default-service-name","timestamp":"2026-01-07 12:06:14"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/nearest","service":"default-service-name","timestamp":"2026-01-07 12:16:52"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-07 12:26:52"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-07 12:36:30"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk0oplhm0000tckcpvcrwrd8?page=1&limit=0","service":"default-service-name","timestamp":"2026-01-07 12:37:33"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk0oplhm0000tckcpvcrwrd8?page=1&limit=10","service":"default-service-name","timestamp":"2026-01-07 12:37:42"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-07 12:40:59"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-07 12:44:40"}

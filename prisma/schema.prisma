@@ -103,6 +103,7 @@ model Doctor {
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  about          String?
   speciality     String?
   experience     String?
   licenseNumber  String?
