@@ -319,3 +319,5 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-07 14:49:58"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-07 14:50:16"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-07 14:55:04"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-07 15:03:17"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-07 15:10:30"}

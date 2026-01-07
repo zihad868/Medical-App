@@ -126,6 +126,20 @@ const getClinicDoctors = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+const getDoctor = catchAsync(async (req: Request, res: Response) => {
+  const doctorId = req.params.doctorId;
+
+  const result = await PatientService.getDoctor(doctorId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Doctor details retrieved successfully",
+    data: result,
+  });
+});
+
 export const PatientController = {
   updatePatientProfile,
   getPatientProfile,
@@ -133,4 +147,5 @@ export const PatientController = {
   getNearestClinics,
   getClinicDetailsById,
   getClinicDoctors,
+  getDoctor
 };

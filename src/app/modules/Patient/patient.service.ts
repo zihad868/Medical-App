@@ -699,6 +699,85 @@ const getClinicDoctors = async (
 };
 
 
+const getDoctor = async (doctorId: string) => {
+  // 1️⃣ Fetch doctor user
+  const doctorUser = await prisma.user.findFirst({
+    where: {
+      role: UserRole.DOCTOR,
+      doctor: {
+        id: doctorId,
+      },
+    },
+    include: {
+      doctor: {
+        include: {
+          clinic: {
+            include: {
+              galleries: {
+                select: { image: true },
+              },
+            },
+          },
+          workingDays: {
+            select: {
+              day: true,
+              slots: {
+                select: {
+                  startTime: true,
+                  endTime: true,
+                  capacity: true,
+                  isActive: true,
+                },
+              },
+            },
+          },
+        },
+      },
+      ratingsReceived: {
+        select: { rating: true },
+      },
+    },
+  });
+
+  if (!doctorUser || !doctorUser.doctor) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+  }
+
+  // 2️⃣ Calculate rating
+  const ratings = doctorUser.ratingsReceived.map((r) => r.rating);
+  const reviewCount = ratings.length;
+  const averageRating = reviewCount
+    ? ratings.reduce((a, b) => a + b, 0) / reviewCount
+    : 0;
+
+  // 3️⃣ Shape response
+  return {
+    id: doctorUser.id,
+    name: doctorUser.fullName,
+    country: doctorUser.country,
+    city: doctorUser.city,
+    specialty: doctorUser.doctor.speciality,
+    experience: doctorUser.doctor.experience,
+    consultFee: doctorUser.doctor.consultFee,
+    profileImage: doctorUser.profileImage,
+
+    clinicName: doctorUser.doctor.clinic?.clinicName,
+    clinicLogo: doctorUser.doctor.clinic?.logo,
+    clinicPhoto: doctorUser.doctor.clinic?.galleries ?? [],
+
+    rating: Number(averageRating.toFixed(1)),
+    reviewCount,
+
+    schedule: doctorUser.doctor.workingDays,
+    about: doctorUser.doctor.about,
+
+    clinicId: doctorUser.doctor.clinicId,
+    doctorId: doctorUser.doctor.id,
+  };
+};
+
+
+
 
 export const PatientService = {
   updatePatientProfile,
@@ -707,4 +786,5 @@ export const PatientService = {
   getNearestClinics,
   getClinicDetailsById,
   getClinicDoctors,
+  getDoctor
 };
