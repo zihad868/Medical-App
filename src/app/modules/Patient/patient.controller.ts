@@ -140,6 +140,22 @@ const getDoctor = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+const bookingAppointment = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+
+  const { clinicId, doctorId, workingSlotId, consultDate } = req.body;
+
+  const result = await PatientService.bookingAppointment(userId!, clinicId, doctorId, workingSlotId, consultDate);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Appointment booked successfully",
+    data: result,
+  });
+});
+
 export const PatientController = {
   updatePatientProfile,
   getPatientProfile,
@@ -147,5 +163,7 @@ export const PatientController = {
   getNearestClinics,
   getClinicDetailsById,
   getClinicDoctors,
-  getDoctor
+  getDoctor,
+  bookingAppointment
 };
+

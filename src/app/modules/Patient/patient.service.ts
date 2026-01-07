@@ -1,4 +1,4 @@
-import { Prisma, UserRole } from "@prisma/client";
+import { Prisma, UserRole, BookingStatus } from "@prisma/client";
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
@@ -778,6 +778,139 @@ const getDoctor = async (doctorId: string) => {
 };
 
 
+const bookingAppointment = async (userId: string, clinicId: string, doctorId: string, workingSlotId: string, consultDate: string) => {
+
+  // 1️⃣ Validate Working Slot & Get details
+  const workingSlot = await prisma.workingSlot.findUnique({
+    where: { id: workingSlotId },
+    include: {
+      workingDay: {
+        include: {
+          doctor: {
+            include: {
+              clinic: true, 
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!workingSlot) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Working slot not found");
+  }
+
+  if (!workingSlot.isActive) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Working slot is not enabled");
+  }
+
+  // 2️⃣ Validate Date Matches Day
+  const inputDate = new Date(consultDate);
+  const days = [
+    "SUNDAY",
+    "MONDAY",
+    "TUESDAY",
+    "WEDNESDAY",
+    "THURSDAY",
+    "FRIDAY",
+    "SATURDAY",
+  ];
+  const dayName = days[inputDate.getDay()];
+
+  if (dayName !== workingSlot.workingDay.day) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `Consult date ${consultDate} does not match the working day ${workingSlot.workingDay.day}`
+    );
+  }
+
+  // Normalize consultDate to include the slot's start time for consistency
+  const [hours, minutes] = workingSlot.startTime.split(':').map(Number);
+  inputDate.setHours(hours, minutes, 0, 0); 
+
+  // 3️⃣ Check Capacity
+  const existingAppointmentsCount = await prisma.bookingAppointment.count({
+    where: {
+      workingSlotId,
+      consultDate: {
+        equals: inputDate, 
+      },
+      status: {
+        not: BookingStatus.CANCELLED
+      }
+    },
+  });
+
+  if (existingAppointmentsCount >= workingSlot.capacity) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Slot is fully booked");
+  }
+
+  const slotDoctorUserId = workingSlot.workingDay.doctor.userId;
+  const slotClinicUserId = workingSlot.workingDay.doctor.clinic?.userId;
+
+  if (doctorId !== slotDoctorUserId) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "Doctor ID does not match the working slot");
+  }
+
+  if (!slotClinicUserId || clinicId !== slotClinicUserId) {
+     throw new ApiError(httpStatus.BAD_REQUEST, "Clinic ID does not match the working slot");
+  }
+
+
+  // 4️⃣ Create Booking
+  // We need to calculate serial number.
+  // It's safe to use existingAppointmentsCount + 1 or fetch max serialNumber.
+  // Ideally run this in transaction to avoid race conditions on serialNumber/capacity.
+
+  const result = await prisma.$transaction(async (tx) => {
+    // Re-check count inside transaction for safety
+    const currentCount = await tx.bookingAppointment.count({
+        where: {
+            workingSlotId,
+            consultDate: {
+                equals: inputDate,
+            },
+            status: {
+                not: BookingStatus.CANCELLED
+            }
+        }
+    });
+
+    if (currentCount >= workingSlot.capacity) {
+        throw new ApiError(httpStatus.BAD_REQUEST, "Slot is fully booked");
+    }
+
+    // Calculate Serial Number: Find the latest booking for this slot+date
+    const lastBooking = await tx.bookingAppointment.findFirst({
+        where: {
+            workingSlotId,
+            consultDate: {
+                equals: inputDate,
+            }
+        },
+        orderBy: {
+            serialNumber: 'desc'
+        }
+    });
+
+    const nextSerialNumber = lastBooking ? lastBooking.serialNumber + 1 : 1;
+
+    const booking = await tx.bookingAppointment.create({
+      data: {
+        patientId: userId,
+        doctorId: doctorId,
+        clinicId: clinicId,
+        workingSlotId: workingSlotId,
+        consultDate: inputDate,
+        serialNumber: nextSerialNumber,
+      },
+    });
+
+    return booking;
+  });
+
+  return result;
+};
 
 
 export const PatientService = {
@@ -787,5 +920,6 @@ export const PatientService = {
   getNearestClinics,
   getClinicDetailsById,
   getClinicDoctors,
-  getDoctor
+  getDoctor,
+  bookingAppointment
 };

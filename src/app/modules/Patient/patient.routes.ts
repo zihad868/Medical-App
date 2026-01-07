@@ -54,4 +54,12 @@ router.get(
   PatientController.getDoctor
 );
 
+
+router.post(
+  "/appointment-booking",
+  auth(UserRole.PATIENT),
+  validateRequest(patientValidation.bookingAppointmentSchema),
+  PatientController.bookingAppointment
+);
+
 export const PatientRoutes = router;

@@ -12,6 +12,17 @@ const updatePatientProfileValidationSchema = z.object({
   wallet: z.number().optional(),
 });
 
+const bookingAppointmentSchema = z.object({
+  body: z.object({
+    clinicId: z.string({ required_error: "Clinic ID is required" }),
+    doctorId: z.string({ required_error: "Doctor ID is required" }),
+    workingSlotId: z.string({ required_error: "Working slot ID is required" }),
+    consultDate: z.string({ required_error: "Consult date is required" }),
+  }),
+});
+
 export const patientValidation = {
   updatePatientProfileValidationSchema,
+  bookingAppointmentSchema,
 };
+
