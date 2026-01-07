@@ -322,3 +322,14 @@ model Test {
 
   @@map("tests")
 }
+
+model Banner{
+  id String @id @default(cuid())
+
+  image String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("banners")
+}
