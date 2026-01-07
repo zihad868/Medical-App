@@ -192,7 +192,11 @@ const getPopularDoctors = async (
   const doctors = await prisma.user.findMany({
     where: whereConditions,
     include: {
-      doctor: true,
+      doctor: {
+        include: {
+          clinic: true,
+        },
+      },
       ratingsReceived: {
         select: { rating: true },
       },
@@ -216,9 +220,10 @@ const getPopularDoctors = async (
       experience: doc.doctor?.experience,
       fee: doc.doctor?.consultFee,
       profileImage: doc.profileImage,
+      clinic: doc.doctor?.clinic?.clinicName,
       rating: Number(averageRating.toFixed(1)),
       reviewCount,
-      weightedScore: averageRating * Math.log(1 + reviewCount),
+      avgRating: averageRating * Math.log(1 + reviewCount),
     };
   });
 
@@ -231,7 +236,7 @@ const getPopularDoctors = async (
 
   // 5️⃣ Sort by popularity (weighted score)
   const sortedDoctors = filteredDoctors.sort(
-    (a, b) => b.weightedScore - a.weightedScore
+    (a, b) => b.avgRating - a.avgRating
   );
 
   // 6️⃣ Pagination
