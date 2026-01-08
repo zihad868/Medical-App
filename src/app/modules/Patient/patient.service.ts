@@ -791,8 +791,9 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
   });
 
   if (!user || !user.patient) {
-    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+    throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
   }
+  const patientId = user.patient.id;
 
   // 1️⃣ Validate Working Slot & Get details
   const workingSlot = await prisma.workingSlot.findUnique({
@@ -859,14 +860,14 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
     throw new ApiError(httpStatus.BAD_REQUEST, "Slot is fully booked");
   }
 
-  const slotDoctorUserId = workingSlot.workingDay.doctor.userId;
-  const slotClinicUserId = workingSlot.workingDay.doctor.clinic?.userId;
+  const slotDoctorId = workingSlot.workingDay.doctorId;
+  const slotClinicId = workingSlot.workingDay.doctor.clinicId;
 
-  if (doctorId !== slotDoctorUserId) {
+  if (doctorId !== slotDoctorId) {
       throw new ApiError(httpStatus.BAD_REQUEST, "Doctor ID does not match the working slot");
   }
 
-  if (!slotClinicUserId || clinicId !== slotClinicUserId) {
+  if (!slotClinicId || clinicId !== slotClinicId) {
      throw new ApiError(httpStatus.BAD_REQUEST, "Clinic ID does not match the working slot");
   }
 
@@ -911,7 +912,7 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
 
     const booking = await tx.bookingAppointment.create({
       data: {
-        patientId: user.patient.id,
+        patientId: patientId,
         doctorId: doctorId,
         clinicId: clinicId,
         workingSlotId: workingSlotId,
