@@ -255,7 +255,7 @@ const updateBookingStatus = catchAsync(async (req: Request, res: Response) => {
 const getBookingHistory = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
   const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm"]);
+  const filters = pick(req.query, ["searchTerm", "status", "doctorId"]);
 
   const result = await ClinicService.getBookingHistory(
     userId!,

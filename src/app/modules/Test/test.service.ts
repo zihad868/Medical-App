@@ -2,8 +2,9 @@ import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
+import { IPaginationOptions } from "../../../interfaces/paginations";
 
-const getAllTests = async (options: any) => {
+const getAllTests = async (options: IPaginationOptions) => {
   const { page, limit, skip, sortBy, sortOrder } =
     paginationHelpers.calculatePagination(options);
 

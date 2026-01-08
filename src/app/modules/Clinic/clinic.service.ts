@@ -3,6 +3,7 @@ import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
+import { IPaginationOptions } from "../../../interfaces/paginations";
 
 const getClinicProfile = async (userId: string) => {
   const user = await prisma.user.findUnique({
@@ -315,7 +316,7 @@ const updateBookingStatus = async (
 };
 
 
-const getBookingHistory = async (userId: string, filters: any, options: any) => {
+const getBookingHistory = async (userId: string, filters: any, options: IPaginationOptions) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
@@ -353,14 +354,16 @@ const getBookingHistory = async (userId: string, filters: any, options: any) => 
     });
   }
 
-  if (Object.keys(filterData).length > 0) {
+  if (filterData.status) {
     andConditions.push({
-      AND: Object.keys(filterData).map((key) => ({
-        [key]: {
-          equals: (filterData as any)[key],
-        },
-      })),
+        status: { equals: filterData.status }
     });
+  }
+
+  if (filterData.doctorId) {
+      andConditions.push({
+          doctorId: { equals: filterData.doctorId }
+      });
   }
 
   const whereConditions: Prisma.BookingAppointmentWhereInput =
@@ -373,8 +376,9 @@ const getBookingHistory = async (userId: string, filters: any, options: any) => 
         consultDate: 'asc' // Default sort: Today -> Future
     },
     include: {
-      doctor: {
+      doctor:{
         select: {
+          id: true,
           user: {
             select: {
               fullName: true,
