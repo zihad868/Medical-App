@@ -292,9 +292,11 @@ model BookingAppointment {
   workingSlotId String
   workingSlot   WorkingSlot @relation(fields: [workingSlotId], references: [id], onDelete: Cascade)
   
-  consultDate  DateTime
-  serialNumber Int
-  status BookingStatus @default(PENDING)
+  consultDate   DateTime
+  startTime     String? 
+  endTime       String? 
+  serialNumber  Int
+  status        BookingStatus @default(PENDING)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
