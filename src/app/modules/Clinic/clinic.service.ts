@@ -375,7 +375,13 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
     orderBy: {
         consultDate: 'asc' // Default sort: Today -> Future
     },
-    include: {
+    select: {
+      id: true,
+      consultDate: true,
+      status: true,
+      serialNumber: true,
+      startTime: true,
+      endTime: true,
       doctor:{
         select: {
           id: true,
