@@ -1,4 +1,4 @@
-import { UserRole } from "@prisma/client";
+import { Prisma, UserRole } from "@prisma/client";
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
@@ -315,20 +315,73 @@ const updateBookingStatus = async (
 };
 
 
-const getBookingHistory = async (userId: string) => {
+const getBookingHistory = async (userId: string, filters: any, options: any) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
+  const { limit, page, skip } = paginationHelpers.calculatePagination(options);
+  const { searchTerm, ...filterData } = filters;
+
+  const andConditions: Prisma.BookingAppointmentWhereInput[] = [];
+
+  andConditions.push({ clinicId: clinic.id });
+
+  if (searchTerm) {
+    andConditions.push({
+      OR: [
+        {
+          patient: {
+            user: {
+              fullName: {
+                contains: searchTerm,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
+        {
+          patient: {
+            user: {
+              phoneNumber: {
+                contains: searchTerm,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  if (Object.keys(filterData).length > 0) {
+    andConditions.push({
+      AND: Object.keys(filterData).map((key) => ({
+        [key]: {
+          equals: (filterData as any)[key],
+        },
+      })),
+    });
+  }
+
+  const whereConditions: Prisma.BookingAppointmentWhereInput =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  // 1️⃣ Fetch ALL matching bookings (no pagination yet)
   const bookings = await prisma.bookingAppointment.findMany({
-    where: { clinicId: clinic.id },
+    where: whereConditions,
+    orderBy: {
+        consultDate: 'asc' // Default sort: Today -> Future
+    },
     include: {
       doctor: {
         select: {
           user: {
             select: {
               fullName: true,
+              profileImage: true,
             },
           },
+          speciality: true,
         },
       },
       patient: {
@@ -336,14 +389,42 @@ const getBookingHistory = async (userId: string) => {
           user: {
             select: {
               fullName: true,
+              phoneNumber: true,
+              profileImage: true,
+              gender: true,
+              dateOfBirth: true,
             },
           },
         },
+      },
+      workingSlot: {
+          select: {
+              startTime: true,
+              endTime: true
+          }
       }
     },
   });
 
-  return bookings;
+  // 2️⃣ Map/Process Data if needed (e.g. adding computed fields)
+  // For now, we just pass it through or reshape if required
+  const processedBookings = bookings.map(booking => ({
+      ...booking,
+      // Add any custom fields here if needed in future
+  }));
+
+  // 3️⃣ Pagination using Slice (In-Memory)
+  // Note: For very large datasets, DB pagination is better, but user requested this style.
+  const paginatedBookings = processedBookings.slice(skip, skip + limit);
+
+  return {
+    meta: {
+      page,
+      limit,
+      total: processedBookings.length,
+    },
+    data: paginatedBookings,
+  };
 };
 
 export const ClinicService = {
@@ -359,4 +440,5 @@ export const ClinicService = {
   updateBookingStatus,
   deleteClinicSpecialist,
   deleteClinicInsurance,
+  getBookingHistory
 };

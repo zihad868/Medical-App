@@ -86,4 +86,10 @@ router.patch(
   ClinicController.updateBookingStatus
 );
 
+router.get(
+  "/booking-history",
+  auth(),
+  ClinicController.getBookingHistory
+);
+
 export const ClinicRoutes = router;

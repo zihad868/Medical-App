@@ -252,6 +252,25 @@ const updateBookingStatus = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getBookingHistory = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, ["searchTerm"]);
+
+  const result = await ClinicService.getBookingHistory(
+    userId!,
+    filters,
+    options
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Booking history retrieved successfully",
+    data: result,
+  });
+});
+
 export const ClinicController = {
   updateClinicProfile,
   getClinicProfile,
@@ -265,4 +284,5 @@ export const ClinicController = {
   getPhotoGalleries,
   deletePhotoGallery,
   updateBookingStatus,
+  getBookingHistory,
 };

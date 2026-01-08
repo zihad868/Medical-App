@@ -1007,6 +1007,8 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
       serialNumber: true,
       consultDate: true,
       status: true,
+      startTime: true,
+      endTime: true,
       doctor: {
         select: {
           user: {
@@ -1029,12 +1031,6 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
           location: true,
           contactPhone: true,
           logo: true,
-        },
-      },
-      workingSlot: {
-        select: {
-          startTime: true,
-          endTime: true,
         },
       },
     },

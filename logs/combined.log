@@ -397,3 +397,7 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 12:54:45"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 12:56:11"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 12:56:38"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-08 15:30:40"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?page=1&limit=1","service":"default-service-name","timestamp":"2026-01-08 15:31:10"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-08 15:31:17"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 15:32:59"}
