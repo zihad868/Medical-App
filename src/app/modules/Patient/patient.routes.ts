@@ -61,4 +61,22 @@ router.post(
   PatientController.bookingAppointment
 );
 
+router.patch(
+  "/appointment-cancel/:bookingId",
+  auth(),
+  PatientController.cancelAppointment
+);
+
+router.patch(
+  "/appointment-accept/:bookingId",
+  auth(),
+  PatientController.acceptAppointment
+);
+
+router.get(
+  "/appointment-history",
+  auth(),
+  PatientController.getAppointmentHistory
+);
+
 export const PatientRoutes = router;

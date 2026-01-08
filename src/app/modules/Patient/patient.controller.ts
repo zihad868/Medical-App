@@ -156,6 +156,49 @@ const bookingAppointment = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const cancelAppointment = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+  const { bookingId } = req.params;
+
+  const result = await PatientService.cancelAppointment(userId!, bookingId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Appointment cancelled successfully",
+    data: result,
+  });
+});
+
+const acceptAppointment = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+  const { bookingId } = req.params;
+
+  const result = await PatientService.acceptAppointment(userId!, bookingId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Appointment confirmed successfully",
+    data: result,
+  });
+});
+
+const getAppointmentHistory = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+  const options = pick(req.query, paginationFields);
+
+  const result = await PatientService.getAppointmentHistory(userId!, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Appointment history retrieved successfully",
+    data: result,
+  });
+});
+
+
 export const PatientController = {
   updatePatientProfile,
   getPatientProfile,
@@ -164,6 +207,9 @@ export const PatientController = {
   getClinicDetailsById,
   getClinicDoctors,
   getDoctor,
-  bookingAppointment
+  bookingAppointment,
+  cancelAppointment,
+  acceptAppointment,
+  getAppointmentHistory
 };
 

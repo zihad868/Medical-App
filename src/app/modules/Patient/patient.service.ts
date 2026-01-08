@@ -213,6 +213,7 @@ const getPopularDoctors = async (
 
     return {
       id: doc.id,
+      doctorId: doc.doctor?.id,
       name: doc.fullName,
       country: doc.country,
       city: doc.city,
@@ -928,6 +929,130 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
 };
 
 
+const cancelAppointment = async (userId: string, bookingId: string) => {
+  const appointment = await prisma.bookingAppointment.findFirst({
+    where: {
+      id: bookingId,
+      patient: {
+        userId: userId,
+      },
+    },
+  });
+
+  if (!appointment) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Appointment not found");
+  }
+
+  if (appointment.status === BookingStatus.CANCELLED) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Appointment is already cancelled");
+  }
+
+  const result = await prisma.bookingAppointment.update({
+    where: {
+      id: bookingId,
+    },
+    data: {
+      status: BookingStatus.CANCELLED,
+    },
+  });
+
+  return result;
+};
+
+const acceptAppointment = async (userId: string, bookingId: string) => {
+  // This might be used if a patient needs to confirm a tentative slot or similar workflow
+  const appointment = await prisma.bookingAppointment.findFirst({
+    where: {
+      id: bookingId,
+      patient: {
+        userId: userId,
+      },
+    },
+  });
+
+  if (!appointment) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Appointment not found");
+  }
+
+  if (appointment.status === BookingStatus.CONFIRMED) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Appointment is already confirmed");
+  }
+
+  const result = await prisma.bookingAppointment.update({
+    where: {
+      id: bookingId,
+    },
+    data: {
+      status: BookingStatus.CONFIRMED,
+    },
+  });
+
+  return result;
+};
+
+const getAppointmentHistory = async (userId: string, options: IPaginationOptions) => {
+  const { page, limit, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+
+  const result = await prisma.bookingAppointment.findMany({
+    where: {
+      patient: {
+        userId: userId,
+      },
+    },
+    include: {
+      doctor: {
+        include: {
+          user: {
+            select: {
+              fullName: true,
+              profileImage: true,
+              address: true,
+            },
+          },
+        },
+      },
+      clinic: {
+        select: {
+          clinicName: true,
+          location: true,
+          contactPhone: true,
+          logo: true,
+        },
+      },
+      workingSlot: {
+        select: {
+            startTime: true,
+            endTime: true,
+        }
+      },
+    },
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy]: sortOrder,
+    },
+  });
+
+  const total = await prisma.bookingAppointment.count({
+    where: {
+      patient: {
+        userId: userId,
+      },
+    },
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: result,
+  };
+};
+
+
 export const PatientService = {
   updatePatientProfile,
   getPatientProfile,
@@ -936,5 +1061,8 @@ export const PatientService = {
   getClinicDetailsById,
   getClinicDoctors,
   getDoctor,
-  bookingAppointment
+  bookingAppointment,
+  cancelAppointment,
+  acceptAppointment,
+  getAppointmentHistory,
 };
