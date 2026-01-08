@@ -1,4 +1,4 @@
-import { Prisma, UserRole } from "@prisma/client";
+import { Prisma, UserRole, BookingStatus } from "@prisma/client";
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
@@ -110,7 +110,6 @@ const updateClinicProfile = async (userId: string, payload: any) => {
 
   return updatedUser;
 };
-
 
 
 const createClinicSpecialist = async (
@@ -437,6 +436,55 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
   };
 };
 
+
+const getClinicStats = async (userId: string) => {
+  const clinic = await prisma.clinic.findUnique({ where: { userId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+
+  const [totalAppointment, todayAppointment, pendingAppointment, completedAppointment] = await Promise.all([
+    // Total
+    prisma.bookingAppointment.count({
+      where: { clinicId: clinic.id }
+    }),
+    // Today
+    prisma.bookingAppointment.count({
+      where: {
+        clinicId: clinic.id,
+        consultDate: {
+          gte: today,
+          lt: tomorrow
+        }
+      }
+    }),
+    // Pending
+    prisma.bookingAppointment.count({
+      where: {
+        clinicId: clinic.id,
+        status: BookingStatus.PENDING
+      }
+    }),
+    // Completed
+    prisma.bookingAppointment.count({
+      where: {
+        clinicId: clinic.id,
+        status: BookingStatus.COMPLETE
+      }
+    })
+  ]);
+
+  return {
+    totalAppointment,
+    todayAppointment,
+    pendingAppointment,
+    completedAppointment
+  };
+};
+
 export const ClinicService = {
   updateClinicProfile,
   getClinicProfile,
@@ -450,5 +498,6 @@ export const ClinicService = {
   updateBookingStatus,
   deleteClinicSpecialist,
   deleteClinicInsurance,
-  getBookingHistory
+  getBookingHistory,
+  getClinicStats
 };

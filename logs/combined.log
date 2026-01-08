@@ -416,3 +416,6 @@
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?doctorId=cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-08 16:07:02"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-08 16:07:09"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?doctorId=cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-08 16:08:06"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?status=PENDING&doctorId=cmk0s9aqg0007tcvwtfublcey&searchTerm","service":"default-service-name","timestamp":"2026-01-08 16:15:24"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/stats","service":"default-service-name","timestamp":"2026-01-08 16:25:56"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 16:27:13"}

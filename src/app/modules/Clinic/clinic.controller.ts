@@ -271,6 +271,18 @@ const getBookingHistory = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getClinicStats = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const result = await ClinicService.getClinicStats(userId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Clinic stats retrieved successfully",
+    data: result,
+  });
+});
+
 export const ClinicController = {
   updateClinicProfile,
   getClinicProfile,
@@ -285,4 +297,5 @@ export const ClinicController = {
   deletePhotoGallery,
   updateBookingStatus,
   getBookingHistory,
+  getClinicStats
 };
