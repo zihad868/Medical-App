@@ -528,7 +528,7 @@ const getClinicDetailsById = async (clinicUserId: string) => {
           latitude: true,
           longitude: true,
           specialists: {
-            select: { id: true },
+            select: { id: true, image: true, specialistDetails: true },
           },
           insurances: true,
           galleries: true,
@@ -563,6 +563,7 @@ const getClinicDetailsById = async (clinicUserId: string) => {
     insurances: clinicUser.clinic.insurances,
     galleries: clinicUser.clinic.galleries,
     createdAt: clinicUser.clinic.createdAt,
+    specialists: clinicUser.clinic.specialists,
   };
 };
 
