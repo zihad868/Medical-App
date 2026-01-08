@@ -326,3 +326,12 @@
 {"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-07 16:07:39"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-07 16:10:03"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-07 16:12:14"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-08 08:55:56"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-08 08:56:51"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-08 08:58:12"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-08 08:58:29"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-01-08 09:00:00"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-08 09:00:14"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update-info","service":"default-service-name","timestamp":"2026-01-08 09:00:34"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-08 09:00:51"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-08 09:02:01"}

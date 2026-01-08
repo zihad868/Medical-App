@@ -521,8 +521,8 @@ const getClinicDetailsById = async (clinicUserId: string) => {
         select: {
           id: true,
           clinicName: true,
-          logo: true,
           about: true,
+          logo: true,
           contactPhone: true,
           location: true,
           latitude: true,
@@ -551,6 +551,7 @@ const getClinicDetailsById = async (clinicUserId: string) => {
   return {
     clinicId: clinicUser.clinic.id,
     clinicName: clinicUser.clinic.clinicName,
+    about: clinicUser.clinic.about,
     logo: clinicUser.clinic.logo,
     phoneNumber: clinicUser.phoneNumber,
     address: clinicUser.address,
