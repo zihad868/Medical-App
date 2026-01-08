@@ -501,6 +501,21 @@ const getClinicStats = async (userId: string) => {
   };
 };
 
+
+const updateAppointmentStatus = async (userId: string, bookingId: string, status: BookingStatus) => {
+    const booking = await prisma.bookingAppointment.findUnique({
+      where: { id: bookingId },
+    });
+    if (!booking) {
+      throw new ApiError(httpStatus.NOT_FOUND, "Booking not found");
+    }
+
+    return await prisma.bookingAppointment.update({
+      where: { id: bookingId },
+      data: { status: status },
+    });
+  };
+
 export const ClinicService = {
   updateClinicProfile,
   getClinicProfile,
@@ -515,5 +530,6 @@ export const ClinicService = {
   deleteClinicSpecialist,
   deleteClinicInsurance,
   getBookingHistory,
-  getClinicStats
+  getClinicStats,
+  updateAppointmentStatus
 };

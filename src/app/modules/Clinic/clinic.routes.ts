@@ -86,6 +86,12 @@ router.patch(
   ClinicController.updateBookingStatus
 );
 
+router.patch(
+  "/update/appointment-status",
+  auth(),
+  ClinicController.updateAppointmentStatus
+);
+
 router.get(
   "/booking-history",
   auth(),
