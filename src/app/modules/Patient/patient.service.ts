@@ -994,6 +994,7 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
   const { page, limit, skip, sortBy, sortOrder } =
     paginationHelpers.calculatePagination(options);
 
+  // Fetch appointments
   const result = await prisma.bookingAppointment.findMany({
     where: {
       patient: {
@@ -1012,6 +1013,7 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
           },
         },
       },
+      doctorRatings: true, // <-- include ratings for this appointment
       clinic: {
         select: {
           clinicName: true,
@@ -1022,9 +1024,9 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
       },
       workingSlot: {
         select: {
-            startTime: true,
-            endTime: true,
-        }
+          startTime: true,
+          endTime: true,
+        },
       },
     },
     skip,
@@ -1032,6 +1034,16 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
     orderBy: {
       [sortBy]: sortOrder,
     },
+  });
+
+  // Map appointments to include booking-specific rating
+  const mappedResult = result.map((appt) => {
+    const bookingRating = appt.doctorRatings[0]?.rating || null; // assuming 1 rating per booking
+
+    return {
+      ...appt,
+      bookingRating, // <-- rating for this booking
+    };
   });
 
   const total = await prisma.bookingAppointment.count({
@@ -1048,9 +1060,10 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
       limit,
       total,
     },
-    data: result,
+    data: mappedResult,
   };
 };
+
 
 
 export const PatientService = {

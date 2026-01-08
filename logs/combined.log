@@ -386,3 +386,8 @@
 {"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-08 12:29:29"}
 {"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-08 12:29:56"}
 {"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-08 12:30:11"}
+{"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-08 12:30:55"}
+{"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-08 12:32:48"}
+{"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-08 12:32:55"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 12:33:09"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 12:34:49"}
