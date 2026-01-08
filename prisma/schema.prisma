@@ -259,7 +259,7 @@ model DoctorRating {
   id String @id @default(cuid())
 
   rating Float
-  appointmentId String 
+  appointmentId String
   appointment BookingAppointment @relation(fields: [appointmentId], references: [id])
 
   patientId String
@@ -269,6 +269,8 @@ model DoctorRating {
   doctor    User @relation("DoctorRating", fields: [doctorId], references: [id])
 
   createdAt DateTime @default(now())
+
+  @@unique([appointmentId, patientId])
 
   @@index([patientId])
   @@index([doctorId])

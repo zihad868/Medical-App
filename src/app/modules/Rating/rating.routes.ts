@@ -9,8 +9,7 @@ const router = express.Router();
 
 router.post(
   "/",
-  auth(UserRole.PATIENT),
-  validateRequest(ratingValidation.createRatingValidationSchema),
+  auth(),
   RatingController.createRating
 );
 

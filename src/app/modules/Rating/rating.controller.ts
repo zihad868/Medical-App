@@ -6,9 +6,9 @@ import { RatingService } from "./rating.service";
 
 const createRating = catchAsync(async (req: Request, res: Response) => {
   const patientId = req.user?.id;
-  const { doctorId, rating } = req.body;
+  const { appointmentId, rating } = req.body;
 
-  const result = await RatingService.createRating(patientId!, doctorId, rating);
+  const result = await RatingService.createRating(patientId!, { appointmentId, rating });
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,

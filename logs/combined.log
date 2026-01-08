@@ -378,3 +378,11 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-08 11:49:43"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/doctors/popular","service":"default-service-name","timestamp":"2026-01-08 11:50:21"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk0nke6x0001tc0sbjcvcqzh","service":"default-service-name","timestamp":"2026-01-08 11:50:38"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk0oplhm0000tckcpvcrwrd8","service":"default-service-name","timestamp":"2026-01-08 12:02:02"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk0nke6x0001tc0sbjcvcqzh","service":"default-service-name","timestamp":"2026-01-08 12:02:55"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-08 12:03:25"}
+{"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-08 12:29:17"}
+{"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-08 12:29:18"}
+{"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-08 12:29:29"}
+{"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-08 12:29:56"}
+{"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-08 12:30:11"}
