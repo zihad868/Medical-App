@@ -1001,9 +1001,12 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
         userId: userId,
       },
     },
-    include: {
+    select: {
+      serialNumber: true,
+      consultDate: true,
+      status: true,
       doctor: {
-        include: {
+        select: {
           user: {
             select: {
               fullName: true,
@@ -1013,7 +1016,11 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
           },
         },
       },
-      doctorRatings: true, // <-- include ratings for this appointment
+      doctorRatings: {
+        select: {
+          rating: true,
+        },
+      },
       clinic: {
         select: {
           clinicName: true,
@@ -1036,13 +1043,9 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
     },
   });
 
-  // Map appointments to include booking-specific rating
   const mappedResult = result.map((appt) => {
-    const bookingRating = appt.doctorRatings[0]?.rating || null; // assuming 1 rating per booking
-
     return {
       ...appt,
-      bookingRating, // <-- rating for this booking
     };
   });
 

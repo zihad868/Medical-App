@@ -391,3 +391,8 @@
 {"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-08 12:32:55"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 12:33:09"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 12:34:49"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 12:47:21"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/doctors/popular","service":"default-service-name","timestamp":"2026-01-08 12:47:51"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 12:52:38"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 12:54:45"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-08 12:56:11"}
