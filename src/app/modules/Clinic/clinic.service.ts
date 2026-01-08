@@ -446,7 +446,7 @@ const getClinicStats = async (userId: string) => {
   const tomorrow = new Date(today);
   tomorrow.setDate(today.getDate() + 1);
 
-  const [totalAppointment, todayAppointment, pendingAppointment, completedAppointment] = await Promise.all([
+  const [totalAppointment, todayAppointment, pendingAppointment, completedAppointment, confirmedAppointment, cancelledAppointment] = await Promise.all([
     // Total
     prisma.bookingAppointment.count({
       where: { clinicId: clinic.id }
@@ -474,6 +474,20 @@ const getClinicStats = async (userId: string) => {
         clinicId: clinic.id,
         status: BookingStatus.COMPLETE
       }
+    }),
+    // Confirmed
+    prisma.bookingAppointment.count({
+        where: {
+            clinicId: clinic.id,
+            status: BookingStatus.CONFIRMED
+        }
+    }),
+    // Cancelled
+    prisma.bookingAppointment.count({
+        where: {
+            clinicId: clinic.id,
+            status: BookingStatus.CANCELLED
+        }
     })
   ]);
 
@@ -481,7 +495,9 @@ const getClinicStats = async (userId: string) => {
     totalAppointment,
     todayAppointment,
     pendingAppointment,
-    completedAppointment
+    completedAppointment,
+    confirmedAppointment,
+    cancelledAppointment
   };
 };
 
