@@ -718,6 +718,7 @@ const getDoctor = async (doctorId: string) => {
               galleries: {
                 select: { image: true },
               },
+              user: true,
             },
           },
           workingDays: {
@@ -781,6 +782,17 @@ const getDoctor = async (doctorId: string) => {
 
 
 const bookingAppointment = async (userId: string, clinicId: string, doctorId: string, workingSlotId: string, consultDate: string) => {
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      patient: true,
+    },
+  });
+
+  if (!user || !user.patient) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
 
   // 1️⃣ Validate Working Slot & Get details
   const workingSlot = await prisma.workingSlot.findUnique({
@@ -899,7 +911,7 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
 
     const booking = await tx.bookingAppointment.create({
       data: {
-        patientId: userId,
+        patientId: user.patient.id,
         doctorId: doctorId,
         clinicId: clinicId,
         workingSlotId: workingSlotId,

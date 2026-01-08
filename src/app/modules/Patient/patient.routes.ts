@@ -57,8 +57,7 @@ router.get(
 
 router.post(
   "/appointment-booking",
-  auth(UserRole.PATIENT),
-  validateRequest(patientValidation.bookingAppointmentSchema),
+  auth(),
   PatientController.bookingAppointment
 );
 

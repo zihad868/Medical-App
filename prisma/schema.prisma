@@ -67,9 +67,6 @@ model User {
   referralsReceived  Referral[] @relation("Referred")
   ratingsGiven       DoctorRating[] @relation("PatientRating")
   ratingsReceived    DoctorRating[] @relation("DoctorRating")
-  bookingsAsPatient  BookingAppointment[] @relation("PatientBooking")
-  bookingsAsDoctor   BookingAppointment[] @relation("DoctorBooking")
-  bookingsAsClinic   BookingAppointment[] @relation("ClinicBooking")
   workingHours       WorkingHours[]
 
   accessToken  String?
@@ -95,6 +92,8 @@ model Patient {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  bookingsAsPatient  BookingAppointment[] @relation("PatientBooking")
+
 
   @@map("patients")
 }
@@ -118,6 +117,8 @@ model Doctor {
   updatedAt DateTime @updatedAt
 
   workingDays WorkingDay[]
+  bookingsAsDoctor   BookingAppointment[] @relation("DoctorBooking")
+  
 
   @@index([clinicId])
   @@map("doctors")
@@ -183,6 +184,7 @@ model Clinic {
   insurances  ClinicInsurance[]
   galleries   PhotoGallery[]
   doctors     Doctor[] @relation("DoctorClinic") // doctors in this clinic
+  bookingsAsClinic   BookingAppointment[] @relation("ClinicBooking")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -275,13 +277,13 @@ model BookingAppointment {
   id String @id @default(cuid())
 
   clinicId String
-  clinic   User @relation("ClinicBooking", fields: [clinicId], references: [id])
+  clinic   Clinic @relation("ClinicBooking", fields: [clinicId], references: [id])
 
   doctorId String
-  doctor   User @relation("DoctorBooking", fields: [doctorId], references: [id])
+  doctor   Doctor @relation("DoctorBooking", fields: [doctorId], references: [id])
 
   patientId String
-  patient   User @relation("PatientBooking", fields: [patientId], references: [id])
+  patient   Patient @relation("PatientBooking", fields: [patientId], references: [id])
 
   workingSlotId String
   workingSlot   WorkingSlot @relation(fields: [workingSlotId], references: [id], onDelete: Cascade)
