@@ -29,11 +29,29 @@ const getDoctorProfile = async (userId: string) => {
           clinicId: true,
         },
       },
+      ratingsReceived: {
+        select: {
+          rating: true,
+        },
+      },
     },
   });
+
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
-  return user;
+  const { ratingsReceived, ...rest } = user;
+  const ratings = ratingsReceived.map((r) => r.rating);
+  const reviewCount = ratings.length;
+  const averageRating = reviewCount
+    ? ratings.reduce((a, b) => a + b, 0) / reviewCount
+    : 0;
+  const weightedRating = averageRating * Math.log(1 + reviewCount);
+
+  return {
+    ...rest,
+    weightedRating: Number(weightedRating.toFixed(1)),
+    reviewCount,
+  };
 };
 
 const updateDoctorProfile = async (userId: string, payload: any) => {
