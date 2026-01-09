@@ -488,3 +488,13 @@
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:02:19"}
 {"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:02:34"}
 {"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:02:46"}
+{"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:04:48"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:05:04"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:06:11"}
+{"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:06:31"}
+{"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:07:05"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:07:14"}
+{"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:07:29"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:07:45"}
+{"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:08:06"}
+{"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:09:01"}

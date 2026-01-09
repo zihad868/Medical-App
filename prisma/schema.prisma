@@ -155,7 +155,7 @@ model WorkingSlot {
 
   workingDay   WorkingDay @relation(fields: [workingDayId], references: [id], onDelete: Cascade)
 
-  appointments BookingAppointment[]
+  // appointments BookingAppointment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -305,8 +305,8 @@ model BookingAppointment {
   patientId String
   patient   Patient @relation("PatientBooking", fields: [patientId], references: [id])
 
-  workingSlotId String
-  workingSlot   WorkingSlot @relation(fields: [workingSlotId], references: [id], onDelete: Cascade)
+  // workingSlotId String
+  // workingSlot   WorkingSlot @relation(fields: [workingSlotId], references: [id], onDelete: Cascade)
   
   consultDate   DateTime
   startTime     String? 
