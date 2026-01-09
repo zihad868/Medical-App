@@ -249,9 +249,17 @@ const getWorkingHoursByDay = async (userId: string) => {
 const getAppointments = async (userId: string, options: any) => {
   const { page, limit, skip, sortBy, sortOrder } =
     paginationHelpers.calculatePagination(options);
+  
+  const doctor = await prisma.doctor.findUnique({
+    where: { userId },
+  });
+
+  if (!doctor) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+  }
 
   const appointments = await prisma.bookingAppointment.findMany({
-    where: { doctorId: userId },
+    where: { doctorId: doctor.id },
     include: {
       patient: true,
       clinic: true,

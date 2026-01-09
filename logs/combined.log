@@ -477,3 +477,5 @@
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 12:36:04"}
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 12:37:03"}
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-09 12:40:09"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/appointments","service":"default-service-name","timestamp":"2026-01-09 15:28:35"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/appointments","service":"default-service-name","timestamp":"2026-01-09 15:28:47"}
