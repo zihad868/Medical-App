@@ -864,6 +864,8 @@ inputDate.setHours(hours, minutes, 0, 0);
   const existingAppointmentsCount = await prisma.bookingAppointment.count({
     where: {
       // workingSlotId,
+      doctorId,
+      clinicId,
       consultDate: {
         equals: inputDate, 
       },
@@ -898,7 +900,9 @@ inputDate.setHours(hours, minutes, 0, 0);
     // Re-check count inside transaction for safety
     const currentCount = await tx.bookingAppointment.count({
         where: {
-            // workingSlotId,
+        // workingSlotId,
+          doctorId,
+      clinicId,
             consultDate: {
                 equals: inputDate,
             },
@@ -915,7 +919,9 @@ inputDate.setHours(hours, minutes, 0, 0);
     // Calculate Serial Number: Find the latest booking for this slot+date
     const lastBooking = await tx.bookingAppointment.findFirst({
         where: {
-            // workingSlotId,
+        // workingSlotId,
+          doctorId,
+      clinicId,
             consultDate: {
                 equals: inputDate,
             }
