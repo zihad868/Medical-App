@@ -1,4 +1,4 @@
-import { UserRole } from "@prisma/client";
+import { UserRole, WeekDay } from "@prisma/client";
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
@@ -168,12 +168,12 @@ const addWorkingHours = async (
     where: {
       doctorId_day: {
         doctorId: doctor.id,
-        day: payload.day as any,
+        day: payload.day as WeekDay,
       },
     },
     create: {
       doctorId: doctor.id,
-      day: payload.day as any,
+      day: payload.day as WeekDay,
     },
     update: {},
   });
