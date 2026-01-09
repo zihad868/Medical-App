@@ -406,12 +406,12 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
           },
         },
       },
-      workingSlot: {
-          select: {
-              startTime: true,
-              endTime: true
-          }
-      }
+      // workingSlot: {
+      //     select: {
+      //         startTime: true,
+      //         endTime: true
+      //     }
+      // }
     },
   });
 
