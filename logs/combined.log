@@ -498,3 +498,14 @@
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:07:45"}
 {"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:08:06"}
 {"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:09:01"}
+{"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:16:42"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-09 16:16:55"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:17:02"}
+{"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:17:18"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:17:26"}
+{"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:18:05"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:18:18"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:18:30"}
+{"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:18:43"}
+{"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:18:57"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:19:05"}
