@@ -186,7 +186,7 @@ const addWorkingHours = async (
   };
 };
 
-const getWorkingHoursByDay = async (userId: string, day: string) => {
+const getWorkingHoursByDay = async (userId: string) => {
   const doctor = await prisma.doctor.findUnique({
     where: { userId },
   });
@@ -195,14 +195,13 @@ const getWorkingHoursByDay = async (userId: string, day: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
   }
 
-  const workingDay = await prisma.workingDay.findUnique({
+  const workingDay = await prisma.workingDay.findMany({
     where: {
-      doctorId_day: {
-        doctorId: doctor.id,
-        day: day as any,
-      },
+      doctorId: doctor.id,
     },
-    include: {
+    select: {
+      day: true,
+      isActive: true,
       slots: {
         select: {
           id: true,
@@ -219,14 +218,12 @@ const getWorkingHoursByDay = async (userId: string, day: string) => {
 
   if (!workingDay) {
     return {
-      day,
       slots: [],
     };
   }
 
   return {
-    day: workingDay.day,
-    slots: workingDay.slots,
+    slots: workingDay,
   };
 };
 

@@ -75,24 +75,16 @@ const addWorkingHours = catchAsync(async (req: Request, res: Response) => {
 
 
 const getWorkingHoursByDay = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.user?.id;
-  const { day } = req.query;
-  
-  console.log("-->",day);
-
-  if (!day) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Day is required");
-  }
+  const userId = req.user.id;
 
   const result = await DoctorService.getWorkingHoursByDay(
-    userId!,
-    day as string
+    userId,
   );
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: `Working hours for ${day} retrieved successfully`,
+    message: `Working hours retrieved successfully`,
     data: result,
   });
 });
