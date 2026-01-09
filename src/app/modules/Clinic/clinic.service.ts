@@ -437,7 +437,7 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
 };
 
 
-const getClinicStats = async (userId: string) => {
+const getClinicManagerStats = async (userId: string) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
@@ -514,6 +514,70 @@ const updateAppointmentStatus = async (userId: string, bookingId: string, status
       where: { id: bookingId },
       data: { status: status },
     });
+};
+  
+const getClinicStats = async (userId: string) => {
+    const clinic = await prisma.clinic.findUnique({ where: { userId } });
+    if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    const [totalAppointment, todayAppointment, pendingAppointment, completedAppointment, confirmedAppointment, cancelledAppointment] = await Promise.all([
+      // Total
+      prisma.bookingAppointment.count({
+        where: { clinicId: clinic.id }
+      }),
+      // Today
+      prisma.bookingAppointment.count({
+        where: {
+          clinicId: clinic.id,
+          consultDate: {
+            gte: today,
+            lt: tomorrow
+          }
+        }
+      }),
+      // Pending
+      prisma.bookingAppointment.count({
+        where: {
+          clinicId: clinic.id,
+          status: BookingStatus.PENDING
+        }
+      }),
+      // Completed
+      prisma.bookingAppointment.count({
+        where: {
+          clinicId: clinic.id,
+          status: BookingStatus.COMPLETE
+        }
+      }),
+      // Confirmed
+      prisma.bookingAppointment.count({
+          where: {
+              clinicId: clinic.id,
+              status: BookingStatus.CONFIRMED
+          }
+      }),
+      // Cancelled
+      prisma.bookingAppointment.count({
+          where: {
+              clinicId: clinic.id,
+              status: BookingStatus.CANCELLED
+          }
+      })
+    ]);
+
+    return {
+      totalAppointment,
+      todayAppointment,
+      pendingAppointment,
+      completedAppointment,
+      confirmedAppointment,
+      cancelledAppointment
+    };
   };
 
 export const ClinicService = {
@@ -530,6 +594,6 @@ export const ClinicService = {
   deleteClinicSpecialist,
   deleteClinicInsurance,
   getBookingHistory,
-  getClinicStats,
+  getClinicManagerStats,
   updateAppointmentStatus
 };

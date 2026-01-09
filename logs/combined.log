@@ -444,3 +444,4 @@
 {"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update/appointment-status","service":"default-service-name","timestamp":"2026-01-08 16:58:08"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update/appointment-status","service":"default-service-name","timestamp":"2026-01-08 16:58:35"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-08 16:58:49"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/stats","service":"default-service-name","timestamp":"2026-01-09 09:41:27"}

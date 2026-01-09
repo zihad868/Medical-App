@@ -86,6 +86,12 @@ router.patch(
   ClinicController.updateBookingStatus
 );
 
+router.get(
+  "/manager-stats",
+  auth(),
+  ClinicController.getClinicManagerStats
+);
+
 router.patch(
   "/update/appointment-status",
   auth(),
@@ -98,10 +104,6 @@ router.get(
   ClinicController.getBookingHistory
 );
 
-router.get(
-  "/stats",
-  auth(),
-  ClinicController.getClinicStats
-);
+
 
 export const ClinicRoutes = router;

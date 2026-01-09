@@ -271,9 +271,9 @@ const getBookingHistory = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const getClinicStats = catchAsync(async (req: Request, res: Response) => {
+const getClinicManagerStats = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
-  const result = await ClinicService.getClinicStats(userId);
+  const result = await ClinicService.getClinicManagerStats(userId);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -316,6 +316,6 @@ export const ClinicController = {
   deletePhotoGallery,
   updateBookingStatus,
   getBookingHistory,
-  getClinicStats,
+  getClinicManagerStats,
   updateAppointmentStatus
 };
