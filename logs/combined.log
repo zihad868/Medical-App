@@ -451,3 +451,7 @@
 {"level":"info","message":"Incoming request: PATCH /api/v1/clinic/stats","service":"default-service-name","timestamp":"2026-01-09 10:23:17"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/stats","service":"default-service-name","timestamp":"2026-01-09 10:23:22"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/stats","service":"default-service-name","timestamp":"2026-01-09 10:23:31"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/stats","service":"default-service-name","timestamp":"2026-01-09 10:24:19"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/patient-insurance","service":"default-service-name","timestamp":"2026-01-09 11:11:10"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/patient-insurance","service":"default-service-name","timestamp":"2026-01-09 11:12:51"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/patient-insurance","service":"default-service-name","timestamp":"2026-01-09 11:13:37"}

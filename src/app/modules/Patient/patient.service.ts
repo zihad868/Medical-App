@@ -1069,6 +1069,22 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
 };
 
 
+const createPatientInsurance = async (userId: string, payload: {
+  insuranceDetails: string;
+  image: string;
+}) => {
+  const patient = await prisma.user.findUnique({ where: { id: userId } });
+  if (!patient) throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
+
+  return await prisma.patientInsurance.create({
+    data: {
+      patientId: patient.id,
+      insuranceDetails: payload.insuranceDetails,
+      image: payload.image,
+    },
+  });
+};
+
 
 export const PatientService = {
   updatePatientProfile,
@@ -1082,4 +1098,5 @@ export const PatientService = {
   cancelAppointment,
   acceptAppointment,
   getAppointmentHistory,
+  createPatientInsurance
 };

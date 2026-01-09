@@ -199,6 +199,37 @@ const getAppointmentHistory = catchAsync(async (req: Request, res: Response) => 
 });
 
 
+const createPatientInsurance = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  let imageUrl = "";
+
+  if (req.file) {
+    imageUrl = await fileUploadToS3(
+      "clinic",
+      "insurance",
+      req.file.originalname,
+      req.file.mimetype,
+      req.file.path
+    );
+  }
+
+  const bodyData = req.body.data ? JSON.parse(req.body.data) : req.body;
+
+  const payload = {
+    insuranceDetails: bodyData.insuranceDetails,
+    image: imageUrl,
+  };
+
+  const result = await PatientService.createPatientInsurance(userId, payload);
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Patient insurance created successfully",
+    data: result,
+  });
+});
+
 export const PatientController = {
   updatePatientProfile,
   getPatientProfile,
@@ -210,6 +241,7 @@ export const PatientController = {
   bookingAppointment,
   cancelAppointment,
   acceptAppointment,
-  getAppointmentHistory
+  getAppointmentHistory,
+  createPatientInsurance
 };
 

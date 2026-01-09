@@ -9,6 +9,7 @@ import { s3Uploader } from "../../../helpars/s3Bucket/fileUploadToS3";
 const router = express.Router();
 
 const fileUpload = s3Uploader.single("profilePicture");
+const imageUpload = s3Uploader.single("image");
 
 router.patch(
   "/profile-update",
@@ -61,6 +62,14 @@ router.post(
   PatientController.bookingAppointment
 );
 
+router.post(
+  "/patient-insurance",
+  auth(),
+  imageUpload,
+  PatientController.createPatientInsurance
+);
+
+
 router.patch(
   "/appointment-cancel/:bookingId",
   auth(),
@@ -72,6 +81,7 @@ router.patch(
   auth(),
   PatientController.acceptAppointment
 );
+
 
 router.get(
   "/appointment-history",
