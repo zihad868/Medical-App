@@ -261,8 +261,17 @@ const getAppointments = async (userId: string, options: any) => {
   const appointments = await prisma.bookingAppointment.findMany({
     where: { doctorId: doctor.id },
     include: {
-      patient: true,
-      clinic: true,
+      patient: {
+        select: {
+          user: {
+            select: {
+              fullName: true,
+              profileImage: true,
+              phoneNumber: true,
+            }
+          }
+        },
+      },
     },
     skip,
     take: limit,
