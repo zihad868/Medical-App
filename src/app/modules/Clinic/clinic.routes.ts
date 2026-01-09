@@ -92,6 +92,12 @@ router.get(
   ClinicController.getClinicManagerStats
 );
 
+router.get(
+  "/stats",
+  auth(),
+  ClinicController.getClinicStats
+);
+
 router.patch(
   "/update/appointment-status",
   auth(),
