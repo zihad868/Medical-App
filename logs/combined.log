@@ -463,3 +463,9 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-09 11:28:27"}
 {"level":"info","message":"Incoming request: DELETE /api/v1/patient/delete-insurance/cmk6fposd0001tcrciyf91ev6","service":"default-service-name","timestamp":"2026-01-09 11:28:45"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-09 11:28:48"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-09 12:22:30"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-09 12:25:55"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-09 12:26:44"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-09 12:26:47"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-09 12:26:53"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-09 12:27:03"}

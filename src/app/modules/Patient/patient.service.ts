@@ -848,8 +848,17 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
   // }
 
   // Normalize consultDate to include the slot's start time for consistency
-  const [hours, minutes] = workingSlot.startTime.split(':').map(Number);
-  inputDate.setHours(hours, minutes, 0, 0); 
+ // workingSlot.startTime = "08:00.000Z"
+const timePart = workingSlot.startTime.split('.')[0]; // "08:00"
+const [hours, minutes] = timePart.split(':').map(Number);
+
+if (isNaN(hours) || isNaN(minutes)) {
+  throw new Error("Invalid workingSlot.startTime format");
+}
+
+// Apply to inputDate
+inputDate.setHours(hours, minutes, 0, 0);
+
 
   // 3️⃣ Check Capacity
   const existingAppointmentsCount = await prisma.bookingAppointment.count({
