@@ -509,3 +509,15 @@
 {"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:18:43"}
 {"level":"info","message":"Incoming request: POST /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:18:57"}
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-01-09 16:19:05"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-09 16:35:34"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-09 16:35:59"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-09 16:36:09"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-09 16:59:53"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?doctorId=cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-09 17:01:03"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-09 17:01:59"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-09 17:06:12"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update/appointment-status","service":"default-service-name","timestamp":"2026-01-09 17:06:32"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-09 17:06:43"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update/appointment-status","service":"default-service-name","timestamp":"2026-01-09 17:06:56"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-09 17:07:02"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?status=PENDING","service":"default-service-name","timestamp":"2026-01-09 17:09:00"}

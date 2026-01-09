@@ -1,8 +1,9 @@
-import { UserRole, WeekDay } from "@prisma/client";
+import { Prisma, UserRole, WeekDay } from "@prisma/client";
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
+import { IPaginationOptions } from "../../../interfaces/paginations";
 
 const getDoctorProfile = async (userId: string) => {
   const user = await prisma.user.findUnique({
@@ -246,7 +247,7 @@ const getWorkingHoursByDay = async (userId: string) => {
 };
 
 
-const getAppointments = async (userId: string, options: any) => {
+const getAppointments = async (userId: string, filters: any, options: IPaginationOptions) => {
   const { page, limit, skip, sortBy, sortOrder } =
     paginationHelpers.calculatePagination(options);
   
@@ -258,8 +259,48 @@ const getAppointments = async (userId: string, options: any) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
   }
 
+  const { searchTerm, ...filterData } = filters;
+
+  const andConditions: Prisma.BookingAppointmentWhereInput[] = [];
+
+  andConditions.push({ doctorId: doctor.id });
+
+  if (searchTerm) {
+    andConditions.push({
+      OR: [
+        {
+          patient: {
+            user: {
+              fullName: {
+                contains: searchTerm,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
+        {
+          patient: {
+            user: {
+              phoneNumber: {
+                contains: searchTerm,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  if (filterData.status) {
+    andConditions.push({ status: filterData.status });
+  }
+
+  const whereConditions: Prisma.BookingAppointmentWhereInput =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
   const appointments = await prisma.bookingAppointment.findMany({
-    where: { doctorId: doctor.id },
+    where: whereConditions,
     include: {
       patient: {
         select: {
@@ -268,10 +309,13 @@ const getAppointments = async (userId: string, options: any) => {
               fullName: true,
               profileImage: true,
               phoneNumber: true,
-            }
-          }
+              gender: true,
+              dateOfBirth: true,
+            },
+          },
         },
       },
+      clinic: true,
     },
     skip,
     take: limit,
@@ -281,7 +325,7 @@ const getAppointments = async (userId: string, options: any) => {
   });
 
   const total = await prisma.bookingAppointment.count({
-    where: { doctorId: userId },
+    where: whereConditions,
   });
 
   return {

@@ -94,8 +94,9 @@ const getWorkingHoursByDay = catchAsync(async (req: Request, res: Response) => {
 const getAppointments = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
   const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, ["searchTerm", "status"]);
 
-  const result = await DoctorService.getAppointments(userId!, options);
+  const result = await DoctorService.getAppointments(userId!, filters, options);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
