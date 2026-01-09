@@ -219,13 +219,13 @@ const getWorkingHoursByDay = async (userId: string) => {
     },
     select: {
       day: true,
-      isActive: true,
       slots: {
         select: {
           id: true,
           startTime: true,
           endTime: true,
           capacity: true,
+          isActive: true,
         },
         orderBy: {
           startTime: "asc",
