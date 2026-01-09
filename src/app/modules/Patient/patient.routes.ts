@@ -63,10 +63,23 @@ router.post(
 );
 
 router.post(
-  "/patient-insurance",
+  "/insurance",
   auth(),
   imageUpload,
   PatientController.createPatientInsurance
+);
+
+router.patch(
+  "/update-insurance/:insuranceId",
+  auth(),
+  imageUpload,
+  PatientController.updatePatientInsurance
+);
+
+router.delete(
+  "/delete-insurance/:insuranceId",
+  auth(),
+  PatientController.deletePatientInsurance
 );
 
 

@@ -230,6 +230,52 @@ const createPatientInsurance = catchAsync(async (req, res) => {
   });
 });
 
+const updatePatientInsurance = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  const { insuranceId } = req.params;
+  let imageUrl: string | undefined = undefined;
+
+  if (req.file) {
+    imageUrl = await fileUploadToS3(
+      "clinic",
+      "insurance",
+      req.file.originalname,
+      req.file.mimetype,
+      req.file.path
+    );
+  }
+
+  const bodyData = req.body.data ? JSON.parse(req.body.data) : req.body;
+
+  const payload = {
+    ...(bodyData.insuranceDetails && { insuranceDetails: bodyData.insuranceDetails }),
+    ...(imageUrl && { image: imageUrl }),
+  };
+
+  const result = await PatientService.updatePatientInsurance(userId, insuranceId, payload);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Patient insurance updated successfully",
+    data: result,
+  });
+});
+
+const deletePatientInsurance = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  const { insuranceId } = req.params;
+
+  const result = await PatientService.deletePatientInsurance(userId, insuranceId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Patient insurance deleted successfully",
+    data: result,
+  });
+});
+
 export const PatientController = {
   updatePatientProfile,
   getPatientProfile,
@@ -242,6 +288,8 @@ export const PatientController = {
   cancelAppointment,
   acceptAppointment,
   getAppointmentHistory,
-  createPatientInsurance
+  createPatientInsurance,
+  updatePatientInsurance,
+  deletePatientInsurance
 };
 

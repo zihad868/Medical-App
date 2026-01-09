@@ -37,6 +37,13 @@ const getPatientProfile = async (userId: string) => {
           wallet: true,
         },
       },
+      patientInsurances: {
+        select: {
+          id: true,
+          insuranceDetails: true,
+          image: true,
+        },
+      }
     },
   });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
@@ -1085,6 +1092,52 @@ const createPatientInsurance = async (userId: string, payload: {
   });
 };
 
+const updatePatientInsurance = async (
+  userId: string,
+  insuranceId: string,
+  payload: {
+    insuranceDetails?: string;
+    image?: string;
+  }
+) => {
+  const isExist = await prisma.patientInsurance.findFirst({
+    where: {
+      id: insuranceId,
+      patientId: userId,
+    },
+  });
+
+  if (!isExist) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Insurance not found");
+  }
+
+  return await prisma.patientInsurance.update({
+    where: {
+      id: insuranceId,
+    },
+    data: payload,
+  });
+};
+
+const deletePatientInsurance = async (userId: string, insuranceId: string) => {
+  const isExist = await prisma.patientInsurance.findFirst({
+    where: {
+      id: insuranceId,
+      patientId: userId,
+    },
+  });
+
+  if (!isExist) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Insurance not found");
+  }
+
+  return await prisma.patientInsurance.delete({
+    where: {
+      id: insuranceId,
+    },
+  });
+};
+
 
 export const PatientService = {
   updatePatientProfile,
@@ -1098,5 +1151,7 @@ export const PatientService = {
   cancelAppointment,
   acceptAppointment,
   getAppointmentHistory,
-  createPatientInsurance
+  createPatientInsurance,
+  updatePatientInsurance,
+  deletePatientInsurance
 };
