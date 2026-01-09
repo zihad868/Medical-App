@@ -1012,6 +1012,7 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
       endTime: true,
       doctor: {
         select: {
+          speciality: true,
           user: {
             select: {
               fullName: true,
