@@ -460,3 +460,6 @@
 {"level":"info","message":"Incoming request: POST /api/v1/patient/insurance","service":"default-service-name","timestamp":"2026-01-09 11:25:18"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/insurance","service":"default-service-name","timestamp":"2026-01-09 11:27:14"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-09 11:28:11"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-09 11:28:27"}
+{"level":"info","message":"Incoming request: DELETE /api/v1/patient/delete-insurance/cmk6fposd0001tcrciyf91ev6","service":"default-service-name","timestamp":"2026-01-09 11:28:45"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-09 11:28:48"}

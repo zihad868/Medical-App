@@ -838,7 +838,7 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
     "FRIDAY",
     "SATURDAY",
   ];
-  const dayName = days[inputDate.getDay()];
+  const dayName = days[inputDate.getUTCDay()];
 
   if (dayName !== workingSlot.workingDay.day) {
     throw new ApiError(
@@ -925,7 +925,7 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
         clinicId: clinicId,
         workingSlotId: workingSlotId,
         consultDate: inputDate,
-        status: BookingStatus.CONFIRMED,
+        status: BookingStatus.PENDING,
         startTime: workingSlot.startTime,
         endTime: workingSlot.endTime,
         serialNumber: nextSerialNumber,
