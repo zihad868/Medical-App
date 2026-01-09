@@ -1005,6 +1005,7 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
       },
     },
     select: {
+      id: true,
       serialNumber: true,
       consultDate: true,
       status: true,
