@@ -829,23 +829,23 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
 
   // 2️⃣ Validate Date Matches Day
   const inputDate = new Date(consultDate);
-  const days = [
-    "SUNDAY",
-    "MONDAY",
-    "TUESDAY",
-    "WEDNESDAY",
-    "THURSDAY",
-    "FRIDAY",
-    "SATURDAY",
-  ];
-  const dayName = days[inputDate.getUTCDay()];
+  // const days = [
+  //   "SUNDAY",
+  //   "MONDAY",
+  //   "TUESDAY",
+  //   "WEDNESDAY",
+  //   "THURSDAY",
+  //   "FRIDAY",
+  //   "SATURDAY",
+  // ];
+  // const dayName = days[inputDate.getUTCDay()];
 
-  if (dayName !== workingSlot.workingDay.day) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      `Consult date ${consultDate} does not match the working day ${workingSlot.workingDay.day}`
-    );
-  }
+  // if (dayName !== workingSlot.workingDay.day) {
+  //   throw new ApiError(
+  //     httpStatus.BAD_REQUEST,
+  //     `Consult date ${consultDate} does not match the working day ${workingSlot.workingDay.day}`
+  //   );
+  // }
 
   // Normalize consultDate to include the slot's start time for consistency
   const [hours, minutes] = workingSlot.startTime.split(':').map(Number);
