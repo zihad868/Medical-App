@@ -918,6 +918,7 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
         clinicId: clinicId,
         workingSlotId: workingSlotId,
         consultDate: inputDate,
+        status: BookingStatus.CONFIRMED,
         startTime: workingSlot.startTime,
         endTime: workingSlot.endTime,
         serialNumber: nextSerialNumber,
