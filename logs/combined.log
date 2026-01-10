@@ -577,3 +577,4 @@
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/doctor-appointments/cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-10 10:48:33"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/doctor-appointments/cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-10 10:54:36"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/doctor-appointments/cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-10 10:58:38"}
+{"level":"info","message":"Incoming request: GET /api/v1/referral/my-referrals","service":"default-service-name","timestamp":"2026-01-10 11:07:49"}

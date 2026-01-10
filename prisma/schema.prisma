@@ -180,6 +180,7 @@ model Clinic {
   location      String?
   latitude      Float?
   longitude     Float?
+  adminVerified Boolean @default(false)
 
   specialists ClinicSpecialist[]
   insurances  ClinicInsurance[]

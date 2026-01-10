@@ -8,6 +8,8 @@ import { s3Uploader } from "../../../helpars/s3Bucket/fileUploadToS3";
 
 const router = express.Router();
 
+router.get("/", ClinicController.getClinics);
+
 const fileUpload = s3Uploader.single("companyLogo");
 const imageUpload = s3Uploader.single("image");
 
