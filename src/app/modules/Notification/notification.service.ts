@@ -4,9 +4,7 @@ import prisma from "../../../shared/prisma";
 const DoctorNotification = async (
     appointmentId: string,
     doctorId: string,
-    appointmentTitle: string,
     notificationType: string,
-    receiverId: string,
     fcmToken?: string
 ) => {
   console.log("Sending doctor notification...");
@@ -26,14 +24,12 @@ const DoctorNotification = async (
 
   const message = {
     notification: {
-      title: `${appointmentTitle} is calling`,
-      body: "Tap to answer the call",
+      title: `${notificationType}`,
+      body: "",
     },
     data: {
       appointmentId,
       notificationType,
-      appointmentTitle,
-      receiverId,
     },
     android: {
       notification: {
@@ -47,7 +43,7 @@ const DoctorNotification = async (
         aps: {
           sound: "notification_sound.aiff",
           alert: {
-            title: `${appointmentTitle}`,
+            title: `${notificationType}`,
             body: `${notificationType}`,
           },
           category: "CALL_CATEGORY",

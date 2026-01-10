@@ -4,6 +4,7 @@ import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
+import { Notification } from "../Notification/notification.service";
 
 interface DoctorFilters {
   search?: string;        // name or speciality
@@ -803,6 +804,19 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
   }
   const patientId = user.patient.id;
 
+  const doctor = await prisma.doctor.findUnique({
+    where: {
+      id: doctorId
+    },
+    include: {
+      user: true,
+    },
+  })
+
+  if (!doctor) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+  }
+
   // 1️⃣ Validate Working Slot & Get details
   const workingSlot = await prisma.workingSlot.findUnique({
     where: { id: workingSlotId },
@@ -902,7 +916,7 @@ inputDate.setHours(hours, minutes, 0, 0);
         where: {
         // workingSlotId,
           doctorId,
-      clinicId,
+          clinicId,
             consultDate: {
                 equals: inputDate,
             },
@@ -946,6 +960,14 @@ inputDate.setHours(hours, minutes, 0, 0);
         serialNumber: nextSerialNumber,
       },
     });
+
+    // Send notification to doctor
+    await Notification.DoctorNotification(
+      booking.id,
+      doctor.id,
+      "New Appointment",
+       doctor.user?.fcmToken || ""
+    );
 
     return booking;
   });
