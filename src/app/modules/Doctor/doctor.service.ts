@@ -334,6 +334,11 @@ const getAppointments = async (userId: string, filters: any, options: IPaginatio
         },
       },
       clinic: true,
+      doctorRatings: {
+        select: {
+          rating: true,
+        }
+      }
     },
     skip,
     take: limit,

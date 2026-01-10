@@ -590,3 +590,4 @@
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/appointments?status=INPROGRESS","service":"default-service-name","timestamp":"2026-01-10 11:25:11"}
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-10 12:09:17"}
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-10 12:16:50"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/appointments","service":"default-service-name","timestamp":"2026-01-10 12:19:56"}
