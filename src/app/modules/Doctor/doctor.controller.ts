@@ -106,10 +106,106 @@ const getAppointments = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+const createDoctorInsurance = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  let imageUrl = "";
+
+  if (req.file) {
+    imageUrl = await fileUploadToS3(
+      "clinic",
+      "insurance",
+      req.file.originalname,
+      req.file.mimetype,
+      req.file.path
+    );
+  }
+
+  const bodyData = req.body.data ? JSON.parse(req.body.data) : req.body;
+
+  const payload = {
+    insuranceDetails: bodyData.insuranceDetails,
+    image: imageUrl,
+  };
+
+  const result = await DoctorService.createDoctorInsurance(userId, payload);
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Doctor insurance created successfully",
+    data: result,
+  });
+});
+
+const updateDoctorInsurance = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const { insuranceId } = req.params;
+  let imageUrl: string | undefined = undefined;
+
+  if (req.file) {
+    imageUrl = await fileUploadToS3(
+      "clinic",
+      "insurance",
+      req.file.originalname,
+      req.file.mimetype,
+      req.file.path
+    );
+  }
+
+  const bodyData = req.body.data ? JSON.parse(req.body.data) : req.body;
+
+  const payload = {
+    ...(bodyData.insuranceDetails && { insuranceDetails: bodyData.insuranceDetails }),
+    ...(imageUrl && { image: imageUrl }),
+  };
+
+  const result = await DoctorService.updateDoctorInsurance(userId, insuranceId, payload);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Doctor insurance updated successfully",
+    data: result,
+  });
+});
+
+const deleteDoctorInsurance = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const { insuranceId } = req.params;
+
+  const result = await DoctorService.deleteDoctorInsurance(userId, insuranceId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Doctor insurance deleted successfully",
+    data: result,
+  });
+});
+
+const getDoctorInsurances = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+
+  const result = await DoctorService.getDoctorInsurances(userId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Doctor insurance retrieved successfully",
+    data: result,
+  });
+});
+
+
 export const DoctorController = {
   updateDoctorProfile,
   getDoctorProfile,
   addWorkingHours,
   getWorkingHoursByDay,
   getAppointments,
+  createDoctorInsurance,
+  updateDoctorInsurance,
+  deleteDoctorInsurance,
+  getDoctorInsurances,
 };

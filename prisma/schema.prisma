@@ -122,6 +122,7 @@ model Doctor {
 
   workingDays WorkingDay[]
   bookingsAsDoctor   BookingAppointment[] @relation("DoctorBooking")
+  doctorInsurances   DoctorInsurance[]
   
 
   @@index([clinicId])
@@ -259,6 +260,21 @@ model PatientInsurance {
 
   @@index([patientId])
   @@map("patient_insurances")
+}
+
+model DoctorInsurance {
+  id String @id @default(cuid())
+  image String
+  insuranceDetails String
+
+  doctorId String
+  doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([doctorId])
+  @@map("doctor_insurances")
 }
 
 model PhotoGallery {

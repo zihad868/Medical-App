@@ -362,10 +362,98 @@ const getAppointments = async (userId: string, filters: any, options: IPaginatio
 };
 
 
+
+const createDoctorInsurance = async (userId: string, payload: {
+  insuranceDetails: string;
+  image: string;
+}) => {
+    const doctor = await prisma.user.findUnique({ where: { id: userId, role: UserRole.DOCTOR }, include: { doctor: true } });
+
+  if (!doctor || !doctor.doctor) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+
+
+  return await prisma.doctorInsurance.create({
+    data: {
+      doctorId: doctor.doctor.id,
+      insuranceDetails: payload.insuranceDetails,
+      image: payload.image,
+    },
+  });
+};
+
+const updateDoctorInsurance = async (
+  userId: string,
+  insuranceId: string,
+  payload: {
+    insuranceDetails?: string;
+    image?: string;
+  }
+) => {
+    const doctor = await prisma.user.findUnique({ where: { id: userId, role: UserRole.DOCTOR }, include: { doctor: true } });
+
+  if (!doctor || !doctor.doctor) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+
+  const isExist = await prisma.doctorInsurance.findUnique({
+    where: {
+      id: insuranceId,
+    },
+  });
+
+  if (!isExist) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Insurance not found");
+  }
+
+  return await prisma.doctorInsurance.update({
+    where: {
+      id: insuranceId,
+    },
+    data: payload,
+  });
+};
+
+const deleteDoctorInsurance = async (userId: string, insuranceId: string) => {
+  const doctor = await prisma.user.findUnique({ where: { id: userId, role: UserRole.DOCTOR }, include: { doctor: true } });
+
+  if (!doctor || !doctor.doctor) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+
+  const isExist = await prisma.doctorInsurance.findUnique({
+    where: {
+      id: insuranceId,
+    },
+  });
+
+  if (!isExist) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Insurance not found");
+  }
+
+  await prisma.doctorInsurance.delete({
+    where: {
+      id: insuranceId,
+    },
+  });
+};
+
+const getDoctorInsurances = async (userId: string) => {
+    const doctor = await prisma.user.findUnique({ where: { id: userId, role: UserRole.DOCTOR }, include: { doctor: true } });
+
+  if (!doctor || !doctor.doctor) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+
+  return await prisma.doctorInsurance.findMany({
+    where: {
+      doctorId: doctor.doctor.id,
+    },
+  });
+};
+
+
 export const DoctorService = {
   updateDoctorProfile,
   getDoctorProfile,
   addWorkingHours,
   getAppointments,
-  getWorkingHoursByDay
+  getWorkingHoursByDay,
+  createDoctorInsurance,
+  updateDoctorInsurance,
+  deleteDoctorInsurance,
+  getDoctorInsurances,
 };
