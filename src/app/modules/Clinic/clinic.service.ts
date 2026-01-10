@@ -639,8 +639,26 @@ const getClinicDoctor = async (
     where: whereConditions,
     include: {
       doctor: {
-        include: {
+        select: {
+          id: true,
+          consultFee: true,
+          speciality: true,
+          experience: true,
+          about: true,
           clinic: true,
+          workingDays: {
+            select: {
+              day: true,
+              slots: {
+                select: {
+                  startTime: true,
+                  endTime: true,
+                  capacity: true,
+                  isActive: true,
+                },
+              },
+            },
+          },
         },
       },
       ratingsReceived: {
@@ -649,31 +667,53 @@ const getClinicDoctor = async (
     },
   });
 
-  // 3️⃣ Calculate rating & weighted score
-  const doctorsWithRating = doctors.map((doc) => {
-    const ratings = doc.ratingsReceived.map((r) => r.rating);
-    const reviewCount = ratings.length;
-    const averageRating = reviewCount
-      ? ratings.reduce((a, b) => a + b, 0) / reviewCount
-      : 0;
-    const weightedRating = averageRating * Math.log(1 + reviewCount);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
-    return {
-      id: doc.id,
-      doctorId: doc.doctor?.id,
-      name: doc.fullName,
-      country: doc.country,
-      city: doc.city,
-      specialty: doc.doctor?.speciality,
-      experience: doc.doctor?.experience,
-      fee: doc.doctor?.consultFee,
-      profileImage: doc.profileImage,
-      clinic: doc.doctor?.clinic?.clinicName,
-      rating: Number(averageRating.toFixed(1)),
-      reviewCount,
-      weightedRating: Number(weightedRating.toFixed(1)),
-    };
-  });
+  // 3️⃣ Calculate rating & weighted score & counts
+  const doctorsWithRating = await Promise.all(
+    doctors.map(async (doc) => {
+      const ratings = doc.ratingsReceived.map((r) => r.rating);
+      const reviewCount = ratings.length;
+      const averageRating = reviewCount
+        ? ratings.reduce((a, b) => a + b, 0) / reviewCount
+        : 0;
+      const weightedRating = averageRating * Math.log(1 + reviewCount);
+
+      const [totalConsult, upcomingConsult] = await Promise.all([
+        prisma.bookingAppointment.count({
+          where: { doctorId: doc.doctor?.id },
+        }),
+        prisma.bookingAppointment.count({
+          where: {
+            doctorId: doc.doctor?.id,
+            consultDate: { gte: today },
+            status: { not: BookingStatus.CANCELLED },
+          },
+        }),
+      ]);
+
+      return {
+        id: doc.id,
+        doctorId: doc.doctor?.id,
+        name: doc.fullName,
+        country: doc.country,
+        city: doc.city,
+        specialty: doc.doctor?.speciality,
+        experience: doc.doctor?.experience,
+        fee: doc.doctor?.consultFee,
+        profileImage: doc.profileImage,
+        clinic: doc.doctor?.clinic?.clinicName,
+        rating: Number(averageRating.toFixed(1)),
+        reviewCount,
+        weightedRating: Number(weightedRating.toFixed(1)),
+        totalConsult,
+        upcomingConsult,
+        about: doc.doctor?.about,
+        schedule: doc.doctor?.workingDays,
+      };
+    })
+  );
 
   // 4️⃣ Filter by minimum rating
   const filteredDoctors = rating

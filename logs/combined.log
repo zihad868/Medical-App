@@ -550,3 +550,4 @@
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/doctors?page=1&limit=1","service":"default-service-name","timestamp":"2026-01-10 09:40:37"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/doctors?country=Bangladesh","service":"default-service-name","timestamp":"2026-01-10 09:40:49"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/doctors?city=Dhaka","service":"default-service-name","timestamp":"2026-01-10 09:41:01"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/doctors?city=Dhaka&consultFee=900","service":"default-service-name","timestamp":"2026-01-10 09:47:19"}
