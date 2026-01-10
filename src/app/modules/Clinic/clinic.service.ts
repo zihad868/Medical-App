@@ -5,6 +5,13 @@ import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 
+interface DoctorFilters {
+  search?: string;        // name or speciality
+  rating?: number;        // minimum avg rating
+  consultFee?: number;    // max fee
+  specialty?: string;
+}
+
 const getClinicProfile = async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -561,7 +568,140 @@ const getClinicStats = async (userId: string) => {
       pendingAppointment,
       doctorCount
     };
+};
+  
+
+const getClinicDoctor = async (
+  userId: string,
+  filters: DoctorFilters,
+  options: IPaginationOptions
+) => {
+  const { page, skip, limit } =
+    paginationHelpers.calculatePagination(options);
+
+  const { search, rating, consultFee, specialty } = filters;
+
+  const clinic = await prisma.clinic.findUnique({ where: { userId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  // 1️⃣ Build Prisma WHERE conditions
+  const andConditions: Prisma.UserWhereInput[] = [
+    { role: UserRole.DOCTOR },
+    { doctor: { clinicId: clinic.id } }
+  ];
+
+  if (consultFee) {
+    andConditions.push({
+      doctor: {
+        consultFee: { lte: Number(consultFee) },
+      },
+    });
+  }
+
+  if (specialty) {
+    andConditions.push({
+      doctor: {
+        speciality: {
+          contains: specialty,
+          mode: "insensitive",
+        },
+      },
+    });
+  }
+
+  if (search) {
+    andConditions.push({
+      OR: [
+        {
+          fullName: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          doctor: {
+            speciality: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  const whereConditions: Prisma.UserWhereInput = {
+    AND: andConditions,
   };
+
+  // 2️⃣ Fetch doctors
+  const doctors = await prisma.user.findMany({
+    where: whereConditions,
+    include: {
+      doctor: {
+        include: {
+          clinic: true,
+        },
+      },
+      ratingsReceived: {
+        select: { rating: true },
+      },
+    },
+  });
+
+  // 3️⃣ Calculate rating & weighted score
+  const doctorsWithRating = doctors.map((doc) => {
+    const ratings = doc.ratingsReceived.map((r) => r.rating);
+    const reviewCount = ratings.length;
+    const averageRating = reviewCount
+      ? ratings.reduce((a, b) => a + b, 0) / reviewCount
+      : 0;
+    const weightedRating = averageRating * Math.log(1 + reviewCount);
+
+    return {
+      id: doc.id,
+      doctorId: doc.doctor?.id,
+      name: doc.fullName,
+      country: doc.country,
+      city: doc.city,
+      specialty: doc.doctor?.speciality,
+      experience: doc.doctor?.experience,
+      fee: doc.doctor?.consultFee,
+      profileImage: doc.profileImage,
+      clinic: doc.doctor?.clinic?.clinicName,
+      rating: Number(averageRating.toFixed(1)),
+      reviewCount,
+      weightedRating: Number(weightedRating.toFixed(1)),
+    };
+  });
+
+  // 4️⃣ Filter by minimum rating
+  const filteredDoctors = rating
+    ? doctorsWithRating.filter(
+        (d) => d.rating >= Number(rating)
+      )
+    : doctorsWithRating;
+
+  // 5️⃣ Sort by popularity (weighted score)
+  const sortedDoctors = filteredDoctors.sort(
+    (a, b) => b.weightedRating - a.weightedRating
+  );
+
+  // 6️⃣ Pagination
+  const paginatedDoctors = sortedDoctors.slice(
+    skip,
+    skip + limit
+  );
+
+  return {
+    meta: {
+      page,
+      limit,
+      total: filteredDoctors.length,
+    },
+    data: paginatedDoctors,
+  };
+};
 
 export const ClinicService = {
   updateClinicProfile,
@@ -579,5 +719,6 @@ export const ClinicService = {
   getBookingHistory,
   getClinicManagerStats,
   updateAppointmentStatus,
-  getClinicStats
+  getClinicStats,
+  getClinicDoctor
 };

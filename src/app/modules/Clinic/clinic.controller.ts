@@ -314,6 +314,26 @@ const getClinicStats = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getClinicDoctor = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, [
+    "search",
+    "rating",
+    "consultFee",
+    "specialty",
+  ]);
+
+  const result = await ClinicService.getClinicDoctor(userId, filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Clinic doctors retrieved successfully",
+    data: result,
+  });
+});
+
 export const ClinicController = {
   updateClinicProfile,
   getClinicProfile,
@@ -330,5 +350,6 @@ export const ClinicController = {
   getBookingHistory,
   getClinicManagerStats,
   updateAppointmentStatus,
-  getClinicStats
+  getClinicStats,
+  getClinicDoctor,
 };

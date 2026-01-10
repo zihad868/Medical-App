@@ -110,6 +110,10 @@ router.get(
   ClinicController.getBookingHistory
 );
 
-
+router.get(
+  "/doctors",
+  auth(),
+  ClinicController.getClinicDoctor
+);
 
 export const ClinicRoutes = router;
