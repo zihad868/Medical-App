@@ -69,6 +69,12 @@ router.post(
   PatientController.createPatientInsurance
 );
 
+router.get(
+  "/insurance",
+  auth(),
+  PatientController.getPatientInsurance
+);
+
 router.patch(
   "/update-insurance/:insuranceId",
   auth(),

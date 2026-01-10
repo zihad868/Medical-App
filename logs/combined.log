@@ -650,3 +650,5 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-10 15:47:46"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk0s9aqg0007tcvwtfublcey","service":"default-service-name","timestamp":"2026-01-10 15:48:55"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 15:49:21"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 16:08:56"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 16:09:16"}

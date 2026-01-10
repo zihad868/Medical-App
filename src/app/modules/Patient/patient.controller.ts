@@ -276,6 +276,19 @@ const deletePatientInsurance = catchAsync(async (req, res) => {
   });
 });
 
+const getPatientInsurance = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+
+  const result = await PatientService.getPatientInsurance(userId!);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Patient insurance retrieved successfully",
+    data: result,
+  });
+});
+
 export const PatientController = {
   updatePatientProfile,
   getPatientProfile,
@@ -290,6 +303,7 @@ export const PatientController = {
   getAppointmentHistory,
   createPatientInsurance,
   updatePatientInsurance,
-  deletePatientInsurance
+  deletePatientInsurance,
+  getPatientInsurance
 };
 

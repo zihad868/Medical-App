@@ -1175,6 +1175,14 @@ const deletePatientInsurance = async (userId: string, insuranceId: string) => {
   });
 };
 
+const getPatientInsurance = async (userId: string) => {
+  return await prisma.patientInsurance.findMany({
+    where: {
+      patientId: userId,
+    },
+  });
+};
+
 
 export const PatientService = {
   updatePatientProfile,
@@ -1190,5 +1198,6 @@ export const PatientService = {
   getAppointmentHistory,
   createPatientInsurance,
   updatePatientInsurance,
-  deletePatientInsurance
+  deletePatientInsurance,
+  getPatientInsurance,
 };

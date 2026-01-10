@@ -1,4 +1,5 @@
 import admin from "../../../helpars/firebase/firebase";
+import { IPaginationOptions } from "../../../interfaces/paginations";
 import prisma from "../../../shared/prisma";
 
 const DoctorNotification = async (
@@ -63,6 +64,10 @@ const DoctorNotification = async (
   }
 };
 
+
+const getDoctorNotification = (doctorId: string, pagination: IPaginationOptions) => {
+
+}
 
 export const Notification = {
     DoctorNotification
