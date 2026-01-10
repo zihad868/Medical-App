@@ -646,19 +646,19 @@ const getClinicDoctor = async (
           experience: true,
           about: true,
           clinic: true,
-          workingDays: {
-            select: {
-              day: true,
-              slots: {
-                select: {
-                  startTime: true,
-                  endTime: true,
-                  capacity: true,
-                  isActive: true,
-                },
-              },
-            },
-          },
+          // workingDays: {
+          //   select: {
+          //     day: true,
+          //     slots: {
+          //       select: {
+          //         startTime: true,
+          //         endTime: true,
+          //         capacity: true,
+          //         isActive: true,
+          //       },
+          //     },
+          //   },
+          // },
         },
       },
       ratingsReceived: {
@@ -710,7 +710,7 @@ const getClinicDoctor = async (
         totalConsult,
         upcomingConsult,
         about: doc.doctor?.about,
-        schedule: doc.doctor?.workingDays,
+        // schedule: doc.doctor?.workingDays,
       };
     })
   );
@@ -755,17 +755,76 @@ const getDoctorAppointments = async (
 
   const { searchTerm, status } = filters;
 
-  const clinic = await prisma.user.findUnique({ where: { id: clinicId, role: UserRole.CLINIC }, include: { clinic: true } });
+  // 1️⃣ Fetch Clinic and Doctor (with full info and ratings) in parallel
+  const [clinic, doctorData] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: clinicId, role: UserRole.CLINIC },
+      include: { clinic: true },
+    }),
+    prisma.doctor.findUnique({
+      where: { id: doctorId },
+      include: {
+        clinic: true,
+        user: {
+          select: {
+            fullName: true,
+            country: true,
+            city: true,
+            profileImage: true,
+            ratingsReceived: {
+              select: { rating: true },
+            },
+          },
+        },
+        workingDays: {
+          select: {
+            day: true,
+            slots: {
+              select: {
+                startTime: true,
+                endTime: true,
+                capacity: true,
+                isActive: true,
+              },
+            },
+          },
+        },
+      },
+    }),
+  ]);
+
   if (!clinic || !clinic.clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  if (!doctorData) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
 
-  const doctor = await prisma.doctor.findUnique({ where: { id: doctorId } });
-  if (!doctor) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
+  // 2️⃣ Calculate rating, consult counts
+  const ratings = doctorData.user.ratingsReceived.map((r) => r.rating);
+  const reviewCount = ratings.length;
+  const averageRating = reviewCount
+    ? ratings.reduce((a, b) => a + b, 0) / reviewCount
+    : 0;
+  const weightedRating = averageRating * Math.log(1 + reviewCount);
+
+  const [totalConsult, upcomingConsult] = await Promise.all([
+    prisma.bookingAppointment.count({
+      where: { doctorId: doctorData.id },
+    }),
+    prisma.bookingAppointment.count({
+      where: {
+        doctorId: doctorData.id,
+        consultDate: { gte: today },
+        status: { not: BookingStatus.CANCELLED },
+      },
+    }),
+  ]);
+
+  // 3️⃣ Build Prisma conditions
   const andConditions: Prisma.BookingAppointmentWhereInput[] = [
-    { doctorId: doctor.id },
+    { doctorId: doctorData.id },
     { clinicId: clinic.clinic.id },
   ];
-
 
   if (status) {
     andConditions.push({ status });
@@ -810,46 +869,65 @@ const getDoctorAppointments = async (
     AND: andConditions,
   };
 
-  const result = await prisma.bookingAppointment.findMany({
-    where: whereConditions,
-    select: {
-      id: true,
-      consultDate: true,
-      status: true,
-      startTime: true,
-      endTime: true,
-      serialNumber: true,
-      patient: {
-        select: {
-          user: {
-            select: {
-              fullName: true,
-              phoneNumber: true,
-              profileImage: true,
-              gender: true,
-              dateOfBirth: true,
+  // 4️⃣ Fetch Appointments and Total Count in parallel
+  const [result, total] = await Promise.all([
+    prisma.bookingAppointment.findMany({
+      where: whereConditions,
+      select: {
+        id: true,
+        consultDate: true,
+        status: true,
+        startTime: true,
+        endTime: true,
+        serialNumber: true,
+        patient: {
+          select: {
+            user: {
+              select: {
+                fullName: true,
+                phoneNumber: true,
+                profileImage: true,
+                gender: true,
+                dateOfBirth: true,
+              },
             },
           },
-
         },
       },
-    },
-    skip,
-    take: limit,
-    orderBy: {
-      [sortBy]: sortOrder,
-    },
-  });
-
-  const total = await prisma.bookingAppointment.count({
-    where: whereConditions,
-  });
+      skip,
+      take: limit,
+      orderBy: {
+        [sortBy]: sortOrder,
+      },
+    }),
+    prisma.bookingAppointment.count({
+      where: whereConditions,
+    }),
+  ]);
 
   return {
     meta: {
       page,
       limit,
       total,
+    },
+    doctor: {
+      id: doctorData.userId,
+      doctorId: doctorData.id,
+      name: doctorData.user.fullName,
+      country: doctorData.user.country,
+      city: doctorData.user.city,
+      specialty: doctorData.speciality,
+      experience: doctorData.experience,
+      fee: doctorData.consultFee,
+      profileImage: doctorData.user.profileImage,
+      clinic: doctorData.clinic?.clinicName,
+      reviewCount,
+      weightedRating: Number(weightedRating.toFixed(1)),
+      totalConsult,
+      upcomingConsult,
+      about: doctorData.about,
+      schedule: doctorData.workingDays,
     },
     data: result,
   };
