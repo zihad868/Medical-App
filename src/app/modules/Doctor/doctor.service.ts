@@ -28,6 +28,7 @@ const getDoctorProfile = async (userId: string) => {
           licenseNumber: true,
           consultFee: true,
           clinicId: true,
+          joinClinicDate: true,
           createdAt: true,
         },
       },
