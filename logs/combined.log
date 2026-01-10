@@ -665,3 +665,11 @@
 {"level":"info","message":"Incoming request: GET /api/v1/notification/doctor","service":"default-service-name","timestamp":"2026-01-10 16:44:21"}
 {"level":"info","message":"Incoming request: GET /api/v1/notification/doctor","service":"default-service-name","timestamp":"2026-01-10 16:44:36"}
 {"level":"info","message":"Incoming request: GET /api/v1/notification/doctor","service":"default-service-name","timestamp":"2026-01-10 16:45:24"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update-info","service":"default-service-name","timestamp":"2026-01-10 16:58:40"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update-info","service":"default-service-name","timestamp":"2026-01-10 16:58:51"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-01-10 17:01:14"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2026-01-10 17:01:27"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-10 17:01:57"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-10 17:03:21"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/manager-stats","service":"default-service-name","timestamp":"2026-01-10 17:05:26"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/manager/booking-history","service":"default-service-name","timestamp":"2026-01-10 17:10:05"}

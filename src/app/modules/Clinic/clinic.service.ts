@@ -456,6 +456,142 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
 };
 
 
+const getManagerBookingHistory = async (userId: string, filters: any, options: IPaginationOptions) => {
+  const userWithManager = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      manager: {
+        include: {
+          clinic: true,
+        },
+      },
+    },
+  });
+
+  const manager = userWithManager?.manager[0];
+  if (!manager || !manager.clinic) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found for this manager");
+  }
+
+  const clinicId = manager.clinicId;
+
+  const { limit, page, skip } = paginationHelpers.calculatePagination(options);
+  const { searchTerm, ...filterData } = filters;
+
+  const andConditions: Prisma.BookingAppointmentWhereInput[] = [];
+
+  andConditions.push({ clinicId });
+
+  if (searchTerm) {
+    andConditions.push({
+      OR: [
+        {
+          patient: {
+            user: {
+              fullName: {
+                contains: searchTerm,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
+        {
+          patient: {
+            user: {
+              phoneNumber: {
+                contains: searchTerm,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  if (filterData.status) {
+    andConditions.push({
+        status: { equals: filterData.status }
+    });
+  }
+
+  if (filterData.doctorId) {
+      andConditions.push({
+          doctorId: { equals: filterData.doctorId }
+      });
+  }
+
+  const whereConditions: Prisma.BookingAppointmentWhereInput =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  // 1️⃣ Fetch ALL matching bookings (no pagination yet)
+  const bookings = await prisma.bookingAppointment.findMany({
+    where: whereConditions,
+    orderBy: {
+        consultDate: 'asc' // Default sort: Today -> Future
+    },
+    select: {
+      id: true,
+      consultDate: true,
+      status: true,
+      serialNumber: true,
+      startTime: true,
+      endTime: true,
+      doctor:{
+        select: {
+          id: true,
+          user: {
+            select: {
+              fullName: true,
+              profileImage: true,
+            },
+          },
+          speciality: true,
+        },
+      },
+      patient: {
+        select: {
+          user: {
+            select: {
+              fullName: true,
+              phoneNumber: true,
+              profileImage: true,
+              gender: true,
+              dateOfBirth: true,
+            },
+          },
+        },
+      },
+      // workingSlot: {
+      //     select: {
+      //         startTime: true,
+      //         endTime: true
+      //     }
+      // }
+    },
+  });
+
+  // 2️⃣ Map/Process Data if needed (e.g. adding computed fields)
+  // For now, we just pass it through or reshape if required
+  const processedBookings = bookings.map(booking => ({
+      ...booking,
+      // Add any custom fields here if needed in future
+  }));
+
+  // 3️⃣ Pagination using Slice (In-Memory)
+  // Note: For very large datasets, DB pagination is better, but user requested this style.
+  const paginatedBookings = processedBookings.slice(skip, skip + limit);
+
+  return {
+    meta: {
+      page,
+      limit,
+      total: processedBookings.length,
+    },
+    data: paginatedBookings,
+  };
+};
+
 const getClinicManagerStats = async (userId: string) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
@@ -1079,5 +1215,6 @@ export const ClinicService = {
   getClinicDoctor,
   getDoctorAppointments,
   getClinics,
-  addClinicManager
+  addClinicManager,
+  getManagerBookingHistory
 };

@@ -113,6 +113,12 @@ router.get(
 );
 
 router.get(
+  "/manager/booking-history",
+  auth(),
+  ClinicController.getManagerBookingHistory
+);
+
+router.get(
   "/doctors",
   auth(),
   ClinicController.getClinicDoctor

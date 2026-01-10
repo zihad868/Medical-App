@@ -369,6 +369,25 @@ const getClinics = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getManagerBookingHistory = catchAsync(async (req: Request, res: Response) => {
+  const clinicId = req.user?.id;
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, ["searchTerm", "status", "doctorId"]);
+
+  const result = await ClinicService.getManagerBookingHistory(
+    clinicId!,
+    filters,
+    options
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Manager booking history retrieved successfully",
+    data: result,
+  });
+});
+
 export const ClinicController = {
   updateClinicProfile,
   getClinicProfile,
@@ -388,5 +407,6 @@ export const ClinicController = {
   getClinicStats,
   getClinicDoctor,
   getDoctorAppointments,
-  getClinics
+  getClinics,
+  getManagerBookingHistory
 };
