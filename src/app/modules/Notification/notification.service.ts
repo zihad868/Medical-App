@@ -10,11 +10,6 @@ const DoctorNotification = async (
 ) => {
   console.log("Sending doctor notification...");
 
-  if (!fcmToken) {
-    console.log("FCM token is null");
-    return { success: false, message: "FCM token is null" };
-    }
-    
     await prisma.doctorNotification.create({
         data: {
             doctorId,
@@ -22,6 +17,12 @@ const DoctorNotification = async (
             bookingAppointmentId: appointmentId,
         }
     })
+
+  if (!fcmToken) {
+    console.log("FCM token is null");
+    return { success: false, message: "FCM token is null" };
+    }
+    
 
   const message = {
     notification: {

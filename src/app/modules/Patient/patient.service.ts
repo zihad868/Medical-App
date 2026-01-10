@@ -964,7 +964,7 @@ inputDate.setHours(hours, minutes, 0, 0);
     // Send notification to doctor
     await Notification.DoctorNotification(
       booking.id,
-      doctor.id,
+      doctorId,
       "New Appointment",
        doctor.user?.fcmToken || ""
     );
