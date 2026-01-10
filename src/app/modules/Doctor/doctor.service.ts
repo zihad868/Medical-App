@@ -28,6 +28,19 @@ const getDoctorProfile = async (userId: string) => {
           licenseNumber: true,
           consultFee: true,
           clinicId: true,
+          createdAt: true,
+        },
+      },
+      clinic: {
+        select: {
+          logo: true,
+          clinicName: true,
+          about: true,
+          contactPhone: true,
+          location: true,
+          latitude: true,
+          longitude: true,
+          adminVerified: true,
         },
       },
       ratingsReceived: {
@@ -108,6 +121,9 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
             ...(payload.clinicId && {
               clinicId: payload.clinicId,
             }),
+             ...(payload.clinicId && {
+              joinClinicDate: new Date(),
+            }),
           },
         },
       },
@@ -135,6 +151,7 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
           licenseNumber: true,
           consultFee: true,
           clinicId: true,
+          joinClinicDate: true,
         },
       },
     },

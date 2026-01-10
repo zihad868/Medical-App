@@ -13,6 +13,7 @@ enum UserRole {
   DOCTOR
   CLINIC
   ADMIN
+  MANAGER
 }
 
 enum UserStatus {
@@ -69,6 +70,7 @@ model User {
   ratingsReceived    DoctorRating[] @relation("DoctorRating")
   workingHours       WorkingHours[]
   patientInsurances  PatientInsurance[]
+  manager            Manager[]
 
   accessToken  String?
   refreshToken String?
@@ -111,6 +113,7 @@ model Doctor {
   licenseNumber  String?
   consultFee     Float?
   clinicId       String? // clinic id
+  joinClinicDate DateTime?
   clinic         Clinic? @relation("DoctorClinic", fields: [clinicId], references: [id])
   wallet         Float @default(0)
 
@@ -123,6 +126,24 @@ model Doctor {
 
   @@index([clinicId])
   @@map("doctors")
+}
+
+
+model Manager {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+
+  @@index([clinicId])
+  @@map("managers")
 }
 
 
@@ -187,6 +208,7 @@ model Clinic {
   galleries   PhotoGallery[]
   doctors     Doctor[] @relation("DoctorClinic") // doctors in this clinic
   bookingsAsClinic   BookingAppointment[] @relation("ClinicBooking")
+  manager     Manager[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

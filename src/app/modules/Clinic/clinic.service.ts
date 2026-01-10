@@ -87,6 +87,9 @@ const updateClinicProfile = async (userId: string, payload: any) => {
       },
     },
 
+
+
+
     // 3️⃣ RETURN ONLY REQUIRED FIELDS
     select: {
       fullName: true,
@@ -101,6 +104,7 @@ const updateClinicProfile = async (userId: string, payload: any) => {
 
       clinic: {
         select: {
+          id: true,
           managerName: true,
           managerPhone: true,
           logo: true,
@@ -114,6 +118,14 @@ const updateClinicProfile = async (userId: string, payload: any) => {
       },
     },
   });
+
+  if (payload.managerName && payload.managerPhone && updatedUser.clinic?.id) {
+    await addClinicManager(
+      updatedUser.clinic.id,
+      payload.managerName,
+      payload.managerPhone
+    );
+  }
 
   return updatedUser;
 };
@@ -1006,6 +1018,47 @@ const getClinics = async (filters: any, options: IPaginationOptions) => {
   };
 };
 
+const addClinicManager = async (
+  clinicId: string,
+  managerName: string,
+  managerPhone: string
+) => {
+  return await prisma.$transaction(async (tx) => {
+    // 1. Find or create the User with role MANAGER
+    const user = await tx.user.upsert({
+      where: { phoneNumber: managerPhone },
+      update: {
+        fullName: managerName,
+        role: UserRole.MANAGER, // Ensure they have the manager role
+      },
+      create: {
+        fullName: managerName,
+        phoneNumber: managerPhone,
+        role: UserRole.MANAGER,
+      },
+    });
+
+    // 2. Link User as Manager to the Clinic (Double check to prevent duplicates)
+    const existingManagerLink = await tx.manager.findFirst({
+      where: {
+        userId: user.id,
+        clinicId: clinicId,
+      },
+    });
+
+    if (!existingManagerLink) {
+      await tx.manager.create({
+        data: {
+          userId: user.id,
+          clinicId: clinicId,
+        },
+      });
+    }
+
+    return user;
+  });
+};
+
 export const ClinicService = {
   updateClinicProfile,
   getClinicProfile,
@@ -1025,5 +1078,6 @@ export const ClinicService = {
   getClinicStats,
   getClinicDoctor,
   getDoctorAppointments,
-  getClinics
+  getClinics,
+  addClinicManager
 };
