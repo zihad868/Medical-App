@@ -1029,7 +1029,7 @@ const addClinicManager = async (
       where: { phoneNumber: managerPhone },
       update: {
         fullName: managerName,
-        role: UserRole.MANAGER, // Ensure they have the manager role
+        role: UserRole.MANAGER,
       },
       create: {
         fullName: managerName,
