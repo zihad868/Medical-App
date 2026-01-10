@@ -9,6 +9,7 @@ import { BookingRoutes } from "../modules/Booking/booking.routes";
 import { RatingRoutes } from "../modules/Rating/rating.routes";
 import { ReferralRoutes } from "../modules/Referral/referral.routes";
 import { BannerRoutes } from "../modules/Banner/banner.routes";
+import { NotificationRoutes } from "../modules/Notification/notification.routes";
 
 const router = express.Router();
 
@@ -48,6 +49,10 @@ const moduleRoutes = [
   {
     path: "/banner",
     route: BannerRoutes,
+  },
+  {
+    path: "/notification",
+    route: NotificationRoutes,
   },
 ];
 

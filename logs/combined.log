@@ -657,3 +657,10 @@
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 16:26:34"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 16:27:45"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 16:32:13"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 16:35:51"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 16:36:07"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 16:37:04"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/dctor","service":"default-service-name","timestamp":"2026-01-10 16:44:03"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/doctor","service":"default-service-name","timestamp":"2026-01-10 16:44:09"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/doctor","service":"default-service-name","timestamp":"2026-01-10 16:44:21"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/doctor","service":"default-service-name","timestamp":"2026-01-10 16:44:36"}

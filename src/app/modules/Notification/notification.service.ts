@@ -1,6 +1,8 @@
+import { Prisma } from "@prisma/client";
 import admin from "../../../helpars/firebase/firebase";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import prisma from "../../../shared/prisma";
+import { paginationHelpers } from "../../../utils/paginationHelper";
 
 const DoctorNotification = async (
     appointmentId: string,
@@ -66,10 +68,89 @@ const DoctorNotification = async (
 };
 
 
-const getDoctorNotification = (doctorId: string, pagination: IPaginationOptions) => {
+const getDoctorNotification = async (
+    doctorId: string,
+    filters: { search?: string },
+    options: IPaginationOptions
+) => {
+    const { page, limit, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
+  const { search } = filters;
+  
+  const user = await prisma.user.findUnique({
+    where: {
+      id: doctorId,
+    },
+    include: {
+      doctor: true,
+    },
+  });
 
-}
+    const andConditions: Prisma.DoctorNotificationWhereInput[] = [
+        { doctorId: user?.doctor?.id }
+    ];
+
+    if (search) {
+        andConditions.push({
+            bookingAppointment: {
+                patient: {
+                    user: {
+                        OR: [
+                            { fullName: { contains: search, mode: "insensitive" } },
+                            { phoneNumber: { contains: search, mode: "insensitive" } },
+                        ]
+                    }
+                }
+            }
+        });
+    }
+
+    const whereConditions: Prisma.DoctorNotificationWhereInput = { AND: andConditions };
+
+    const result = await prisma.doctorNotification.findMany({
+        where: whereConditions,
+        include: {
+            bookingAppointment: {
+                select: {
+                    consultDate: true,
+                    startTime: true,
+                    endTime: true,
+                    serialNumber: true,
+                    patient: {
+                        select: {
+                            user: {
+                                select: {
+                                    fullName: true,
+                                    phoneNumber: true,
+                                    profileImage: true,
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        skip,
+        take: limit,
+        orderBy: {
+            [sortBy || 'createdAt']: sortOrder || 'desc'
+        }
+    });
+
+    const total = await prisma.doctorNotification.count({
+        where: whereConditions
+    });
+
+    return {
+        meta: {
+            page,
+            limit,
+            total
+        },
+        data: result
+    };
+};
 
 export const Notification = {
-    DoctorNotification
+    DoctorNotification,
+    getDoctorNotification
 }
