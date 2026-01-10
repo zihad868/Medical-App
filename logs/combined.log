@@ -591,3 +591,11 @@
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-10 12:09:17"}
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-10 12:16:50"}
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/appointments","service":"default-service-name","timestamp":"2026-01-10 12:19:56"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/appointments","service":"default-service-name","timestamp":"2026-01-10 12:22:02"}
+{"level":"info","message":"Incoming request: POST /api/v1/rating","service":"default-service-name","timestamp":"2026-01-10 12:24:15"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-10 12:26:51"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-10 12:31:50"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-10 12:32:24"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-10 12:39:29"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-10 12:41:27"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-10 12:41:56"}

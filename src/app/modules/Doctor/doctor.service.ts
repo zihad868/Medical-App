@@ -30,9 +30,7 @@ const getDoctorProfile = async (userId: string) => {
           clinicId: true,
           joinClinicDate: true,
           createdAt: true,
-        },
-      },
-      clinic: {
+               clinic: {
         select: {
           logo: true,
           clinicName: true,
@@ -42,6 +40,8 @@ const getDoctorProfile = async (userId: string) => {
           latitude: true,
           longitude: true,
           adminVerified: true,
+        },
+      },
         },
       },
       ratingsReceived: {
