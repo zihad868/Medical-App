@@ -743,6 +743,118 @@ const getClinicDoctor = async (
   };
 };
 
+
+const getDoctorAppointments = async (
+  doctorId: string,
+  clinicId: string,
+  filters: any,
+  options: IPaginationOptions
+) => {
+  const { page, limit, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+
+  const { searchTerm, status } = filters;
+
+  const clinic = await prisma.user.findUnique({ where: { id: clinicId, role: UserRole.CLINIC }, include: { clinic: true } });
+  if (!clinic || !clinic.clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  const doctor = await prisma.doctor.findUnique({ where: { id: doctorId } });
+  if (!doctor) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+
+  const andConditions: Prisma.BookingAppointmentWhereInput[] = [
+    { doctorId: doctor.id },
+    { clinicId: clinic.clinic.id },
+  ];
+
+
+  if (status) {
+    andConditions.push({ status });
+  }
+
+  if (searchTerm) {
+    andConditions.push({
+      OR: [
+        {
+          patient: {
+            user: {
+              fullName: { contains: searchTerm, mode: "insensitive" },
+            },
+          },
+        },
+        {
+          patient: {
+            user: {
+              phoneNumber: { contains: searchTerm, mode: "insensitive" },
+            },
+          },
+        },
+        {
+          doctor: {
+            user: {
+              fullName: { contains: searchTerm, mode: "insensitive" },
+            },
+          },
+        },
+        {
+          doctor: {
+            user: {
+              phoneNumber: { contains: searchTerm, mode: "insensitive" },
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  const whereConditions: Prisma.BookingAppointmentWhereInput = {
+    AND: andConditions,
+  };
+
+  const result = await prisma.bookingAppointment.findMany({
+    where: whereConditions,
+    select: {
+      id: true,
+      consultDate: true,
+      status: true,
+      startTime: true,
+      endTime: true,
+      serialNumber: true,
+      patient: {
+        select: {
+          user: {
+            select: {
+              fullName: true,
+              phoneNumber: true,
+              profileImage: true,
+              gender: true,
+              dateOfBirth: true,
+            },
+          },
+
+        },
+      },
+    },
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy]: sortOrder,
+    },
+  });
+
+  const total = await prisma.bookingAppointment.count({
+    where: whereConditions,
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: result,
+  };
+};
+
 export const ClinicService = {
   updateClinicProfile,
   getClinicProfile,
@@ -760,5 +872,6 @@ export const ClinicService = {
   getClinicManagerStats,
   updateAppointmentStatus,
   getClinicStats,
-  getClinicDoctor
+  getClinicDoctor,
+  getDoctorAppointments
 };

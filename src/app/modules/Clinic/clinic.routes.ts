@@ -116,4 +116,16 @@ router.get(
   ClinicController.getClinicDoctor
 );
 
+router.get(
+  "/doctor-appointments",
+  auth(),
+  ClinicController.getDoctorAppointments
+);
+
+router.get(
+  "/doctor-appointments/:doctorId",
+  auth(),
+  ClinicController.getDoctorAppointments
+);
+
 export const ClinicRoutes = router;
