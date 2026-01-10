@@ -71,7 +71,7 @@ model User {
   workingHours       WorkingHours[]
   patientInsurances  PatientInsurance[]
   manager            Manager[]
-  doctorNotifications DoctorNotification[]
+  fcmToken           String?
 
   accessToken  String?
   refreshToken String?
@@ -124,6 +124,7 @@ model Doctor {
   workingDays WorkingDay[]
   bookingsAsDoctor   BookingAppointment[] @relation("DoctorBooking")
   doctorInsurances   DoctorInsurance[]
+  doctorNotifications DoctorNotification[]
   
 
   @@index([clinicId])
@@ -412,7 +413,7 @@ model DoctorNotification {
   id String @id @default(cuid())
 
   doctorId String
-  doctor   User @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
   notificationType        String?
   bookingAppointmentId    String?
