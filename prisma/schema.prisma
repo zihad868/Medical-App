@@ -71,6 +71,7 @@ model User {
   workingHours       WorkingHours[]
   patientInsurances  PatientInsurance[]
   manager            Manager[]
+  doctorNotifications DoctorNotification[]
 
   accessToken  String?
   refreshToken String?
@@ -357,6 +358,7 @@ model BookingAppointment {
   updatedAt DateTime @updatedAt
 
   doctorRatings DoctorRating[]
+  doctorNotifications DoctorNotification[]
 
   @@index([clinicId])
   @@index([doctorId])
@@ -403,4 +405,24 @@ model Banner{
   updatedAt DateTime @updatedAt
 
   @@map("banners")
+}
+
+
+model DoctorNotification {
+  id String @id @default(cuid())
+
+  doctorId String
+  doctor   User @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  notificationType        String?
+  bookingAppointmentId    String?
+
+  bookingAppointment BookingAppointment? @relation(fields: [bookingAppointmentId], references: [id], onDelete: Cascade)
+
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([doctorId])
+  @@map("doctor_notifications")
 }
