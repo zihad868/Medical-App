@@ -961,16 +961,24 @@ inputDate.setHours(hours, minutes, 0, 0);
       },
     });
 
-    // Send notification to doctor
-    await Notification.DoctorNotification(
-      booking.id,
-      doctorId,
-      "New Appointment",
-       doctor.user?.fcmToken || ""
-    );
+    // // Send notification to doctor
+    // await Notification.DoctorNotification(
+    //   booking.id,
+    //   doctorId,
+    //   "New Appointment",
+    //    doctor.user?.fcmToken || ""
+    // );
 
     return booking;
   });
+
+    // Send notification to doctor (outside transaction to avoid foreign key constraint error)
+  await Notification.DoctorNotification(
+    result.id,
+    doctorId,
+    "New Appointment",
+    doctor.user?.fcmToken || ""
+  );
 
   return result;
 };

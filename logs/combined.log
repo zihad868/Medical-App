@@ -656,3 +656,4 @@
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 16:25:03"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 16:26:34"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 16:27:45"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-10 16:32:13"}
