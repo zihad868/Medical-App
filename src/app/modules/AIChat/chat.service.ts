@@ -1,20 +1,40 @@
 import { sendResponseToUser } from "../../../helpars/socket/socketHelper";
 import prisma from "../../../shared/prisma";
+import openai from "../../../shared/openai";
 
 const createChat = async (userId: string, question: string) => {
-  // Save message to database
+  // 1️⃣ Call OpenAI
+  const completion = await openai.chat.completions.create({
+    model: "gpt-4o-mini", // fast & cheap
+    messages: [
+      {
+        role: "system",
+        content: "You are a helpful medical assistant.",
+      },
+      {
+        role: "user",
+        content: question,
+      },
+    ],
+  });
+
+  const answer =
+    completion.choices[0]?.message?.content ||
+    "Sorry, I couldn't generate a response.";
+
+  // 2️⃣ Save to database
   const chatMessage = await prisma.chat.create({
     data: {
-      userId: userId,
-      question: question,
-      answer: "This is a placeholder response. Implement your chat logic here.",
+      userId,
+      question,
+      answer,
     },
   });
-    
 
-    sendResponseToUser(userId, chatMessage.question, "chat ans");
+  // 3️⃣ Send response via socket
+  sendResponseToUser(userId, question, answer);
 
-  // Return the chat message data
+  // 4️⃣ Return response
   return {
     type: "messageResponse",
     question: chatMessage.question,
