@@ -72,6 +72,7 @@ model User {
   patientInsurances  PatientInsurance[]
   manager            Manager[]
   fcmToken           String?
+  chats              Chat[]
 
   accessToken  String?
   refreshToken String?
@@ -117,6 +118,7 @@ model Doctor {
   joinClinicDate DateTime?
   clinic         Clinic? @relation("DoctorClinic", fields: [clinicId], references: [id])
   wallet         Float @default(0)
+  chats          Chat[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -426,4 +428,20 @@ model DoctorNotification {
 
   @@index([doctorId])
   @@map("doctor_notifications")
+}
+
+model Chat {
+  id String @id @default(cuid())
+
+  userId   String
+  question String
+  answer   String?
+  doctorId String?
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doctor   Doctor? @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("chats")
 }
