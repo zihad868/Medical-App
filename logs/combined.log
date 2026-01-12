@@ -693,3 +693,4 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-01-12 09:36:18"}
 {"level":"info","message":"Incoming request: POST /","service":"default-service-name","timestamp":"2026-01-12 09:40:15"}
 {"level":"info","message":"Incoming request: POST /","service":"default-service-name","timestamp":"2026-01-12 09:40:43"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/doctors/popular","service":"default-service-name","timestamp":"2026-01-12 14:25:38"}

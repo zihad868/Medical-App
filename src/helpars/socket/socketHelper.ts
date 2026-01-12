@@ -83,3 +83,22 @@ export const sendStreamEndToUser = (
     console.log(`⚠️ User ${userId} is offline. Cannot end stream.`);
   }
 };
+
+// 🆕 Send doctor recommendation
+export const sendDoctorRecommendationToUser = (userId: string, doctor: any) => {
+  const userPresence = getConnectedUsers().get(userId);
+  
+  if (userPresence && userPresence.ws) {
+    userPresence.ws.send(
+      JSON.stringify({
+        type: "doctorRecommendation",
+        doctor,
+        timestamp: new Date().toISOString(),
+      })
+    );
+    
+    console.log(`👨‍⚕️ Doctor recommendation sent to user ${userId}`);
+  } else {
+    console.log(`⚠️ User ${userId} is offline. Cannot send recommendation.`);
+  }
+};
