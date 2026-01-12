@@ -1,4 +1,4 @@
-// src/utils/socketAuth.ts
+// src/helpars/socket/socketAuth.ts
 import { Secret } from "jsonwebtoken";
 import prisma from "../../shared/prisma";
 import config from "../../config";
@@ -23,11 +23,6 @@ export const socketAuth = async (token: string) => {
   if (!user) {
     throw new Error("Unauthorized: User not found");
   }
-
-  // validate token stored in DB
-  // if (user.accessToken !== token) {
-  //   throw new Error("Unauthorized: Invalid token");
-  // }
 
   return {
     id: user.id, // ✅ userId from DB

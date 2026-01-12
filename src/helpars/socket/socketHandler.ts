@@ -1,8 +1,8 @@
-// src/socket/chatSocket.ts
+// src/helpars/socket/socketHandler.ts
 import WebSocket, { WebSocketServer } from "ws";
+import { Server as HTTPServer } from "http";
 import prisma from "../../shared/prisma";
 import { socketAuth } from "./socketAuth";
-
 
 // --- In-memory storage for connected users ---
 interface Presence {
@@ -14,34 +14,37 @@ interface Presence {
 const connectedUsers = new Map<string, Presence>();
 
 // --- Initialize WebSocket ---
-export function initializeWebSocket(server: any) {
+export function initializeWebSocket(server: HTTPServer) {
   const wss = new WebSocketServer({ server, path: "/ws/" });
-  console.log("✅ WebSocket server running");
+  console.log("✅ WebSocket server running on path: /ws/");
 
   wss.on("connection", async (ws: WebSocket, req) => {
     try {
-      // 🔑 Expect plain token in headers
+      console.log("🔍 WS Connection Debug");
+      console.log("  - URL:", req.url);
+      console.log("  - Authorization header:", req.headers["authorization"]);
+      console.log("  - Query params:", req.url?.split("?")[1]);
 
-      console.log("🔍 WS DEBUG");
-
-      console.log("authorization =", req.headers["authorization"]);
-
-      console.log("url =", req.url);
-
-      console.log(
-        "sec-websocket-protocol =",
-        req.headers["sec-websocket-protocol"]
-      );
-
-      console.log("cookie =", req.headers["cookie"]);
-
-      const token = req.headers["authorization"] as string;
+      // Get token from authorization header or query params
+      let token = req.headers["authorization"] as string;
+      
+      // If not in header, try to get from query params
+      if (!token && req.url) {
+        const url = new URL(req.url, `http://${req.headers.host}`);
+        token = url.searchParams.get("token") || "";
+      }
 
       if (!token) {
-        ws.send(JSON.stringify({ type: "error", message: "Unauthorized" }));
+        console.error("❌ No token provided");
+        ws.send(JSON.stringify({ type: "error", message: "Unauthorized: Token required" }));
         ws.close();
         return;
       }
+
+      // Remove 'Bearer ' prefix if present
+      token = token.replace(/^Bearer\s+/i, "");
+
+      console.log("✅ Token found, length:", token.length);
 
       // Authenticate user
       const verifiedUser = await socketAuth(token);
@@ -51,10 +54,12 @@ export function initializeWebSocket(server: any) {
       connectedUsers.set(userId, { ws, status: "active", lastSeen: null });
       console.log(`🟢 User ${userId} connected via WebSocket`);
 
+      // Send connection confirmation
       ws.send(
         JSON.stringify({
           type: "connected",
           message: `User ${userId} authenticated & connected`,
+          userId: userId,
         })
       );
 
@@ -62,27 +67,32 @@ export function initializeWebSocket(server: any) {
       ws.on("message", async (msg) => {
         try {
           const data = JSON.parse(msg.toString());
-          // console.log("📩 Incoming:", data);
+          console.log("📩 Incoming message:", data);
 
           // ---------------- SEND MESSAGE ----------------
           if (data.type === "sendMessage") {
             const { question } = data;
 
-            console.log(question, userId);
+            console.log("📝 Question from user:", userId, question);
 
-            const chatResponse = await ChatService.processUserMessage(
-              userId,
-              question
-            );
+            // Save message to database
+            const chatMessage = await prisma.chat.create({
+              data: {
+                userId: userId,
+                question: question,
+                answer: "This is a placeholder response. Implement your chat logic here.",
+              },
+            });
 
-            console.log(chatResponse);
+            console.log("✅ Chat Message saved:", chatMessage.id);
 
             // Send back to sender
             ws.send(
               JSON.stringify({
-                question,
-                answer: chatResponse,
-                createdAt: new Date().toISOString(),
+                type: "messageResponse",
+                question: chatMessage.question,
+                answer: chatMessage.answer,
+                createdAt: chatMessage.createdAt.toISOString(),
               })
             );
           }
@@ -94,23 +104,19 @@ export function initializeWebSocket(server: any) {
 
             const [messages, totalCount] = await Promise.all([
               prisma.chat.findMany({
-                where: {
-                  userId: userId,
-                },
+                where: { userId: userId },
                 orderBy: { createdAt: "desc" },
                 skip,
                 take: limit,
               }),
               prisma.chat.count({
-                where: {
-                  userId: userId,
-                },
+                where: { userId: userId },
               }),
             ]);
 
             ws.send(
               JSON.stringify({
-                type: "loadMessages",
+                type: "messagesLoaded",
                 page,
                 limit,
                 totalCount,
@@ -120,6 +126,13 @@ export function initializeWebSocket(server: any) {
             );
           }
 
+          // ---------------- TYPING INDICATOR ----------------
+          if (data.type === "typing") {
+            // You can broadcast to other users if needed
+            const { isTyping } = data;
+            console.log(`User ${userId} is ${isTyping ? "typing" : "stopped typing"}`);
+          }
+
           // ---------------- MANUAL DISCONNECT ----------------
           if (data.type === "disconnect") {
             const presence = connectedUsers.get(userId);
@@ -127,9 +140,9 @@ export function initializeWebSocket(server: any) {
               presence.ws.close();
             }
           }
-        } catch (error) {
-          console.error("❌ Error:", error);
-          ws.send(JSON.stringify({ type: "error", message: "Invalid data" }));
+        } catch (error: any) {
+          console.error("❌ Error processing message:", error);
+          ws.send(JSON.stringify({ type: "error", message: "Invalid data or server error" }));
         }
       });
 
@@ -144,10 +157,38 @@ export function initializeWebSocket(server: any) {
           );
         }
       });
+
+      // ---------------- HANDLE ERRORS ----------------
+      ws.on("error", (error) => {
+        console.error(`❌ WebSocket error for user ${userId}:`, error);
+      });
+
     } catch (err: any) {
       console.error("❌ WS Auth Error:", err.message);
       ws.send(JSON.stringify({ type: "error", message: "Unauthorized" }));
       ws.close();
     }
   });
+
+  return wss;
+}
+
+// Export connectedUsers for external access if needed
+export function getConnectedUsers() {
+  return connectedUsers;
+}
+
+// Utility to check if a user is online
+export function isUserOnline(userId: string): boolean {
+  return connectedUsers.has(userId);
+}
+
+// Utility to send message to a specific user
+export function sendToUser(userId: string, message: any) {
+  const presence = connectedUsers.get(userId);
+  if (presence && presence.ws.readyState === WebSocket.OPEN) {
+    presence.ws.send(JSON.stringify(message));
+    return true;
+  }
+  return false;
 }
