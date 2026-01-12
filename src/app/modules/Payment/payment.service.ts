@@ -36,7 +36,7 @@ const CreatePatientPayment = async (
 
   if (PaymentStatustus.status === "succeeded") {
     const tx = await prisma.$transaction(async (tx) => {
-      await prisma.user.update({
+      await tx.user.update({
         where: {
           id: userId,
         },
@@ -44,6 +44,14 @@ const CreatePatientPayment = async (
           wallet: {
             increment: amount,
           },
+        },
+      });
+
+      // create top up
+      await tx.topUp.create({
+        data: {
+          userId,
+          amount,
         },
       });
     });
@@ -86,16 +94,11 @@ const StripeGenerateOnboardingLink = async (userId: string) => {
   return generateAccount;
 };
 
-
-
-const withdrawDoctorBalance = async (doctorId: string, amount: number) => {
+const withdraBalance = async (doctorId: string, amount: number) => {
 
   const doctor = await prisma.user.findUnique({
     where: {
       id:   doctorId,
-    },
-    include: {
-      doctor: true,
     },
   });
 
@@ -132,13 +135,12 @@ const withdrawDoctorBalance = async (doctorId: string, amount: number) => {
     });
   
     // Create transfer record
-    // await prisma.doctorPayment.create({
-    //   data: {
-    //     userId: doctorId,
-    //     price: amount,
-    //     transferId: transfer.id,
-    //   },
-    // });
+    await prisma.withdraw.create({
+      data: {
+        userId: doctorId,
+        amount: amount,
+      },
+    });
   }
 
   return transfer;
@@ -148,5 +150,5 @@ const withdrawDoctorBalance = async (doctorId: string, amount: number) => {
 export const PaymentServices = {
   CreatePatientPayment,
   StripeGenerateOnboardingLink,
-  withdrawDoctorBalance,
+  withdraBalance,
 };

@@ -703,3 +703,5 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-12 16:11:17"}
 {"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-12 16:11:20"}
 {"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-12 16:11:25"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-12 16:21:45"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-12 16:22:00"}

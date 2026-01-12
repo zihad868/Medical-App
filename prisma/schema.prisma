@@ -79,6 +79,8 @@ model User {
   manager            Manager[]
   fcmToken           String?
   chats              Chat[]
+  topUps             TopUp[]
+  withdraws          Withdraw[]
 
   accessToken  String?
   refreshToken String?
@@ -455,3 +457,34 @@ model Chat {
   @@map("chats")
 }
 
+
+model TopUp {
+  id String @id @default(cuid())
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  amount  Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("top_ups")
+}
+
+
+model Withdraw {
+  id String @id @default(cuid())
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  amount Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("withdraws")
+}

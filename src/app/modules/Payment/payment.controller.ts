@@ -29,11 +29,11 @@ const StripeGenerateOnboardingLink = catchAsync(
 );
 
 
-const withdrawDoctorBalance = catchAsync(async (req: Request, res: Response) => {
+const withdraBalance = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
   const { amount } = req.body;
   
-  const result = await PaymentServices.withdrawDoctorBalance(userId, amount);
+  const result = await PaymentServices.withdraBalance(userId, amount);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -48,5 +48,5 @@ const withdrawDoctorBalance = catchAsync(async (req: Request, res: Response) => 
 export const PaymentController = {
   CreatePatientPayment,
   StripeGenerateOnboardingLink,
-  withdrawDoctorBalance,
+  withdraBalance,
 };

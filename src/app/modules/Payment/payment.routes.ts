@@ -18,9 +18,9 @@ router.post(
 );
 
 router.post(
-  "/withdraw-doctor-payment",
+  "/withdraw-payment",
   auth(),
-  PaymentController.withdrawDoctorBalance
+  PaymentController.withdraBalance
 );
 
 export const PaymentRoutes = router;
