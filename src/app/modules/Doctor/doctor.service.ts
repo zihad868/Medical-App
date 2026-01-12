@@ -6,6 +6,7 @@ import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 
 const getDoctorProfile = async (userId: string) => {
+  console.log("userId --->", userId);
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
@@ -30,6 +31,7 @@ const getDoctorProfile = async (userId: string) => {
           clinicId: true,
           joinClinicDate: true,
           createdAt: true,
+          email: true,
                clinic: {
         select: {
           logo: true,
@@ -39,7 +41,7 @@ const getDoctorProfile = async (userId: string) => {
           location: true,
           latitude: true,
           longitude: true,
-          adminVerified: true,
+                   adminVerified: true,
         },
       },
         },
@@ -125,6 +127,9 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
              ...(payload.clinicId && {
               joinClinicDate: new Date(),
             }),
+             ...(payload.email && {
+              email: payload.email,
+            }),
           },
         },
       },
@@ -153,6 +158,7 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
           consultFee: true,
           clinicId: true,
           joinClinicDate: true,
+          email: true,
         },
       },
     },

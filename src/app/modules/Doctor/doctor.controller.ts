@@ -47,7 +47,7 @@ const updateDoctorProfile = catchAsync(async (req: Request, res: Response) => {
 const getDoctorProfile = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
 
-  const result = await DoctorService.getDoctorProfile(userId!);
+  const result = await DoctorService.getDoctorProfile(userId);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
