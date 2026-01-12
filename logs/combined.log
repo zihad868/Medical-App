@@ -718,3 +718,7 @@
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-12 17:08:13"}
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-12 17:08:15"}
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-12 17:08:21"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/patient/profile-update","service":"default-service-name","timestamp":"2026-01-12 17:24:48"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/doctor/profile-update","service":"default-service-name","timestamp":"2026-01-12 17:24:57"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-12 17:25:06"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/stripe-generate-onboarding-link","service":"default-service-name","timestamp":"2026-01-12 17:27:20"}

@@ -65,13 +65,40 @@ const StripeGenerateOnboardingLink = async (userId: string) => {
     where: {
       id: userId,
     },
+    select: {
+      id: true,
+      stripeAccountId: true,
+      stripeDetailsSubmitted: true,
+      stripePayoutsEnabled: true,
+      email: true,
+    },
   });
 
   if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
   }
 
-  const stripeAccountId = user.stripeAccountId;
+
+
+  if(!user.email){
+    return "Please update your profile set up email"
+  }
+
+  let stripeAccountId = user.stripeAccountId;
+
+  if (!stripeAccountId) {
+    stripeAccountId = await createStripeAccount(user.email || "");
+
+    await prisma.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        stripeAccountId,
+      },
+    });
+  }
+
 
 
   if (stripeAccountId) {

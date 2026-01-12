@@ -21,6 +21,7 @@ const getClinicProfile = async (userId: string) => {
       city: true,
       address: true,
       phoneNumber: true,
+      email: true,
       clinic: {
         select: {
           managerName: true,
@@ -32,7 +33,6 @@ const getClinicProfile = async (userId: string) => {
           location: true,
           latitude: true,
           longitude: true,
-          email: true,
         },
       },
     },
@@ -58,6 +58,7 @@ const updateClinicProfile = async (userId: string, payload: any) => {
       role: UserRole.CLINIC,
       ...(payload.profileCompleted !== undefined && {
         profileCompleted: payload.profileCompleted,
+        ...(payload.email && { email: payload.email }),
       }),
 
       clinic: {
@@ -83,7 +84,7 @@ const updateClinicProfile = async (userId: string, payload: any) => {
             ...(payload.location && { location: payload.location }),
             ...(payload.latitude && { latitude: payload.latitude }),
             ...(payload.longitude && { longitude: payload.longitude }),
-            ...(payload.email && { email: payload.email }),
+            
           },
         },
       },

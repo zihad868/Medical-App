@@ -6,7 +6,7 @@ import { PaymentController } from "./payment.controller";
 const router = express.Router();
 
 router.get(
-  "/stripe-generate-onboarding-link",
+  "/generate-onboarding-link",
   auth(),
   PaymentController.StripeGenerateOnboardingLink
 );

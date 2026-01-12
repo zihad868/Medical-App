@@ -21,6 +21,7 @@ const getDoctorProfile = async (userId: string) => {
       phoneNumber: true,
       status: true,
       role: true,
+      email: true,
       referralCode: true,
       doctor: {
         select: {
@@ -31,7 +32,6 @@ const getDoctorProfile = async (userId: string) => {
           clinicId: true,
           joinClinicDate: true,
           createdAt: true,
-          email: true,
                clinic: {
         select: {
           logo: true,
@@ -89,6 +89,9 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
       ...(payload.profileImage && { profileImage: payload.profileImage }),
       ...(payload.profileCompleted !== undefined && {
         profileCompleted: payload.profileCompleted,
+        ...(payload.email && {
+              email: payload.email,
+            }),
       }),
 
       role: UserRole.DOCTOR,
@@ -127,9 +130,7 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
              ...(payload.clinicId && {
               joinClinicDate: new Date(),
             }),
-             ...(payload.email && {
-              email: payload.email,
-            }),
+             
           },
         },
       },
@@ -149,6 +150,7 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
       status: true,
       role: true,
       referralCode: true,
+       email: true,
 
       doctor: {
         select: {
@@ -158,7 +160,6 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
           consultFee: true,
           clinicId: true,
           joinClinicDate: true,
-          email: true,
         },
       },
     },

@@ -58,6 +58,7 @@ model User {
   city               String?
   address            String?
   profileImage       String?
+  email              String?
   profileCompleted   Boolean @default(false)
 
   // Wallet system 
@@ -128,7 +129,6 @@ model Doctor {
   consultFee     Float?
   clinicId       String? // clinic id
   joinClinicDate DateTime?
-  email          String?
   clinic         Clinic? @relation("DoctorClinic", fields: [clinicId], references: [id])
   chats          Chat[]
 
@@ -218,7 +218,6 @@ model Clinic {
   location      String?
   latitude      Float?
   longitude     Float?
-  email         String?
   adminVerified Boolean @default(false)
 
   specialists ClinicSpecialist[]
