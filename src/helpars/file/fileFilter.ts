@@ -8,6 +8,13 @@ export const fileFilter = (req: any, file: any, cb: any) => {
     "image/webp",
     "audio/mpeg",
     "video/mp4",
+    "image/heic",
+    "image/heif",
+    "video/mpeg",
+    "video/ogg",
+    "video/webm",
+    "video/x-matroska",
+    "application/pdf",
     // excel sheet
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.ms-excel",

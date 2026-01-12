@@ -110,6 +110,22 @@ export function initializeWebSocket(server: HTTPServer) {
                 orderBy: { createdAt: "desc" },
                 skip,
                 take: limit,
+                include: {
+                  doctor: {
+                    select: {
+                      speciality: true,
+                      experience: true,
+                      consultFee: true,
+                      user: {
+                        select: {
+                          fullName: true,
+                          profileImage: true,
+                          id: true,
+                        },
+                      },
+                    },
+                  },
+                },
               }),
               prisma.chat.count({
                 where: { userId: userId },
