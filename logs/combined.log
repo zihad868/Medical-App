@@ -673,3 +673,7 @@
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-10 17:03:21"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/manager-stats","service":"default-service-name","timestamp":"2026-01-10 17:05:26"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/manager/booking-history","service":"default-service-name","timestamp":"2026-01-10 17:10:05"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/manager/booking-history","service":"default-service-name","timestamp":"2026-01-10 17:10:21"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/doctor/profile-update","service":"default-service-name","timestamp":"2026-01-12 08:23:24"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/doctor/profile-update","service":"default-service-name","timestamp":"2026-01-12 08:24:16"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/doctor/profile-update","service":"default-service-name","timestamp":"2026-01-12 08:28:13"}

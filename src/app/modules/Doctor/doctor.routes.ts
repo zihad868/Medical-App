@@ -14,7 +14,7 @@ const insuranceFileUpload = s3Uploader.single("image");
 
 router.patch(
   "/profile-update",
-  auth(UserRole.DOCTOR),
+  auth(),
   fileUpload,
   // validateRequest(doctorValidation.updateDoctorProfileValidationSchema),
   DoctorController.updateDoctorProfile
@@ -22,19 +22,19 @@ router.patch(
 
 router.get(
   "/profile",
-  auth(UserRole.DOCTOR),
+  auth(),
   DoctorController.getDoctorProfile
 );
 
 router.post(
   "/working-hours",
-  auth(UserRole.DOCTOR),
+  auth(),
   DoctorController.addWorkingHours
 );
 
 router.get(
   "/working-hours",
-  auth(UserRole.DOCTOR),
+  auth(),
   DoctorController.getWorkingHoursByDay
 );
 
