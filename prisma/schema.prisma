@@ -95,6 +95,11 @@ model Patient {
   longitude Float?
   wallet    Float @default(0)
 
+  // Stripe setup
+  stripeAccountId        String?
+  stripeDetailsSubmitted Boolean @default(false)
+  stripePayoutsEnabled   Boolean @default(false)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   bookingsAsPatient  BookingAppointment[] @relation("PatientBooking")
