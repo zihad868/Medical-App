@@ -31,11 +31,12 @@ const getPatientProfile = async (userId: string) => {
       role: true,
       referralCode: true,
       profileCompleted: true,
+      wallet: true,
       patient: {
         select: {
           latitude: true,
           longitude: true,
-          wallet: true,
+          
         },
       },
       patientInsurances: {
@@ -111,14 +112,13 @@ const updatePatientProfile = async (userId: string, payload: any) => {
       status: true,
       role: true,
       referralCode: true,
-
+      wallet: true,
     
 
       patient: {
         select: {
           latitude: true,
           longitude: true,
-          wallet: true,
         },
       },
     },
