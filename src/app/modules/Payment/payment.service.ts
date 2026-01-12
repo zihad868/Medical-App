@@ -42,7 +42,7 @@ const CreatePatientPayment = async (
         },
         data: {
           wallet: {
-            decrement: amount,
+            increment: amount,
           },
         },
       });

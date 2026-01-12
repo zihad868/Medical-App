@@ -694,3 +694,12 @@
 {"level":"info","message":"Incoming request: POST /","service":"default-service-name","timestamp":"2026-01-12 09:40:15"}
 {"level":"info","message":"Incoming request: POST /","service":"default-service-name","timestamp":"2026-01-12 09:40:43"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/doctors/popular","service":"default-service-name","timestamp":"2026-01-12 14:25:38"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-12 16:09:58"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-12 16:10:17"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-12 16:10:28"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-12 16:10:35"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-12 16:10:59"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-12 16:11:08"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-12 16:11:17"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-12 16:11:20"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-12 16:11:25"}

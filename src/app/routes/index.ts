@@ -10,6 +10,7 @@ import { RatingRoutes } from "../modules/Rating/rating.routes";
 import { ReferralRoutes } from "../modules/Referral/referral.routes";
 import { BannerRoutes } from "../modules/Banner/banner.routes";
 import { NotificationRoutes } from "../modules/Notification/notification.routes";
+import { PaymentRoutes } from "../modules/Payment/payment.routes";
 
 const router = express.Router();
 
@@ -54,6 +55,10 @@ const moduleRoutes = [
     path: "/notification",
     route: NotificationRoutes,
   },
+  {
+    path: "/payment",
+    route: PaymentRoutes,
+  }
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));

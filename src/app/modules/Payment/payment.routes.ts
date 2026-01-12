@@ -12,13 +12,13 @@ router.get(
 );
 
 router.post(
-  "/create-patient-payment",
+  "/patient-top-up",
   auth(),
   PaymentController.CreatePatientPayment
 );
 
 router.post(
-  "/withdraw-doctor-balance",
+  "/withdraw-doctor-payment",
   auth(),
   PaymentController.withdrawDoctorBalance
 );
