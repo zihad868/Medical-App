@@ -115,6 +115,13 @@ const createChat = async (userId: string, question: string) => {
                   fullName: true,
                   profileImage: true,
                   id: true,
+                  doctor: {
+                    select: {
+                      speciality: true,
+                      experience: true,
+                      consultFee: true,
+                    }
+                  }
                 },
               },
             },
