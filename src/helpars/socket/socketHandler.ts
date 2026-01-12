@@ -3,6 +3,7 @@ import WebSocket, { WebSocketServer } from "ws";
 import { Server as HTTPServer } from "http";
 import prisma from "../../shared/prisma";
 import { socketAuth } from "./socketAuth";
+import { chatService } from "../../app/modules/AIChat/chat.service";
 
 // --- In-memory storage for connected users ---
 interface Presence {
@@ -74,29 +75,11 @@ export function initializeWebSocket(server: HTTPServer) {
             const { question } = data;
 
             console.log("📝 Question from user:", userId, question);
+            // Chat service AI chat
+            await chatService.createChat(userId, question);
 
-            // Save message to database
-            const chatMessage = await prisma.chat.create({
-              data: {
-                userId: userId,
-                question: question,
-                answer: "This is a placeholder response. Implement your chat logic here.",
-              },
-            });
 
-            console.log("✅ Chat Message saved:", chatMessage.id);
-
-            // Send back to sender
-            ws.send(
-              JSON.stringify({
-                type: "messageResponse",
-                question: chatMessage.question,
-                answer: chatMessage.answer,
-                createdAt: chatMessage.createdAt.toISOString(),
-              })
-            );
           }
-
           // ---------------- LOAD PREVIOUS MESSAGES ----------------
           if (data.type === "loadMessages") {
             const { page = 1, limit = 20 } = data;
