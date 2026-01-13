@@ -48,7 +48,7 @@ model User {
   otpExpiresAt          DateTime?
   status                UserStatus @default(ACTIVE)
   role                  UserRole?
-  referralCode          String?     @unique
+  
 
   // Common profile fields
   fullName           String?
@@ -60,6 +60,12 @@ model User {
   profileImage       String?
   email              String?
   profileCompleted   Boolean @default(false)
+
+  // Referalls
+  referralCode          String?     @unique
+  totalReferrals        Int @default(0)
+  totalEarnings         Float @default(0)
+  currentEarnings       Float @default(0)
 
   // Wallet system 
   wallet                 Float @default(0)

@@ -7,6 +7,7 @@ import prisma from "../../../shared/prisma";
 import { jwtHelpers } from "../../../utils/jwtHelpers";
 
 import Twilio from "twilio";
+import { generateReferralCode } from "../../../helpars/referralles";
 
 const client = Twilio(config.twilio.accountSid, config.twilio.authToken);
 
@@ -70,6 +71,7 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
       phoneNumber,
       otp: hashedOTP,
       otpExpiresAt,
+      referralCode: generateReferralCode(),
     },
   });
 
