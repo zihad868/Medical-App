@@ -638,8 +638,20 @@ const getManagerBookingHistory = async (userId: string, filters: any, options: I
 };
 
 const getClinicManagerStats = async (userId: string) => {
-  const clinic = await prisma.clinic.findUnique({ where: { userId } });
-  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  const userWithManager = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      manager: {
+        include: {
+          clinic: true,
+        },
+      },
+    },
+  });
+
+  if (!userWithManager) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  const clinic = userWithManager.manager[0].clinic;
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
