@@ -722,3 +722,9 @@
 {"level":"info","message":"Incoming request: PATCH /api/v1/doctor/profile-update","service":"default-service-name","timestamp":"2026-01-12 17:24:57"}
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-12 17:25:06"}
 {"level":"info","message":"Incoming request: GET /api/v1/payment/stripe-generate-onboarding-link","service":"default-service-name","timestamp":"2026-01-12 17:27:20"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/stripe-generate-onboarding-link","service":"default-service-name","timestamp":"2026-01-12 17:27:49"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/stripe-generate-onboarding-link","service":"default-service-name","timestamp":"2026-01-12 17:27:56"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/generate-onboarding-link","service":"default-service-name","timestamp":"2026-01-12 17:28:06"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-01-13 11:49:03"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-01-13 11:49:58"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-01-13 11:56:00"}

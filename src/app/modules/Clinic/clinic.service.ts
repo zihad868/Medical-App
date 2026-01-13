@@ -24,6 +24,7 @@ const getClinicProfile = async (userId: string) => {
       email: true,
       clinic: {
         select: {
+          id: true,
           managerName: true,
           managerPhone: true,
           logo: true,
@@ -39,7 +40,48 @@ const getClinicProfile = async (userId: string) => {
   });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
-  return user;
+  let averageRating = 0;
+  let reviewCount = 0;
+  let weightedRating = 0;
+
+  if (user.clinic) {
+    const doctors = await prisma.doctor.findMany({
+      where: { clinicId: user.clinic.id },
+      select: { userId: true },
+    });
+
+    const doctorUserIds = doctors.map((d) => d.userId);
+
+    const ratings = await prisma.doctorRating.aggregate({
+      where: {
+        doctorId: { in: doctorUserIds },
+      },
+      _avg: {
+        rating: true,
+      },
+      _count: {
+        rating: true,
+      },
+    });
+
+    averageRating = ratings._avg.rating || 0;
+    reviewCount = ratings._count.rating || 0;
+    weightedRating = averageRating * Math.log(1 + reviewCount);
+  }
+
+  const { id: clinicId, ...clinicData } = user.clinic || {};
+
+  return {
+    ...user,
+    clinic: user.clinic
+      ? {
+          ...clinicData,
+          averageRating: Number(averageRating.toFixed(1)),
+          reviewCount,
+          weightedRating: Number(weightedRating.toFixed(1)),
+        }
+      : null,
+  };
 };
 
 const updateClinicProfile = async (userId: string, payload: any) => {
