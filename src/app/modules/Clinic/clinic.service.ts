@@ -78,7 +78,7 @@ const getClinicProfile = async (userId: string) => {
           ...clinicData,
           averageRating: Number(averageRating.toFixed(1)),
           reviewCount,
-          weightedRating: Number(weightedRating.toFixed(1)),
+          // weightedRating: Number(weightedRating.toFixed(1)),
         }
       : null,
   };
