@@ -7,23 +7,6 @@ import { referralValidation } from "./referral.validation";
 
 const router = express.Router();
 
-router.post(
-  "/",
-  auth(UserRole.PATIENT, UserRole.DOCTOR, UserRole.CLINIC),
-  validateRequest(referralValidation.createReferralValidationSchema),
-  ReferralController.createReferral
-);
-
-router.get(
-  "/my-referrals",
-  auth(UserRole.PATIENT, UserRole.DOCTOR, UserRole.CLINIC),
-  ReferralController.getMyReferrals
-);
-
-router.get(
-  "/code",
-  auth(UserRole.PATIENT, UserRole.DOCTOR, UserRole.CLINIC),
-  ReferralController.getReferralCode
-);
+router.post('/apply', auth(), ReferralController.ReferralBonus)
 
 export const ReferralRoutes = router;
