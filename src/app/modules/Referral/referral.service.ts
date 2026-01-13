@@ -54,6 +54,31 @@ const ReferralBonus = async (referralCode: string, userId: string
 }
 
 
+const claimRefelarsBunus  = async(userId: string, amount: number) => {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+
+  if (user.currentEarnings < amount) throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
+  
+  await prisma.user.update({
+    where: {
+      id: user.id
+    },
+    data: {
+      wallet: {
+        increment: amount
+      },
+      currentEarnings: {
+        decrement: amount
+      }
+    }
+  })
+  
+}
+
+
 export const ReferralService = {
-ReferralBonus
+  ReferralBonus,
+  claimRefelarsBunus
 };

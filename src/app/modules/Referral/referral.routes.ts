@@ -8,5 +8,6 @@ import { referralValidation } from "./referral.validation";
 const router = express.Router();
 
 router.post('/apply', auth(), ReferralController.ReferralBonus)
+router.post('/claim-bonus', auth(), ReferralController.claimRefelarsBunus)
 
 export const ReferralRoutes = router;

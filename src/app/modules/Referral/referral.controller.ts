@@ -20,6 +20,22 @@ const ReferralBonus = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const claimRefelarsBunus = catchAsync(async (req: Request, res: Response) => {
+
+  const userId = req.user.id;
+
+  const { amount } = req.body;
+
+  const result = await ReferralService.claimRefelarsBunus(userId, amount);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Referral bonus claimed successfully",
+    data: result,
+  });
+});
+
 export const ReferralController = {
-  ReferralBonus
+  ReferralBonus,
+  claimRefelarsBunus
 };
