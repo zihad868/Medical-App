@@ -106,6 +106,12 @@ router.patch(
   ClinicController.updateAppointmentStatus
 );
 
+router.patch(
+  "/remove-clinic-doctor/:doctorId",
+  auth(),
+  ClinicController.removeDoctorFromClinic
+);
+
 router.get(
   "/booking-history",
   auth(),

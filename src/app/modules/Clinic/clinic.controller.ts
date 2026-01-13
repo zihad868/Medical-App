@@ -334,6 +334,20 @@ const getClinicDoctor = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const removeDoctorFromClinic = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const { doctorId } = req.params;
+
+  const result = await ClinicService.removeDoctorFromClinic(doctorId, userId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Doctor removed from clinic successfully",
+    data: result,
+  });
+});
+
 const getDoctorAppointments = catchAsync(async (req: Request, res: Response) => {
   const clinicId  = req.user.id;
   const doctorId = req.params.doctorId;
@@ -406,6 +420,7 @@ export const ClinicController = {
   updateAppointmentStatus,
   getClinicStats,
   getClinicDoctor,
+  removeDoctorFromClinic,
   getDoctorAppointments,
   getClinics,
   getManagerBookingHistory

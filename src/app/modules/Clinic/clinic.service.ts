@@ -936,6 +936,33 @@ const getClinicDoctor = async (
   };
 };
 
+const removeDoctorFromClinic = async (doctorId: string, clinicId: string) => {
+
+    const doctor = await prisma.doctor.findUnique({
+      where: {
+        id: doctorId,
+      },
+    });
+  
+  
+  
+    if (!doctor) {
+      throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+  }
+  
+  if (doctor.clinicId !== clinicId) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Doctor is not associated with this clinic");
+  }
+    await prisma.doctor.update({
+      where: {
+        id: doctorId,
+      },
+      data: {
+        clinicId: null,
+      },
+    });
+  };
+
 
 const getDoctorAppointments = async (
   doctorId: string,
@@ -1240,6 +1267,9 @@ const addClinicManager = async (
   });
 };
 
+
+
+
 export const ClinicService = {
   updateClinicProfile,
   getClinicProfile,
@@ -1258,6 +1288,7 @@ export const ClinicService = {
   updateAppointmentStatus,
   getClinicStats,
   getClinicDoctor,
+  removeDoctorFromClinic,
   getDoctorAppointments,
   getClinics,
   addClinicManager,
