@@ -16,7 +16,7 @@ const ReferralBonus = async (referralCode: string, userId: string
     }
   })
 
-  if (!referral) throw new ApiError(httpStatus.NOT_FOUND, "Referral not found");
+  if (!referral) throw new ApiError(httpStatus.NOT_FOUND, "Referral code not valid");
   
   // Refer used 
   await prisma.user.update({
