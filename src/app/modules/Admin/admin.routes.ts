@@ -1,0 +1,44 @@
+import express from "express";
+import auth from "../../middlewares/auth";
+import { UserRole } from "@prisma/client";
+import { AdminController } from "./admin.controller";
+
+const router = express.Router();
+
+router.get(
+  "/stats",
+  // auth(UserRole.ADMIN),
+  AdminController.AdminStats
+);
+
+router.get(
+  "/get-doctor",
+  // auth(UserRole.ADMIN),
+  AdminController.getDoctors
+);
+
+router.get(
+  "/get-patient",
+  // auth(UserRole.ADMIN),
+  AdminController.getPatients
+);
+
+router.get(
+  "/get-clinic",
+  // auth(UserRole.ADMIN),
+  AdminController.getClinics
+);
+
+router.patch(
+  "/clinic-verified/:clinicId",
+  // auth(UserRole.ADMIN),
+  AdminController.AdminClinicVerified
+);
+
+router.patch(
+  "/banned-user/:userId",
+  // auth(UserRole.ADMIN),
+  AdminController.bannedUser
+);
+
+export const AdminRoutes = router;

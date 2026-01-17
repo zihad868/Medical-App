@@ -42,6 +42,13 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
   const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
   const hashedOTP = await bcrypt.hash(otp, 10);
 
+
+  const user = await prisma.user.findUnique({ where: { phoneNumber } });
+
+  if(user?.banned === true){
+    throw new ApiError(httpStatus.BAD_REQUEST, "User is banned");
+  }
+
   console.log("otp", otp);
 
   // Send SMS

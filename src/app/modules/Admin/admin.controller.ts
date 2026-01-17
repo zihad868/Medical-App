@@ -1,0 +1,98 @@
+import { Request, Response } from "express";
+import httpStatus from "http-status";
+import { paginationFields } from "../../../constants/pagination";
+import catchAsync from "../../../shared/catchAsync";
+import pick from "../../../shared/pick";
+import sendResponse from "../../../shared/sendResponse";
+import { AdminService } from "./admin.service";
+
+const AdminStats = catchAsync(async (req: Request, res: Response) => {
+    const result = await AdminService.AdminStats();
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Admin stats retrieved successfully",
+      data: result,
+    });
+  });
+
+const getDoctors = catchAsync(async (req: Request, res: Response) => {
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, ["searchTerm", "speciality", "clinicId"]);
+
+  const result = await AdminService.getDoctors(filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Doctors retrieved successfully",
+    data: result,
+  });
+});
+
+const getPatients = catchAsync(async (req: Request, res: Response) => {
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, ["searchTerm"]);
+
+  const result = await AdminService.getPatients(filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Patients retrieved successfully",
+    data: result,
+  });
+});
+
+const getClinics = catchAsync(async (req: Request, res: Response) => {
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, ["searchTerm", "adminVerified"]);
+
+  const result = await AdminService.getClinics(filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Clinics retrieved successfully",
+    data: result,
+  });
+});
+
+const AdminClinicVerified = catchAsync(async (req: Request, res: Response) => {
+  const { clinicId } = req.params;
+
+  const { adminVerified } = req.body;
+
+  const result = await AdminService.AdminClinicVerified(clinicId, adminVerified);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: `Clinic ${adminVerified ? "verified" : "unverified"} successfully`,
+    data: result,
+  });
+});
+
+const bannedUser = catchAsync(async (req: Request, res: Response) => {
+  const { userId } = req.params;
+
+  const { banned } = req.body;
+
+  const result = await AdminService.bannedUser(userId, banned);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: `User ${banned ? "banned" : "unbanned"} successfully`,
+    data: result,
+  });
+});
+
+export const AdminController = {
+  getDoctors,
+  getPatients,
+  getClinics,
+  AdminClinicVerified,
+  AdminStats,
+  bannedUser
+};

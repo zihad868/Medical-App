@@ -60,6 +60,7 @@ model User {
   profileImage       String?
   email              String?
   profileCompleted   Boolean @default(false)
+  banned             Boolean @default(false)
 
   // Referalls
   referralCode          String?     @unique

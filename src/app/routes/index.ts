@@ -12,6 +12,7 @@ import { BannerRoutes } from "../modules/Banner/banner.routes";
 import { NotificationRoutes } from "../modules/Notification/notification.routes";
 import { PaymentRoutes } from "../modules/Payment/payment.routes";
 import { UploadVideo } from "../modules/uploadFile/upload.routes";
+import { AdminRoutes } from "../modules/Admin/admin.routes";
 
 const router = express.Router();
 
@@ -63,7 +64,11 @@ const moduleRoutes = [
   {
     path: "/upload-video",
     route: UploadVideo,
-  }
+  },
+  {
+    path: "/admin",
+    route: AdminRoutes,
+  },
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));
