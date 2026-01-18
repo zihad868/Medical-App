@@ -687,7 +687,7 @@ const getClinicDoctors = async (
       reviewCount,
       // schedule: doc.doctor?.workingDays,
       // about: doc.doctor?.about,
-      clinicId: doc.doctor?.clinicId,
+      clinicId: doc.doctor?.clinic?.userId,
       doctorId: doc.doctor?.id,
     };
   });
