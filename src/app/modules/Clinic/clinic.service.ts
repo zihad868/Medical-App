@@ -23,6 +23,7 @@ const getClinicProfile = async (userId: string) => {
       phoneNumber: true,
       email: true,
       wallet: true,
+      referralCode: true,
       clinic: {
         select: {
           id: true,
