@@ -31,6 +31,7 @@ const getPatientProfile = async (userId: string) => {
       role: true,
       profileCompleted: true,
       wallet: true,
+      email: true,
       // 
       referralCode: true,
       totalReferrals: true,
@@ -117,7 +118,7 @@ const updatePatientProfile = async (userId: string, payload: any) => {
       role: true,
       referralCode: true,
       wallet: true,
-    
+      email: true,
 
       patient: {
         select: {

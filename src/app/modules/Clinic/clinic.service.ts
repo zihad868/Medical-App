@@ -146,6 +146,7 @@ const updateClinicProfile = async (userId: string, payload: any) => {
       status: true,
       role: true,
       referralCode: true,
+      email: true,
 
       clinic: {
         select: {
