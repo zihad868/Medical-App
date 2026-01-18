@@ -23,6 +23,7 @@ const getDoctorProfile = async (userId: string) => {
       role: true,
       email: true,
       referralCode: true,
+      wallet: true,
       doctor: {
         select: {
           speciality: true,
