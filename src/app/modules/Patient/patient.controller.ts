@@ -110,6 +110,8 @@ const getClinicDoctors = catchAsync(async (req: Request, res: Response) => {
     "rating",
     "consultFee",
     "speciality",
+    "city",
+    "country",
   ]);
 
   const result = await PatientService.getClinicDoctors(

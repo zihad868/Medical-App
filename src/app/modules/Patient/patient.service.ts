@@ -587,7 +587,7 @@ const getClinicDoctors = async (
   options: IPaginationOptions
 ) => {
   const { page, skip, limit } = paginationHelpers.calculatePagination(options);
-  const { search, rating, consultFee, speciality } = filters;
+  const { search, rating, consultFee, speciality, city, country } = filters;
 
   // 1️⃣ Get Clinic ID from User ID
   const clinicUser = await prisma.user.findUnique({
@@ -624,6 +624,18 @@ const getClinicDoctors = async (
         { doctor: { speciality: { contains: search, mode: "insensitive" } } },
       ],
     });
+  }
+
+
+  console.log("city",city)
+  console.log("country",country)
+
+  if (city) {
+    andConditions.push({ city });
+  }
+
+  if (country) {
+    andConditions.push({ country });
   }
 
   const whereConditions: Prisma.UserWhereInput = { AND: andConditions };
