@@ -55,7 +55,8 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
   if (OTPSender === "sms") {
     await client.messages.create({
       body: `Your OTP is ${otp}`,
-      from: config.twilio.phoneNumber,
+      // from: config.twilio.phoneNumber,
+      messagingServiceSid: "MGb5cfa72ee3b602364e1ecffbaff262dd",
       to: phoneNumber,
     });
   }
