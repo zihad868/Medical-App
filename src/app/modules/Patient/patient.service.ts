@@ -76,6 +76,9 @@ const updatePatientProfile = async (userId: string, payload: any) => {
       ...(payload.profileImage && { profileImage: payload.profileImage }),
       ...(payload.profileCompleted !== undefined && {
         profileCompleted: payload.profileCompleted,
+        ...(payload.email && {
+              email: payload.email,
+            }),
       }),
       role: UserRole.PATIENT,
       patient: {
