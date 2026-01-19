@@ -5,7 +5,7 @@ import prisma from "../../shared/prisma";
 export const initiateSuperAdmin = async () => {
   const payload = {
     fullName: "Super Admin",
-    phoneNumber: "01761874540",
+    phoneNumber: "+8801761874540",
     role: UserRole.ADMIN,
   };
 
@@ -21,6 +21,8 @@ export const initiateSuperAdmin = async () => {
     await TransactionClient.user.create({
       data: {
         phoneNumber: payload.phoneNumber,
+        role: payload.role,
+        fullName: payload.fullName,
       },
     });
   });
