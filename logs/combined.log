@@ -949,3 +949,17 @@
 {"level":"info","message":"Incoming request: POST /api/v1/payment/withdraw-payment","service":"default-service-name","timestamp":"2026-01-19 15:30:44"}
 {"level":"info","message":"Incoming request: GET /api/v1/notification/clinic","service":"default-service-name","timestamp":"2026-01-19 15:54:57"}
 {"level":"info","message":"Incoming request: GET /api/v1/notification/clinic","service":"default-service-name","timestamp":"2026-01-19 15:56:19"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/clinic?page=1&limit=1","service":"default-service-name","timestamp":"2026-01-19 15:56:41"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/generate-onboarding-link","service":"default-service-name","timestamp":"2026-01-19 15:59:23"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/generate-onboarding-link","service":"default-service-name","timestamp":"2026-01-19 16:10:37"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/generate-onboarding-link","service":"default-service-name","timestamp":"2026-01-19 16:14:02"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-19 16:14:56"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-19 16:16:52"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-19 16:18:14"}
+{"level":"info","message":"Incoming request: GET /api/v1/doctor/profile","service":"default-service-name","timestamp":"2026-01-19 16:18:27"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/withdraw-payment","service":"default-service-name","timestamp":"2026-01-19 16:18:43"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/withdraw-payment","service":"default-service-name","timestamp":"2026-01-19 16:18:59"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/withdraw-history","service":"default-service-name","timestamp":"2026-01-19 16:19:07"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/withdraw-history","service":"default-service-name","timestamp":"2026-01-19 16:20:05"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/withdraw-payment","service":"default-service-name","timestamp":"2026-01-19 16:20:18"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/withdraw-history","service":"default-service-name","timestamp":"2026-01-19 16:20:24"}
