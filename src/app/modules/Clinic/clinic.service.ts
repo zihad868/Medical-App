@@ -389,6 +389,8 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
+  console.log("clinic data");
+
   const { limit, page, skip } = paginationHelpers.calculatePagination(options);
   const { searchTerm, ...filterData } = filters;
 
@@ -432,6 +434,21 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
   if (filterData.doctorId) {
       andConditions.push({
           doctorId: { equals: filterData.doctorId }
+      });
+  }
+
+  if (filterData.consultDate) {
+      const searchDate = new Date(filterData.consultDate);
+      const startOfDay = new Date(searchDate);
+      startOfDay.setHours(0, 0, 0, 0);
+      const endOfDay = new Date(searchDate);
+      endOfDay.setHours(23, 59, 59, 999);
+
+      andConditions.push({
+          consultDate: {
+              gte: startOfDay,
+              lte: endOfDay
+          }
       });
   }
 
@@ -569,6 +586,21 @@ const getManagerBookingHistory = async (userId: string, filters: any, options: I
   if (filterData.doctorId) {
       andConditions.push({
           doctorId: { equals: filterData.doctorId }
+      });
+  }
+
+  if (filterData.consultDate) {
+      const searchDate = new Date(filterData.consultDate);
+      const startOfDay = new Date(searchDate);
+      startOfDay.setHours(0, 0, 0, 0);
+      const endOfDay = new Date(searchDate);
+      endOfDay.setHours(23, 59, 59, 999);
+
+      andConditions.push({
+          consultDate: {
+              gte: startOfDay,
+              lte: endOfDay
+          }
       });
   }
 

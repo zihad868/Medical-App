@@ -255,7 +255,7 @@ const updateBookingStatus = catchAsync(async (req: Request, res: Response) => {
 const getBookingHistory = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
   const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm", "status", "doctorId"]);
+  const filters = pick(req.query, ["searchTerm", "status", "doctorId", "consultDate"]);
 
   const result = await ClinicService.getBookingHistory(
     userId!,
@@ -386,7 +386,7 @@ const getClinics = catchAsync(async (req: Request, res: Response) => {
 const getManagerBookingHistory = catchAsync(async (req: Request, res: Response) => {
   const clinicId = req.user?.id;
   const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm", "status", "doctorId"]);
+  const filters = pick(req.query, ["searchTerm", "status", "doctorId", "consultDate"]);
 
   const result = await ClinicService.getManagerBookingHistory(
     clinicId!,
