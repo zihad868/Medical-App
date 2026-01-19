@@ -837,6 +837,14 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
     throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
   }
 
+  if(!doctor.consultFee){
+    throw new ApiError(httpStatus.NOT_FOUND, "Doctor consult fee not found");
+  }
+
+  if(user.wallet < doctor.consultFee){
+    throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
+  }
+
   // 1️⃣ Validate Working Slot & Get details
   const workingSlot = await prisma.workingSlot.findUnique({
     where: { id: workingSlotId },

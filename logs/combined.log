@@ -931,3 +931,5 @@
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?consultDate=2026-01-08","service":"default-service-name","timestamp":"2026-01-19 11:43:29"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?consultDate=2026-01-10","service":"default-service-name","timestamp":"2026-01-19 11:43:38"}
 {"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-19 12:05:54"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/top-up-history","service":"default-service-name","timestamp":"2026-01-19 12:40:42"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/top-up-history","service":"default-service-name","timestamp":"2026-01-19 12:41:04"}
