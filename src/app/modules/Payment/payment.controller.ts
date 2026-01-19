@@ -1,4 +1,6 @@
 import { Request, Response } from "express";
+import pick from "../../../shared/pick";
+import { paginationFields } from "../../../constants/pagination";
 import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
 import httpStatus from "http-status";
@@ -43,10 +45,26 @@ const withdraBalance = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getTopUpHistory = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, ["searchTerm", "startDate", "endDate"]);
+
+  const result = await PaymentServices.getTopUpHistory(userId, filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Top up history retrieved successfully",
+    data: result,
+  });
+});
+
 
 
 export const PaymentController = {
   CreatePatientPayment,
   StripeGenerateOnboardingLink,
   withdraBalance,
+  getTopUpHistory,
 };

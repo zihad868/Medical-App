@@ -23,4 +23,11 @@ router.post(
   PaymentController.withdraBalance
 );
 
+
+router.get(
+  "/top-up-history",
+  auth(),
+  PaymentController.getTopUpHistory
+);
+
 export const PaymentRoutes = router;
