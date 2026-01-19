@@ -30,4 +30,10 @@ router.get(
   PaymentController.getTopUpHistory
 );
 
+router.get(
+  "/withdraw-history",
+  auth(),
+  PaymentController.getWithdrawHistory
+);
+
 export const PaymentRoutes = router;

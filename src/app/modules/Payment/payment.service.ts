@@ -233,9 +233,71 @@ const getTopUpHistory = async (userId: string, filters: any, options: IPaginatio
   };
 };
 
+
+const getWithdrawHistory = async (userId: string, filters: any, options: IPaginationOptions) => {
+  const { page, limit, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
+  const { searchTerm, ...filterData } = filters;
+
+  const andConditions: Prisma.WithdrawWhereInput[] = [];
+
+  andConditions.push({ userId });
+
+  if (searchTerm) {
+    andConditions.push({
+      OR: [
+        { id: { contains: searchTerm, mode: "insensitive" } },
+      ],
+    });
+  }
+
+  if (filterData.startDate) {
+    andConditions.push({
+        createdAt: {
+            gte: new Date(filterData.startDate)
+        }
+    });
+  }
+
+  if (filterData.endDate) {
+    andConditions.push({
+        createdAt: {
+            lte: new Date(filterData.endDate)
+        }
+    });
+  }
+
+  const whereConditions: Prisma.WithdrawWhereInput =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  const withdraws = await prisma.withdraw.findMany({
+    where: whereConditions,
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy]: sortOrder,
+    },
+  });
+
+  const total = await prisma.withdraw.count({
+    where: whereConditions,
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: withdraws,
+  };
+};
+
+
+
 export const PaymentServices = {
   CreatePatientPayment,
   StripeGenerateOnboardingLink,
   withdraBalance,
-  getTopUpHistory
+  getTopUpHistory,
+  getWithdrawHistory
 };

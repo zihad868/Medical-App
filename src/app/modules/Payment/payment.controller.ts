@@ -61,10 +61,26 @@ const getTopUpHistory = catchAsync(async (req: Request, res: Response) => {
 });
 
 
+const getWithdrawHistory = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, ["searchTerm", "startDate", "endDate"]);
+
+  const result = await PaymentServices.getWithdrawHistory(userId, filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Withdraw history retrieved successfully",
+    data: result,
+  });
+});
+
 
 export const PaymentController = {
   CreatePatientPayment,
   StripeGenerateOnboardingLink,
   withdraBalance,
   getTopUpHistory,
+  getWithdrawHistory
 };
