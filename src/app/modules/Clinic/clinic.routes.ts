@@ -131,6 +131,12 @@ router.get(
 );
 
 router.get(
+  "/manager/doctors",
+  auth(),
+  ClinicController.getClinicManagerDoctor
+);
+
+router.get(
   "/doctor-appointments",
   auth(),
   ClinicController.getDoctorAppointments

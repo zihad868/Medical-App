@@ -954,6 +954,192 @@ const getClinicDoctor = async (
   };
 };
 
+const getClinicManagerDoctor = async (
+  userId: string,
+  filters: DoctorFilters,
+  options: IPaginationOptions
+) => {
+  const { page, skip, limit } =
+    paginationHelpers.calculatePagination(options);
+
+  const { search, rating, consultFee, specialty } = filters;
+
+  const manager = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      manager: {
+        include: {
+          clinic: true
+        }
+      }
+    }
+  });
+  if (!manager) throw new ApiError(httpStatus.NOT_FOUND, "Manager not found");
+
+  const clinicId = manager.manager[0].clinic.id;
+
+  const clinic = await prisma.clinic.findUnique({ where: { id: clinicId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  // 1️⃣ Build Prisma WHERE conditions
+  const andConditions: Prisma.UserWhereInput[] = [
+    { role: UserRole.DOCTOR },
+    { doctor: { clinicId: clinic.id } }
+  ];
+
+  if (consultFee) {
+    andConditions.push({
+      doctor: {
+        consultFee: { lte: Number(consultFee) },
+      },
+    });
+  }
+
+  if (specialty) {
+    andConditions.push({
+      doctor: {
+        speciality: {
+          contains: specialty,
+          mode: "insensitive",
+        },
+      },
+    });
+  }
+
+  if (search) {
+    andConditions.push({
+      OR: [
+        {
+          fullName: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          doctor: {
+            speciality: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  const whereConditions: Prisma.UserWhereInput = {
+    AND: andConditions,
+  };
+
+  // 2️⃣ Fetch doctors
+  const doctors = await prisma.user.findMany({
+    where: whereConditions,
+    include: {
+      doctor: {
+        select: {
+          id: true,
+          consultFee: true,
+          speciality: true,
+          experience: true,
+          about: true,
+          clinic: true,
+          // workingDays: {
+          //   select: {
+          //     day: true,
+          //     slots: {
+          //       select: {
+          //         startTime: true,
+          //         endTime: true,
+          //         capacity: true,
+          //         isActive: true,
+          //       },
+          //     },
+          //   },
+          // },
+        },
+      },
+      ratingsReceived: {
+        select: { rating: true },
+      },
+    },
+  });
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // 3️⃣ Calculate rating & weighted score & counts
+  const doctorsWithRating = await Promise.all(
+    doctors.map(async (doc) => {
+      const ratings = doc.ratingsReceived.map((r) => r.rating);
+      const reviewCount = ratings.length;
+      const averageRating = reviewCount
+        ? ratings.reduce((a, b) => a + b, 0) / reviewCount
+        : 0;
+      const weightedRating = averageRating * Math.log(1 + reviewCount);
+
+      const [totalConsult, upcomingConsult] = await Promise.all([
+        prisma.bookingAppointment.count({
+          where: { doctorId: doc.doctor?.id },
+        }),
+        prisma.bookingAppointment.count({
+          where: {
+            doctorId: doc.doctor?.id,
+            consultDate: { gte: today },
+            status: { not: BookingStatus.CANCELLED },
+          },
+        }),
+      ]);
+
+      return {
+        id: doc.id,
+        doctorId: doc.doctor?.id,
+        name: doc.fullName,
+        country: doc.country,
+        city: doc.city,
+        specialty: doc.doctor?.speciality,
+        experience: doc.doctor?.experience,
+        fee: doc.doctor?.consultFee,
+        profileImage: doc.profileImage,
+        clinic: doc.doctor?.clinic?.clinicName,
+        rating: Number(averageRating.toFixed(1)),
+        reviewCount,
+        weightedRating: Number(weightedRating.toFixed(1)),
+        totalConsult,
+        upcomingConsult,
+        about: doc.doctor?.about,
+        // schedule: doc.doctor?.workingDays,
+      };
+    })
+  );
+
+  // 4️⃣ Filter by minimum rating
+  const filteredDoctors = rating
+    ? doctorsWithRating.filter(
+        (d) => d.rating >= Number(rating)
+      )
+    : doctorsWithRating;
+
+  // 5️⃣ Sort by popularity (weighted score)
+  const sortedDoctors = filteredDoctors.sort(
+    (a, b) => b.weightedRating - a.weightedRating
+  );
+
+  // 6️⃣ Pagination
+  const paginatedDoctors = sortedDoctors.slice(
+    skip,
+    skip + limit
+  );
+
+  return {
+    meta: {
+      page,
+      limit,
+      total: filteredDoctors.length,
+    },
+    data: paginatedDoctors,
+  };
+};
+
 const removeDoctorFromClinic = async (doctorId: string, clinicId: string) => {
 
     const doctor = await prisma.doctor.findUnique({
@@ -1306,6 +1492,7 @@ export const ClinicService = {
   updateAppointmentStatus,
   getClinicStats,
   getClinicDoctor,
+  getClinicManagerDoctor,
   removeDoctorFromClinic,
   getDoctorAppointments,
   getClinics,

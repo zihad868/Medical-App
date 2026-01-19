@@ -909,3 +909,4 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-01-18 14:19:22"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-01-18 14:21:45"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-01-18 14:22:24"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/manager/doctors","service":"default-service-name","timestamp":"2026-01-19 09:48:27"}
