@@ -989,6 +989,17 @@ inputDate.setHours(hours, minutes, 0, 0);
       },
     });
 
+    await tx.user.update({
+      where: { id: user.id },
+      data: {
+        wallet: {
+          decrement: doctor.consultFee || 0,
+        },
+      },
+    });
+
+
+
     // // Send notification to doctor
     // await Notification.DoctorNotification(
     //   booking.id,
