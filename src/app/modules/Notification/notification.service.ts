@@ -150,7 +150,97 @@ const getDoctorNotification = async (
     };
 };
 
+const getClinicNotification = async (
+    userId: string,
+    filters: { search?: string },
+    options: IPaginationOptions
+) => {
+    const { page, limit, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
+    const { search } = filters;
+
+    const user = await prisma.user.findUnique({
+        where: {
+            id: userId,
+        },
+        include: {
+            clinic: true,
+        },
+    });
+
+    const andConditions: Prisma.BookingAppointmentWhereInput[] = [
+        { clinicId: user?.clinic?.id }
+    ];
+
+    if (search) {
+        andConditions.push({
+            patient: {
+                user: {
+                    OR: [
+                        { fullName: { contains: search, mode: "insensitive" } },
+                        { phoneNumber: { contains: search, mode: "insensitive" } },
+                    ]
+                }
+            }
+        });
+    }
+
+    const whereConditions: Prisma.BookingAppointmentWhereInput = { AND: andConditions };
+
+    const result = await prisma.bookingAppointment.findMany({
+        where: whereConditions,
+        select: {
+            consultDate: true,
+            startTime: true,
+            endTime: true,
+            serialNumber: true,
+            status: true,
+            patient: {
+                select: {
+                    user: {
+                        select: {
+                            fullName: true,
+                            phoneNumber: true,
+                            profileImage: true,
+                        }
+                    }
+                }
+            },
+            doctor: {
+                select: {
+                    user: {
+                        select: {
+                            fullName: true,
+                            phoneNumber: true,
+                            profileImage: true,
+                        }
+                    }
+                }
+            }
+
+        },
+        skip,
+        take: limit,
+        orderBy: {
+            [sortBy || 'createdAt']: sortOrder || 'desc'
+        }
+    });
+
+    const total = await prisma.bookingAppointment.count({
+        where: whereConditions
+    });
+
+    return {
+        meta: {
+            page,
+            limit,
+            total
+        },
+        data: result
+    };
+};
+
 export const Notification = {
     DoctorNotification,
-    getDoctorNotification
+    getDoctorNotification,
+    getClinicNotification
 }

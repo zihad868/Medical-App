@@ -944,3 +944,8 @@
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-19 13:03:39"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-19 13:03:54"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-19 13:03:59"}
+{"level":"info","message":"Incoming request: GET /favicon.ico","service":"default-service-name","timestamp":"2026-01-19 15:25:18"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/withdraw-history","service":"default-service-name","timestamp":"2026-01-19 15:25:39"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/withdraw-payment","service":"default-service-name","timestamp":"2026-01-19 15:30:44"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/clinic","service":"default-service-name","timestamp":"2026-01-19 15:54:57"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/clinic","service":"default-service-name","timestamp":"2026-01-19 15:56:19"}
