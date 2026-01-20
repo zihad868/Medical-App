@@ -14,7 +14,7 @@ const app: Application = express();
 export const corsOptions = {
   origin: [
     "https://dashboard.salamaapp.ly",
-    "http://localhost:3000",
+    "http://localhost:7028",
     "http://localhost:3001",
     "http://10.0.10.43:3000",
   ],
