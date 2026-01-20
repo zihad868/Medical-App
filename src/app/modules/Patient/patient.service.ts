@@ -804,7 +804,7 @@ const getDoctor = async (doctorId: string) => {
     schedule: doctorUser.doctor.workingDays,
     about: doctorUser.doctor.about,
 
-    clinicId: doctorUser.doctor.clinicId,
+    clinicId: doctorUser.doctor.clinic?.userId,
     doctorId: doctorUser.doctor.id,
   };
 };
