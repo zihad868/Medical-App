@@ -960,6 +960,7 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
     throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
   }
 
+
   if(!doctor.consultFee){
     throw new ApiError(httpStatus.NOT_FOUND, "Doctor consult fee not found");
   }
@@ -967,6 +968,23 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
   if(user.wallet < doctor.consultFee){
     throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
   }
+
+  const clinic = await prisma.user.findUnique({
+    where: {
+      id: clinicId
+    },
+    include: {
+      clinic: true,
+    },
+  })
+
+  if (!clinic || !clinic.clinic) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  }
+
+  const clinicEntity = clinic.clinic;
+
+  console.log(doctor.clinicId, clinicEntity.id)
 
   // 1️⃣ Validate Working Slot & Get details
   const workingSlot = await prisma.workingSlot.findUnique({
@@ -1030,7 +1048,7 @@ inputDate.setHours(hours, minutes, 0, 0);
     where: {
       // workingSlotId,
       doctorId,
-      clinicId,
+      clinicId: clinic.clinic.id,
       consultDate: {
         equals: inputDate, 
       },
@@ -1047,13 +1065,10 @@ inputDate.setHours(hours, minutes, 0, 0);
   const slotDoctorId = workingSlot.workingDay.doctorId;
   const slotClinicId = workingSlot.workingDay.doctor.clinicId;
 
-  if (doctorId !== slotDoctorId) {
-      throw new ApiError(httpStatus.BAD_REQUEST, "Doctor ID does not match the working slot");
-  }
+  // if (doctorId !== slotDoctorId) {
+  //     throw new ApiError(httpStatus.BAD_REQUEST, "Doctor ID does not match the working slot");
+  // }
 
-  if (!slotClinicId || clinicId !== slotClinicId) {
-     throw new ApiError(httpStatus.BAD_REQUEST, "Clinic ID does not match the working slot");
-  }
 
 
   // 4️⃣ Create Booking
@@ -1086,7 +1101,7 @@ inputDate.setHours(hours, minutes, 0, 0);
         where: {
         // workingSlotId,
           doctorId,
-      clinicId,
+      clinicId: clinicEntity.id,
             consultDate: {
                 equals: inputDate,
             }
@@ -1102,7 +1117,7 @@ inputDate.setHours(hours, minutes, 0, 0);
       data: {
         patientId: patientId,
         doctorId: doctorId,
-        clinicId: clinicId,
+        clinicId: clinicEntity.id,
         amount: doctor.consultFee || 0,
         returnBalance: false,
         // workingSlotId: workingSlotId,
