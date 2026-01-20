@@ -13,6 +13,7 @@ import { NotificationRoutes } from "../modules/Notification/notification.routes"
 import { PaymentRoutes } from "../modules/Payment/payment.routes";
 import { UploadVideo } from "../modules/uploadFile/upload.routes";
 import { AdminRoutes } from "../modules/Admin/admin.routes";
+import { OTPSystemRoutes } from "../modules/OTPSystem/otpSystem.routes";
 
 const router = express.Router();
 
@@ -68,6 +69,10 @@ const moduleRoutes = [
   {
     path: "/admin",
     route: AdminRoutes,
+  },
+  {
+    path: "/otp-system",
+    route: OTPSystemRoutes,
   },
 ];
 

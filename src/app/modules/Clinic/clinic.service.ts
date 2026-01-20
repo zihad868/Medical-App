@@ -392,7 +392,7 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
   console.log("clinic data");
 
   const { limit, page, skip } = paginationHelpers.calculatePagination(options);
-  const { searchTerm, ...filterData } = filters;
+  const { searchTerm, status, ...filterData } = filters;
 
   const andConditions: Prisma.BookingAppointmentWhereInput[] = [];
 
@@ -425,9 +425,9 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
     });
   }
 
-  if (filterData.status) {
+  if (status) {
     andConditions.push({
-        status: { equals: filterData.status }
+        status: { equals: status }
     });
   }
 
