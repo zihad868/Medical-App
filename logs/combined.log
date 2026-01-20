@@ -1018,3 +1018,13 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk3gfvqc00025w2esra7tex2","service":"default-service-name","timestamp":"2026-01-20 11:20:48"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk3gfvqc00025w2esra7tex2","service":"default-service-name","timestamp":"2026-01-20 11:22:48"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk27vt0d000e5wu4sslco3j6?search=John","service":"default-service-name","timestamp":"2026-01-20 11:24:35"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk27vt0d000e5wu4sslco3j6","service":"default-service-name","timestamp":"2026-01-20 12:02:26"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk27vt0d000e5wu4sslco3j6?rating=4","service":"default-service-name","timestamp":"2026-01-20 12:02:34"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk27vt0d000e5wu4sslco3j6?rating=5","service":"default-service-name","timestamp":"2026-01-20 12:02:43"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk27vt0d000e5wu4sslco3j6?rating=3","service":"default-service-name","timestamp":"2026-01-20 12:02:54"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update/appointment-status","service":"default-service-name","timestamp":"2026-01-20 12:20:47"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?status=ARRIVED","service":"default-service-name","timestamp":"2026-01-20 12:21:03"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history","service":"default-service-name","timestamp":"2026-01-20 12:21:09"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update/appointment-status","service":"default-service-name","timestamp":"2026-01-20 12:21:23"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update/appointment-status","service":"default-service-name","timestamp":"2026-01-20 12:22:24"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update/appointment-status","service":"default-service-name","timestamp":"2026-01-20 12:23:28"}

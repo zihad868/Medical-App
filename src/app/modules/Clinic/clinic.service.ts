@@ -755,10 +755,28 @@ const getClinicManagerStats = async (userId: string) => {
 const updateAppointmentStatus = async (userId: string, bookingId: string, status: BookingStatus) => {
     const booking = await prisma.bookingAppointment.findUnique({
       where: { id: bookingId },
+      include: {
+        patient: {
+          select: {
+            user: true
+          }
+        }
+      }
     });
     if (!booking) {
       throw new ApiError(httpStatus.NOT_FOUND, "Booking not found");
-    }
+  }
+  
+  if (status === BookingStatus.CANCELLED && !booking.returnBalance) {
+    await prisma.user.update({
+      where: { id: booking.patient.user.id },
+      data: {
+        wallet: {
+          increment: booking.amount
+        }
+      }
+    });
+  }
 
     return await prisma.bookingAppointment.update({
       where: { id: bookingId },

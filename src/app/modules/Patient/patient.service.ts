@@ -853,9 +853,6 @@ const getClinicDoctors = async (
 };
 
 
-
-
-
 const getDoctor = async (doctorId: string) => {
   // 1️⃣ Fetch doctor user
   const doctorUser = await prisma.user.findFirst({
@@ -1106,6 +1103,8 @@ inputDate.setHours(hours, minutes, 0, 0);
         patientId: patientId,
         doctorId: doctorId,
         clinicId: clinicId,
+        amount: doctor.consultFee || 0,
+        returnBalance: false,
         // workingSlotId: workingSlotId,
         consultDate: inputDate,
         status: BookingStatus.PENDING,
