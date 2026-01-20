@@ -778,6 +778,38 @@ const updateAppointmentStatus = async (userId: string, bookingId: string, status
     });
   }
 
+    if (status === BookingStatus.CONFIRMED) {
+    
+    // get doctor rewards
+    const doctor = await prisma.doctor.update({
+      where: { id: booking.doctorId },
+      data: {
+        user: {
+          update: {
+            wallet: {
+              increment: booking.amount * 0.50
+            }
+          }
+        }
+      }
+    });
+
+    // get Clinic rewards
+    const clinic = await prisma.clinic.update({
+      where: { id: booking.clinicId },
+      data: {
+        user: {
+          update: {
+            wallet: {
+              increment: booking.amount * 0.50
+            }
+          }
+        }
+      }
+    });
+      
+  }
+
     return await prisma.bookingAppointment.update({
       where: { id: bookingId },
       data: { status: status },
