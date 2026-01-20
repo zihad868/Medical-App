@@ -1,8 +1,23 @@
 
+import httpStatus from "http-status";
+import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import { OTPSystem } from "@prisma/client";
 
 const createOTPSystem = async (data: OTPSystem): Promise<OTPSystem> => {
+
+  const existingOTPSystem = await prisma.oTPSystem.findFirst();
+
+  if (existingOTPSystem) {
+    const result = await prisma.oTPSystem.update({
+      where: {
+        id: existingOTPSystem.id,
+      },
+      data,
+    });
+    return result;
+  }
+
   const result = await prisma.oTPSystem.create({
     data,
   });

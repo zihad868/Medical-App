@@ -967,3 +967,8 @@
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?status=ARRIVED","service":"default-service-name","timestamp":"2026-01-20 09:39:58"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?status=ARRIVED","service":"default-service-name","timestamp":"2026-01-20 09:45:47"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?status=PENDING","service":"default-service-name","timestamp":"2026-01-20 09:46:09"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/booking-history?status=ARRIVED","service":"default-service-name","timestamp":"2026-01-20 09:50:56"}
+{"level":"info","message":"Incoming request: POST /api/v1/otp-system","service":"default-service-name","timestamp":"2026-01-20 09:55:08"}
+{"level":"info","message":"Incoming request: GET /api/v1/otp-system","service":"default-service-name","timestamp":"2026-01-20 09:55:35"}
+{"level":"info","message":"Incoming request: POST /api/v1/otp-system","service":"default-service-name","timestamp":"2026-01-20 09:55:42"}
+{"level":"info","message":"Incoming request: GET /api/v1/otp-system","service":"default-service-name","timestamp":"2026-01-20 09:55:49"}
