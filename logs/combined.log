@@ -1017,3 +1017,4 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk3gfvqc00025w2esra7tex2","service":"default-service-name","timestamp":"2026-01-20 11:19:24"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk3gfvqc00025w2esra7tex2","service":"default-service-name","timestamp":"2026-01-20 11:20:48"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk3gfvqc00025w2esra7tex2","service":"default-service-name","timestamp":"2026-01-20 11:22:48"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk27vt0d000e5wu4sslco3j6?search=John","service":"default-service-name","timestamp":"2026-01-20 11:24:35"}

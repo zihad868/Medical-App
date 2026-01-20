@@ -585,6 +585,151 @@ const getClinicDetailsById = async (clinicUserId: string) => {
 };
 
 
+// const getClinicDoctors = async (
+//   clinicUserId: string,
+//   filters: DoctorFilters,
+//   options: IPaginationOptions
+// ) => {
+//   const { page, skip, limit } = paginationHelpers.calculatePagination(options);
+//   const { search, rating, consultFee, speciality, city, country } = filters;
+
+//   // 1️⃣ Get Clinic ID from User ID
+//   const clinicUser = await prisma.user.findUnique({
+//     where: { id: clinicUserId, role: UserRole.CLINIC },
+//     include: { clinic: true },
+//   });
+
+//   if (!clinicUser || !clinicUser.clinic) {
+//     throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+//   }
+
+//   const clinicId = clinicUser.clinic.id;
+
+//   // 2️⃣ Build Prisma WHERE conditions
+//   const andConditions: Prisma.UserWhereInput[] = [
+//     { role: UserRole.DOCTOR },
+//     { doctor: { clinicId } },
+//   ];
+
+//   if (consultFee) {
+//     andConditions.push({ doctor: { consultFee: { lte: Number(consultFee) } } });
+//   }
+
+//   if (speciality) {
+//     andConditions.push({
+//       doctor: { speciality: { contains: speciality, mode: "insensitive" } },
+//     });
+//   }
+
+//   if (search) {
+//     andConditions.push({
+//       OR: [
+//         { fullName: { contains: search, mode: "insensitive" } },
+//         { doctor: { speciality: { contains: search, mode: "insensitive" } } },
+//       ],
+//     });
+//   }
+
+
+//   console.log("city",city)
+//   console.log("country",country)
+
+//   if (city) {
+//     andConditions.push({ city });
+//   }
+
+//   if (country) {
+//     andConditions.push({ country });
+//   }
+
+//   const whereConditions: Prisma.UserWhereInput = { AND: andConditions };
+
+//   // 3️⃣ Fetch doctors
+//   const doctors = await prisma.user.findMany({
+//     where: whereConditions,
+//     include: {
+//       doctor: {
+//         include: {
+//           clinic: {
+//             // include: {
+//             //   galleries: {
+//             //     select: {
+//             //       image: true,
+//             //     },
+//             //   },
+//             // },
+//           },
+//           // workingDays: {
+//           //   select: {
+//           //     day: true,
+//           //     slots: {
+//           //       select: {
+//           //         startTime: true,
+//           //         endTime: true,
+//           //         capacity: true,
+//           //         isActive: true,
+//           //       }
+//           //     }
+//           //   }
+//           // }
+//         },
+//       },
+//       ratingsReceived: { select: { rating: true } },
+//     },
+//   });
+
+//   // 4️⃣ Calculate average rating
+//   const doctorsWithRating = doctors.map((doc) => {
+//     const ratings = doc.ratingsReceived.map((r) => r.rating);
+//     const reviewCount = ratings.length;
+//     const averageRating = reviewCount
+//       ? ratings.reduce((a, b) => a + b, 0) / reviewCount
+//       : 0;
+
+//     return {
+//       id: doc.id,
+//       name: doc.fullName,
+//       country: doc.country,
+//       city: doc.city,
+//       specialty: doc.doctor?.speciality,
+//       experience: doc.doctor?.experience,
+//       consultFee: doc.doctor?.consultFee,
+//       profileImage: doc.profileImage,
+      
+//       clinicName: doc.doctor?.clinic?.clinicName,
+//       clinicLogo: doc.doctor?.clinic?.logo,
+//       // clinicPhoto: doc.doctor?.clinic?.galleries,
+//       rating: Number(averageRating.toFixed(1)), // include in response
+//       reviewCount,
+//       // schedule: doc.doctor?.workingDays,
+//       // about: doc.doctor?.about,
+//       clinicId: doc.doctor?.clinic?.userId,
+//       doctorId: doc.doctor?.id,
+//     };
+//   });
+
+//   // 5️⃣ Filter by minimum rating
+//   const filteredDoctors = rating
+//     ? doctorsWithRating.filter((d) => d.rating >= Number(rating))
+//     : doctorsWithRating;
+
+//   // 6️⃣ Sort by average rating high → low
+//   const sortedDoctors = filteredDoctors.sort((a, b) => b.rating - a.rating);
+
+//   // 7️⃣ Pagination
+//   const paginatedDoctors = sortedDoctors.slice(skip, skip + limit);
+
+//   return {
+//     meta: {
+//       page,
+//       limit,
+//       total: filteredDoctors.length,
+//     },
+//     data: paginatedDoctors,
+//   };
+// };
+
+
 const getClinicDoctors = async (
   clinicUserId: string,
   filters: DoctorFilters,
@@ -630,10 +775,6 @@ const getClinicDoctors = async (
     });
   }
 
-
-  console.log("city",city)
-  console.log("country",country)
-
   if (city) {
     andConditions.push({ city });
   }
@@ -650,28 +791,7 @@ const getClinicDoctors = async (
     include: {
       doctor: {
         include: {
-          clinic: {
-            // include: {
-            //   galleries: {
-            //     select: {
-            //       image: true,
-            //     },
-            //   },
-            // },
-          },
-          // workingDays: {
-          //   select: {
-          //     day: true,
-          //     slots: {
-          //       select: {
-          //         startTime: true,
-          //         endTime: true,
-          //         capacity: true,
-          //         isActive: true,
-          //       }
-          //     }
-          //   }
-          // }
+          clinic: {},
         },
       },
       ratingsReceived: { select: { rating: true } },
@@ -686,6 +806,8 @@ const getClinicDoctors = async (
       ? ratings.reduce((a, b) => a + b, 0) / reviewCount
       : 0;
 
+    const roundedRating = Math.floor(averageRating);
+
     return {
       id: doc.id,
       name: doc.fullName,
@@ -695,39 +817,43 @@ const getClinicDoctors = async (
       experience: doc.doctor?.experience,
       consultFee: doc.doctor?.consultFee,
       profileImage: doc.profileImage,
-      
+
       clinicName: doc.doctor?.clinic?.clinicName,
       clinicLogo: doc.doctor?.clinic?.logo,
-      // clinicPhoto: doc.doctor?.clinic?.galleries,
-      rating: Number(averageRating.toFixed(1)), // include in response
+      rating: roundedRating,
       reviewCount,
-      // schedule: doc.doctor?.workingDays,
-      // about: doc.doctor?.about,
       clinicId: doc.doctor?.clinic?.userId,
       doctorId: doc.doctor?.id,
     };
   });
 
-  // 5️⃣ Filter by minimum rating
-  const filteredDoctors = rating
-    ? doctorsWithRating.filter((d) => d.rating >= Number(rating))
-    : doctorsWithRating;
+  // 5️⃣ Ceiling-style filter (exclude 0 in filtering)
+  const ceilingDoctors = rating
+    ? doctorsWithRating.filter((d) => d.rating <= Number(rating) && d.rating > 0)
+    : doctorsWithRating.filter((d) => d.rating > 0);
 
-  // 6️⃣ Sort by average rating high → low
-  const sortedDoctors = filteredDoctors.sort((a, b) => b.rating - a.rating);
+  // 6️⃣ Add unrated doctors at the end
+  const unratedDoctors = doctorsWithRating.filter((d) => d.rating === 0);
+  const finalDoctors = [...ceilingDoctors, ...unratedDoctors];
 
-  // 7️⃣ Pagination
+  // 7️⃣ Sort by rating high → low (unrated naturally at the end)
+  const sortedDoctors = finalDoctors.sort((a, b) => b.rating - a.rating);
+
+  // 8️⃣ Pagination
   const paginatedDoctors = sortedDoctors.slice(skip, skip + limit);
 
   return {
     meta: {
       page,
       limit,
-      total: filteredDoctors.length,
+      total: finalDoctors.length,
     },
     data: paginatedDoctors,
   };
 };
+
+
+
 
 
 const getDoctor = async (doctorId: string) => {
