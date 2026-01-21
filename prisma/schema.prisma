@@ -512,3 +512,28 @@ model OTPSystem {
 
   @@map("otp_system")
 }
+
+
+model Specialists{
+  id String @id @default(cuid())
+
+  name String
+  image String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("specialists")
+}
+
+model Insurances{
+  id String @id @default(cuid())
+
+  name String
+  image String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("insurances")
+}

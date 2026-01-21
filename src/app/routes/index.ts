@@ -14,6 +14,8 @@ import { PaymentRoutes } from "../modules/Payment/payment.routes";
 import { UploadVideo } from "../modules/uploadFile/upload.routes";
 import { AdminRoutes } from "../modules/Admin/admin.routes";
 import { OTPSystemRoutes } from "../modules/OTPSystem/otpSystem.routes";
+import { SpecialistRoutes } from "../modules/Specialist/specialist.routes";
+import { InsuranceRoutes } from "../modules/Insurance/insurance.routes";
 
 const router = express.Router();
 
@@ -73,6 +75,14 @@ const moduleRoutes = [
   {
     path: "/otp-system",
     route: OTPSystemRoutes,
+  },
+  {
+    path: "/specialist",
+    route: SpecialistRoutes,
+  },
+  {
+    path: "/insurance",
+    route: InsuranceRoutes,
   },
 ];
 
