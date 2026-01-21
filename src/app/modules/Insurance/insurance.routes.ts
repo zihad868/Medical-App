@@ -11,7 +11,7 @@ const imageUpload = s3Uploader.single("image");
 // Create insurance (admin only)
 router.post(
   "/",
-  // auth(UserRole.ADMIN),
+  auth(UserRole.ADMIN),
   imageUpload,
   InsuranceController.createInsurance,
 );
@@ -25,7 +25,7 @@ router.get("/:id", InsuranceController.getInsuranceById);
 // Update insurance (admin only)
 router.patch(
   "/:id",
-  // auth(UserRole.ADMIN),
+  auth(UserRole.ADMIN),
   imageUpload,
   InsuranceController.updateInsurance,
 );
@@ -33,7 +33,7 @@ router.patch(
 // Delete insurance (admin only)
 router.delete(
   "/:id",
-  // auth(UserRole.ADMIN),
+  auth(UserRole.ADMIN),
   InsuranceController.deleteInsurance,
 );
 
