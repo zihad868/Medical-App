@@ -268,8 +268,10 @@ model ClinicInsurance {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+
   @@index([clinicId])
   @@map("clinic_insurances")
+  @@unique([clinicId, insuranceId])
 }
 
 model PatientInsurance {
@@ -533,7 +535,7 @@ model Insurances{
   name String
   image String
 
- clinicInsurances ClinicInsurance[]
+  clinicInsurances ClinicInsurance[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

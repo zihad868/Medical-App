@@ -19,7 +19,7 @@ const updateClinicProfile = catchAsync(async (req: Request, res: Response) => {
       "clinic",
       file.originalname,
       file.mimetype,
-      file.path
+      file.path,
     );
     logoUrl = uploadedUrl;
   }
@@ -67,7 +67,7 @@ const createClinicSpecialist = catchAsync(async (req, res) => {
       "specialist",
       req.file.originalname,
       req.file.mimetype,
-      req.file.path
+      req.file.path,
     );
   }
 
@@ -88,12 +88,14 @@ const createClinicSpecialist = catchAsync(async (req, res) => {
   });
 });
 
-
 const deleteClinicSpecialist = catchAsync(async (req, res) => {
   const userId = req.user.id;
   const specialistId = req.params.id;
 
-  const result = await ClinicService.deleteClinicSpecialist(userId, specialistId);
+  const result = await ClinicService.deleteClinicSpecialist(
+    userId,
+    specialistId,
+  );
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -102,7 +104,6 @@ const deleteClinicSpecialist = catchAsync(async (req, res) => {
     data: result,
   });
 });
-
 
 const getClinicSpecialists = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
@@ -120,26 +121,10 @@ const getClinicSpecialists = catchAsync(async (req: Request, res: Response) => {
 
 const createClinicInsurance = catchAsync(async (req, res) => {
   const userId = req.user.id;
-  let imageUrl = "";
 
-  if (req.file) {
-    imageUrl = await fileUploadToS3(
-      "clinic",
-      "insurance",
-      req.file.originalname,
-      req.file.mimetype,
-      req.file.path
-    );
-  }
+  const { insuranceId } = req.body;
 
-  const bodyData = req.body.data ? JSON.parse(req.body.data) : req.body;
-
-  const payload = {
-    insuranceDetails: bodyData.insuranceDetails,
-    image: imageUrl,
-  };
-
-  const result = await ClinicService.createClinicInsurance(userId, payload);
+  const result = await ClinicService.createClinicInsurance(userId, insuranceId);
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
@@ -148,7 +133,6 @@ const createClinicInsurance = catchAsync(async (req, res) => {
     data: result,
   });
 });
-
 
 const getClinicInsurances = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
@@ -163,7 +147,6 @@ const getClinicInsurances = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
-
 
 const deleteClinicInsurance = catchAsync(async (req, res) => {
   const userId = req.user.id;
@@ -189,7 +172,7 @@ const createPhotoGallery = catchAsync(async (req, res) => {
       "gallery",
       req.file.originalname,
       req.file.mimetype,
-      req.file.path
+      req.file.path,
     );
   }
 
@@ -204,7 +187,6 @@ const createPhotoGallery = catchAsync(async (req, res) => {
     data: result,
   });
 });
-
 
 const getPhotoGalleries = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
@@ -241,7 +223,7 @@ const updateBookingStatus = catchAsync(async (req: Request, res: Response) => {
   const result = await ClinicService.updateBookingStatus(
     userId!,
     bookingId,
-    status
+    status,
   );
 
   sendResponse(res, {
@@ -255,12 +237,17 @@ const updateBookingStatus = catchAsync(async (req: Request, res: Response) => {
 const getBookingHistory = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
   const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm", "status", "doctorId", "consultDate"]);
+  const filters = pick(req.query, [
+    "searchTerm",
+    "status",
+    "doctorId",
+    "consultDate",
+  ]);
 
   const result = await ClinicService.getBookingHistory(
     userId!,
     filters,
-    options
+    options,
   );
 
   sendResponse(res, {
@@ -271,36 +258,39 @@ const getBookingHistory = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const getClinicManagerStats = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.user.id;
-  const result = await ClinicService.getClinicManagerStats(userId);
+const getClinicManagerStats = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = req.user.id;
+    const result = await ClinicService.getClinicManagerStats(userId);
 
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "Clinic stats retrieved successfully",
-    data: result,
-  });
-});
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Clinic stats retrieved successfully",
+      data: result,
+    });
+  },
+);
 
+const updateAppointmentStatus = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = req.user.id;
+    const { bookingId, status } = req.body;
 
-const updateAppointmentStatus = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.user.id;
-  const { bookingId, status } = req.body;
+    const result = await ClinicService.updateAppointmentStatus(
+      userId,
+      bookingId,
+      status,
+    );
 
-  const result = await ClinicService.updateAppointmentStatus(
-    userId,
-    bookingId,
-    status
-  );
-
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "Appointment status updated successfully",
-    data: result,
-  });
-});
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Appointment status updated successfully",
+      data: result,
+    });
+  },
+);
 
 const getClinicStats = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
@@ -334,40 +324,44 @@ const getClinicDoctor = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const removeDoctorFromClinic = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.user.id;
-  const { doctorId } = req.params;
+const removeDoctorFromClinic = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = req.user.id;
+    const { doctorId } = req.params;
 
-  const result = await ClinicService.removeDoctorFromClinic(doctorId, userId);
+    const result = await ClinicService.removeDoctorFromClinic(doctorId, userId);
 
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "Doctor removed from clinic successfully",
-    data: result,
-  });
-});
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Doctor removed from clinic successfully",
+      data: result,
+    });
+  },
+);
 
-const getDoctorAppointments = catchAsync(async (req: Request, res: Response) => {
-  const clinicId  = req.user.id;
-  const doctorId = req.params.doctorId;
-  const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm", "doctorId", "status"]);
+const getDoctorAppointments = catchAsync(
+  async (req: Request, res: Response) => {
+    const clinicId = req.user.id;
+    const doctorId = req.params.doctorId;
+    const options = pick(req.query, paginationFields);
+    const filters = pick(req.query, ["searchTerm", "doctorId", "status"]);
 
-  const result = await ClinicService.getDoctorAppointments(
-    doctorId,
-    clinicId,
-    filters,
-    options
-  );
+    const result = await ClinicService.getDoctorAppointments(
+      doctorId,
+      clinicId,
+      filters,
+      options,
+    );
 
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "Doctor appointments retrieved successfully",
-    data: result,
-  });
-});
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Doctor appointments retrieved successfully",
+      data: result,
+    });
+  },
+);
 
 const getClinics = catchAsync(async (req: Request, res: Response) => {
   const options = pick(req.query, paginationFields);
@@ -383,43 +377,52 @@ const getClinics = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const getManagerBookingHistory = catchAsync(async (req: Request, res: Response) => {
-  const clinicId = req.user?.id;
-  const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm", "status", "doctorId", "consultDate"]);
+const getManagerBookingHistory = catchAsync(
+  async (req: Request, res: Response) => {
+    const clinicId = req.user?.id;
+    const options = pick(req.query, paginationFields);
+    const filters = pick(req.query, [
+      "searchTerm",
+      "status",
+      "doctorId",
+      "consultDate",
+    ]);
 
-  const result = await ClinicService.getManagerBookingHistory(
-    clinicId!,
-    filters,
-    options
-  );
+    const result = await ClinicService.getManagerBookingHistory(
+      clinicId!,
+      filters,
+      options,
+    );
 
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "Manager booking history retrieved successfully",
-    data: result,
-  });
-});
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Manager booking history retrieved successfully",
+      data: result,
+    });
+  },
+);
 
-const getClinicManagerDoctor = catchAsync(async (req: Request, res: Response) => {
-  const clinicId = req.user.id;
-  const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm", "status", "doctorId"]);
+const getClinicManagerDoctor = catchAsync(
+  async (req: Request, res: Response) => {
+    const clinicId = req.user.id;
+    const options = pick(req.query, paginationFields);
+    const filters = pick(req.query, ["searchTerm", "status", "doctorId"]);
 
-  const result = await ClinicService.getClinicManagerDoctor(
-    clinicId,
-    filters,
-    options
-  );
+    const result = await ClinicService.getClinicManagerDoctor(
+      clinicId,
+      filters,
+      options,
+    );
 
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "Manager booking history retrieved successfully",
-    data: result,
-  });
-});
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Manager booking history retrieved successfully",
+      data: result,
+    });
+  },
+);
 
 export const ClinicController = {
   updateClinicProfile,
@@ -443,5 +446,5 @@ export const ClinicController = {
   removeDoctorFromClinic,
   getDoctorAppointments,
   getClinics,
-  getManagerBookingHistory
+  getManagerBookingHistory,
 };

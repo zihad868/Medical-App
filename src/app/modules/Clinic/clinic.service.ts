@@ -6,9 +6,9 @@ import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 
 interface DoctorFilters {
-  search?: string;        // name or speciality
-  rating?: number;        // minimum avg rating
-  consultFee?: number;    // max fee
+  search?: string; // name or speciality
+  rating?: number; // minimum avg rating
+  consultFee?: number; // max fee
   specialty?: string;
 }
 
@@ -131,14 +131,10 @@ const updateClinicProfile = async (userId: string, payload: any) => {
             ...(payload.location && { location: payload.location }),
             ...(payload.latitude && { latitude: payload.latitude }),
             ...(payload.longitude && { longitude: payload.longitude }),
-            
           },
         },
       },
     },
-
-
-
 
     // 3️⃣ RETURN ONLY REQUIRED FIELDS
     select: {
@@ -174,24 +170,22 @@ const updateClinicProfile = async (userId: string, payload: any) => {
     await addClinicManager(
       updatedUser.clinic.id,
       payload.managerName,
-      payload.managerPhone
+      payload.managerPhone,
     );
   }
 
   return updatedUser;
 };
 
-
 const createClinicSpecialist = async (
   userId: string,
   payload: {
     specialistDetails: string;
     image: string;
-  }
+  },
 ) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
-
 
   return prisma.clinicSpecialist.create({
     data: {
@@ -202,7 +196,6 @@ const createClinicSpecialist = async (
   });
 };
 
-
 const deleteClinicSpecialist = async (userId: string, specialistId: string) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
@@ -210,7 +203,8 @@ const deleteClinicSpecialist = async (userId: string, specialistId: string) => {
   const specialist = await prisma.clinicSpecialist.findUnique({
     where: { id: specialistId },
   });
-  if (!specialist) throw new ApiError(httpStatus.NOT_FOUND, "Specialist not found");
+  if (!specialist)
+    throw new ApiError(httpStatus.NOT_FOUND, "Specialist not found");
 
   await prisma.clinicSpecialist.delete({
     where: { id: specialistId },
@@ -249,20 +243,37 @@ const getClinicSpecialists = async (userId: string, options: any) => {
 
 // Similar for ClinicInsurance and PhotoGallery
 
-const createClinicInsurance = async (userId: string, payload: {
-  insuranceDetails: string;
-  image: string;
-}) => {
+const createClinicInsurance = async (userId: string, insuranceId: string) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
-  return await prisma.clinicInsurance.create({
-    data: {
-      clinicId: clinic.id,
-      insuranceDetails: payload.insuranceDetails,
-      image: payload.image,
+  const insurance = await prisma.insurances.findUnique({
+    where: { id: insuranceId },
+  });
+  if (!insurance)
+    throw new ApiError(httpStatus.NOT_FOUND, "Insurance not found");
+
+  const isExist = await prisma.clinicInsurance.findUnique({
+    where: {
+      clinicId_insuranceId: {
+        clinicId: clinic.id,
+        insuranceId: insuranceId,
+      },
     },
   });
+
+  if (isExist) {
+    // throw new ApiError(httpStatus.BAD_REQUEST, "Insurance already exist");
+    return { insuranceData: isExist };
+  }
+
+  const insuranceData = await prisma.clinicInsurance.create({
+    data: {
+      clinicId: clinic.id,
+      insuranceId: insuranceId,
+    },
+  });
+  return insuranceData;
 };
 
 const getClinicInsurances = async (userId: string, options: any) => {
@@ -276,6 +287,15 @@ const getClinicInsurances = async (userId: string, options: any) => {
     where: { clinicId: clinic.id },
     skip,
     take: limit,
+    select: {
+      id: true,
+      insurance: {
+        select: {
+          image: true,
+          name: true,
+        },
+      },
+    },
     orderBy: {
       [sortBy]: sortOrder,
     },
@@ -302,7 +322,8 @@ const deleteClinicInsurance = async (userId: string, insuranceId: string) => {
   const insurance = await prisma.clinicInsurance.findUnique({
     where: { id: insuranceId },
   });
-  if (!insurance) throw new ApiError(httpStatus.NOT_FOUND, "Insurance not found");
+  if (!insurance)
+    throw new ApiError(httpStatus.NOT_FOUND, "Insurance not found");
 
   await prisma.clinicInsurance.delete({
     where: { id: insuranceId },
@@ -312,7 +333,6 @@ const deleteClinicInsurance = async (userId: string, insuranceId: string) => {
 const createPhotoGallery = async (userId: string, payload: any) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
-
 
   return await prisma.photoGallery.create({
     data: {
@@ -369,7 +389,7 @@ const deletePhotoGallery = async (userId: string, galleryId: string) => {
 const updateBookingStatus = async (
   userId: string,
   bookingId: string,
-  status: string
+  status: string,
 ) => {
   const booking = await prisma.bookingAppointment.findUnique({
     where: { id: bookingId },
@@ -384,8 +404,11 @@ const updateBookingStatus = async (
   });
 };
 
-
-const getBookingHistory = async (userId: string, filters: any, options: IPaginationOptions) => {
+const getBookingHistory = async (
+  userId: string,
+  filters: any,
+  options: IPaginationOptions,
+) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
@@ -427,29 +450,29 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
 
   if (status) {
     andConditions.push({
-        status: { equals: status }
+      status: { equals: status },
     });
   }
 
   if (filterData.doctorId) {
-      andConditions.push({
-          doctorId: { equals: filterData.doctorId }
-      });
+    andConditions.push({
+      doctorId: { equals: filterData.doctorId },
+    });
   }
 
   if (filterData.consultDate) {
-      const searchDate = new Date(filterData.consultDate);
-      const startOfDay = new Date(searchDate);
-      startOfDay.setHours(0, 0, 0, 0);
-      const endOfDay = new Date(searchDate);
-      endOfDay.setHours(23, 59, 59, 999);
+    const searchDate = new Date(filterData.consultDate);
+    const startOfDay = new Date(searchDate);
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date(searchDate);
+    endOfDay.setHours(23, 59, 59, 999);
 
-      andConditions.push({
-          consultDate: {
-              gte: startOfDay,
-              lte: endOfDay
-          }
-      });
+    andConditions.push({
+      consultDate: {
+        gte: startOfDay,
+        lte: endOfDay,
+      },
+    });
   }
 
   const whereConditions: Prisma.BookingAppointmentWhereInput =
@@ -459,7 +482,7 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
   const bookings = await prisma.bookingAppointment.findMany({
     where: whereConditions,
     orderBy: {
-        consultDate: 'asc' // Default sort: Today -> Future
+      consultDate: "asc", // Default sort: Today -> Future
     },
     select: {
       id: true,
@@ -468,7 +491,7 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
       serialNumber: true,
       startTime: true,
       endTime: true,
-      doctor:{
+      doctor: {
         select: {
           id: true,
           user: {
@@ -504,9 +527,9 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
 
   // 2️⃣ Map/Process Data if needed (e.g. adding computed fields)
   // For now, we just pass it through or reshape if required
-  const processedBookings = bookings.map(booking => ({
-      ...booking,
-      // Add any custom fields here if needed in future
+  const processedBookings = bookings.map((booking) => ({
+    ...booking,
+    // Add any custom fields here if needed in future
   }));
 
   // 3️⃣ Pagination using Slice (In-Memory)
@@ -523,8 +546,11 @@ const getBookingHistory = async (userId: string, filters: any, options: IPaginat
   };
 };
 
-
-const getManagerBookingHistory = async (userId: string, filters: any, options: IPaginationOptions) => {
+const getManagerBookingHistory = async (
+  userId: string,
+  filters: any,
+  options: IPaginationOptions,
+) => {
   const userWithManager = await prisma.user.findUnique({
     where: { id: userId },
     include: {
@@ -538,7 +564,10 @@ const getManagerBookingHistory = async (userId: string, filters: any, options: I
 
   const manager = userWithManager?.manager[0];
   if (!manager || !manager.clinic) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found for this manager");
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "Clinic not found for this manager",
+    );
   }
 
   const clinicId = manager.clinicId;
@@ -579,29 +608,29 @@ const getManagerBookingHistory = async (userId: string, filters: any, options: I
 
   if (filterData.status) {
     andConditions.push({
-        status: { equals: filterData.status }
+      status: { equals: filterData.status },
     });
   }
 
   if (filterData.doctorId) {
-      andConditions.push({
-          doctorId: { equals: filterData.doctorId }
-      });
+    andConditions.push({
+      doctorId: { equals: filterData.doctorId },
+    });
   }
 
   if (filterData.consultDate) {
-      const searchDate = new Date(filterData.consultDate);
-      const startOfDay = new Date(searchDate);
-      startOfDay.setHours(0, 0, 0, 0);
-      const endOfDay = new Date(searchDate);
-      endOfDay.setHours(23, 59, 59, 999);
+    const searchDate = new Date(filterData.consultDate);
+    const startOfDay = new Date(searchDate);
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date(searchDate);
+    endOfDay.setHours(23, 59, 59, 999);
 
-      andConditions.push({
-          consultDate: {
-              gte: startOfDay,
-              lte: endOfDay
-          }
-      });
+    andConditions.push({
+      consultDate: {
+        gte: startOfDay,
+        lte: endOfDay,
+      },
+    });
   }
 
   const whereConditions: Prisma.BookingAppointmentWhereInput =
@@ -611,7 +640,7 @@ const getManagerBookingHistory = async (userId: string, filters: any, options: I
   const bookings = await prisma.bookingAppointment.findMany({
     where: whereConditions,
     orderBy: {
-        consultDate: 'asc' // Default sort: Today -> Future
+      consultDate: "asc", // Default sort: Today -> Future
     },
     select: {
       id: true,
@@ -620,7 +649,7 @@ const getManagerBookingHistory = async (userId: string, filters: any, options: I
       serialNumber: true,
       startTime: true,
       endTime: true,
-      doctor:{
+      doctor: {
         select: {
           id: true,
           user: {
@@ -656,9 +685,9 @@ const getManagerBookingHistory = async (userId: string, filters: any, options: I
 
   // 2️⃣ Map/Process Data if needed (e.g. adding computed fields)
   // For now, we just pass it through or reshape if required
-  const processedBookings = bookings.map(booking => ({
-      ...booking,
-      // Add any custom fields here if needed in future
+  const processedBookings = bookings.map((booking) => ({
+    ...booking,
+    // Add any custom fields here if needed in future
   }));
 
   // 3️⃣ Pagination using Slice (In-Memory)
@@ -687,7 +716,8 @@ const getClinicManagerStats = async (userId: string) => {
     },
   });
 
-  if (!userWithManager) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  if (!userWithManager)
+    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
   const clinic = userWithManager.manager[0].clinic;
 
@@ -696,10 +726,17 @@ const getClinicManagerStats = async (userId: string) => {
   const tomorrow = new Date(today);
   tomorrow.setDate(today.getDate() + 1);
 
-  const [totalAppointment, todayAppointment, pendingAppointment, completedAppointment, confirmedAppointment, cancelledAppointment] = await Promise.all([
+  const [
+    totalAppointment,
+    todayAppointment,
+    pendingAppointment,
+    completedAppointment,
+    confirmedAppointment,
+    cancelledAppointment,
+  ] = await Promise.all([
     // Total
     prisma.bookingAppointment.count({
-      where: { clinicId: clinic.id }
+      where: { clinicId: clinic.id },
     }),
     // Today
     prisma.bookingAppointment.count({
@@ -707,38 +744,38 @@ const getClinicManagerStats = async (userId: string) => {
         clinicId: clinic.id,
         consultDate: {
           gte: today,
-          lt: tomorrow
-        }
-      }
+          lt: tomorrow,
+        },
+      },
     }),
     // Pending
     prisma.bookingAppointment.count({
       where: {
         clinicId: clinic.id,
-        status: BookingStatus.PENDING
-      }
+        status: BookingStatus.PENDING,
+      },
     }),
     // Completed
     prisma.bookingAppointment.count({
       where: {
         clinicId: clinic.id,
-        status: BookingStatus.COMPLETE
-      }
+        status: BookingStatus.COMPLETE,
+      },
     }),
     // Confirmed
     prisma.bookingAppointment.count({
-        where: {
-            clinicId: clinic.id,
-            status: BookingStatus.CONFIRMED
-        }
+      where: {
+        clinicId: clinic.id,
+        status: BookingStatus.CONFIRMED,
+      },
     }),
     // Cancelled
     prisma.bookingAppointment.count({
-        where: {
-            clinicId: clinic.id,
-            status: BookingStatus.CANCELLED
-        }
-    })
+      where: {
+        clinicId: clinic.id,
+        status: BookingStatus.CANCELLED,
+      },
+    }),
   ]);
 
   return {
@@ -747,39 +784,41 @@ const getClinicManagerStats = async (userId: string) => {
     pendingAppointment,
     completedAppointment,
     confirmedAppointment,
-    cancelledAppointment
+    cancelledAppointment,
   };
 };
 
-
-const updateAppointmentStatus = async (userId: string, bookingId: string, status: BookingStatus) => {
-    const booking = await prisma.bookingAppointment.findUnique({
-      where: { id: bookingId },
-      include: {
-        patient: {
-          select: {
-            user: true
-          }
-        }
-      }
-    });
-    if (!booking) {
-      throw new ApiError(httpStatus.NOT_FOUND, "Booking not found");
+const updateAppointmentStatus = async (
+  userId: string,
+  bookingId: string,
+  status: BookingStatus,
+) => {
+  const booking = await prisma.bookingAppointment.findUnique({
+    where: { id: bookingId },
+    include: {
+      patient: {
+        select: {
+          user: true,
+        },
+      },
+    },
+  });
+  if (!booking) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Booking not found");
   }
-  
+
   if (status === BookingStatus.CANCELLED && !booking.returnBalance) {
     await prisma.user.update({
       where: { id: booking.patient.user.id },
       data: {
         wallet: {
-          increment: booking.amount
-        }
-      }
+          increment: booking.amount,
+        },
+      },
     });
   }
 
-    if (status === BookingStatus.CONFIRMED) {
-    
+  if (status === BookingStatus.CONFIRMED) {
     // get doctor rewards
     const doctor = await prisma.doctor.update({
       where: { id: booking.doctorId },
@@ -787,11 +826,11 @@ const updateAppointmentStatus = async (userId: string, bookingId: string, status
         user: {
           update: {
             wallet: {
-              increment: booking.amount * 0.50
-            }
-          }
-        }
-      }
+              increment: booking.amount * 0.5,
+            },
+          },
+        },
+      },
     });
 
     // get Clinic rewards
@@ -801,40 +840,40 @@ const updateAppointmentStatus = async (userId: string, bookingId: string, status
         user: {
           update: {
             wallet: {
-              increment: booking.amount * 0.50
-            }
-          }
-        }
-      }
+              increment: booking.amount * 0.5,
+            },
+          },
+        },
+      },
     });
-      
   }
 
-    return await prisma.bookingAppointment.update({
-      where: { id: bookingId },
-      data: { status: status },
-    });
+  return await prisma.bookingAppointment.update({
+    where: { id: bookingId },
+    data: { status: status },
+  });
 };
-  
+
 const getClinicStats = async (userId: string) => {
-    const clinic = await prisma.clinic.findUnique({ where: { userId } });
-    if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  const clinic = await prisma.clinic.findUnique({ where: { userId } });
+  if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(today.getDate() + 1);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
 
-    const [todayAppointment, pendingAppointment, doctorCount] = await Promise.all([
+  const [todayAppointment, pendingAppointment, doctorCount] = await Promise.all(
+    [
       // Today
       prisma.bookingAppointment.count({
         where: {
           clinicId: clinic.id,
           consultDate: {
             gte: today,
-            lt: tomorrow
-          }
-        }
+            lt: tomorrow,
+          },
+        },
       }),
       // Pending
       prisma.bookingAppointment.count({
@@ -843,34 +882,33 @@ const getClinicStats = async (userId: string) => {
           status: BookingStatus.CONFIRMED,
           consultDate: {
             gte: today,
-            lt: tomorrow
-          }
-        }
+            lt: tomorrow,
+          },
+        },
       }),
 
       // doctor
       prisma.doctor.count({
         where: {
           clinicId: clinic.id,
-        }
-      })
-    ]);
+        },
+      }),
+    ],
+  );
 
-    return {
-      todayAppointment,
-      pendingAppointment,
-      doctorCount
-    };
+  return {
+    todayAppointment,
+    pendingAppointment,
+    doctorCount,
+  };
 };
-  
 
 const getClinicDoctor = async (
   userId: string,
   filters: DoctorFilters,
-  options: IPaginationOptions
+  options: IPaginationOptions,
 ) => {
-  const { page, skip, limit } =
-    paginationHelpers.calculatePagination(options);
+  const { page, skip, limit } = paginationHelpers.calculatePagination(options);
 
   const { search, rating, consultFee, specialty } = filters;
 
@@ -880,7 +918,7 @@ const getClinicDoctor = async (
   // 1️⃣ Build Prisma WHERE conditions
   const andConditions: Prisma.UserWhereInput[] = [
     { role: UserRole.DOCTOR },
-    { doctor: { clinicId: clinic.id } }
+    { doctor: { clinicId: clinic.id } },
   ];
 
   if (consultFee) {
@@ -1005,26 +1043,21 @@ const getClinicDoctor = async (
         about: doc.doctor?.about,
         // schedule: doc.doctor?.workingDays,
       };
-    })
+    }),
   );
 
   // 4️⃣ Filter by minimum rating
   const filteredDoctors = rating
-    ? doctorsWithRating.filter(
-        (d) => d.rating >= Number(rating)
-      )
+    ? doctorsWithRating.filter((d) => d.rating >= Number(rating))
     : doctorsWithRating;
 
   // 5️⃣ Sort by popularity (weighted score)
   const sortedDoctors = filteredDoctors.sort(
-    (a, b) => b.weightedRating - a.weightedRating
+    (a, b) => b.weightedRating - a.weightedRating,
   );
 
   // 6️⃣ Pagination
-  const paginatedDoctors = sortedDoctors.slice(
-    skip,
-    skip + limit
-  );
+  const paginatedDoctors = sortedDoctors.slice(skip, skip + limit);
 
   return {
     meta: {
@@ -1039,10 +1072,9 @@ const getClinicDoctor = async (
 const getClinicManagerDoctor = async (
   userId: string,
   filters: DoctorFilters,
-  options: IPaginationOptions
+  options: IPaginationOptions,
 ) => {
-  const { page, skip, limit } =
-    paginationHelpers.calculatePagination(options);
+  const { page, skip, limit } = paginationHelpers.calculatePagination(options);
 
   const { search, rating, consultFee, specialty } = filters;
 
@@ -1051,10 +1083,10 @@ const getClinicManagerDoctor = async (
     include: {
       manager: {
         include: {
-          clinic: true
-        }
-      }
-    }
+          clinic: true,
+        },
+      },
+    },
   });
   if (!manager) throw new ApiError(httpStatus.NOT_FOUND, "Manager not found");
 
@@ -1066,7 +1098,7 @@ const getClinicManagerDoctor = async (
   // 1️⃣ Build Prisma WHERE conditions
   const andConditions: Prisma.UserWhereInput[] = [
     { role: UserRole.DOCTOR },
-    { doctor: { clinicId: clinic.id } }
+    { doctor: { clinicId: clinic.id } },
   ];
 
   if (consultFee) {
@@ -1191,26 +1223,21 @@ const getClinicManagerDoctor = async (
         about: doc.doctor?.about,
         // schedule: doc.doctor?.workingDays,
       };
-    })
+    }),
   );
 
   // 4️⃣ Filter by minimum rating
   const filteredDoctors = rating
-    ? doctorsWithRating.filter(
-        (d) => d.rating >= Number(rating)
-      )
+    ? doctorsWithRating.filter((d) => d.rating >= Number(rating))
     : doctorsWithRating;
 
   // 5️⃣ Sort by popularity (weighted score)
   const sortedDoctors = filteredDoctors.sort(
-    (a, b) => b.weightedRating - a.weightedRating
+    (a, b) => b.weightedRating - a.weightedRating,
   );
 
   // 6️⃣ Pagination
-  const paginatedDoctors = sortedDoctors.slice(
-    skip,
-    skip + limit
-  );
+  const paginatedDoctors = sortedDoctors.slice(skip, skip + limit);
 
   return {
     meta: {
@@ -1223,38 +1250,37 @@ const getClinicManagerDoctor = async (
 };
 
 const removeDoctorFromClinic = async (doctorId: string, clinicId: string) => {
+  const doctor = await prisma.doctor.findUnique({
+    where: {
+      id: doctorId,
+    },
+  });
 
-    const doctor = await prisma.doctor.findUnique({
-      where: {
-        id: doctorId,
-      },
-    });
-  
-  
-  
-    if (!doctor) {
-      throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+  if (!doctor) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
   }
-  
+
   if (doctor.clinicId !== clinicId) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Doctor is not associated with this clinic");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Doctor is not associated with this clinic",
+    );
   }
-    await prisma.doctor.update({
-      where: {
-        id: doctorId,
-      },
-      data: {
-        clinicId: null,
-      },
-    });
-  };
-
+  await prisma.doctor.update({
+    where: {
+      id: doctorId,
+    },
+    data: {
+      clinicId: null,
+    },
+  });
+};
 
 const getDoctorAppointments = async (
   doctorId: string,
   clinicId: string,
   filters: any,
-  options: IPaginationOptions
+  options: IPaginationOptions,
 ) => {
   const { page, limit, skip, sortBy, sortOrder } =
     paginationHelpers.calculatePagination(options);
@@ -1299,7 +1325,8 @@ const getDoctorAppointments = async (
     }),
   ]);
 
-  if (!clinic || !clinic.clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  if (!clinic || !clinic.clinic)
+    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
   if (!doctorData) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
 
   const today = new Date();
@@ -1515,7 +1542,7 @@ const getClinics = async (filters: any, options: IPaginationOptions) => {
 const addClinicManager = async (
   clinicId: string,
   managerName: string,
-  managerPhone: string
+  managerPhone: string,
 ) => {
   return await prisma.$transaction(async (tx) => {
     // 1. Find or create the User with role MANAGER
@@ -1553,9 +1580,6 @@ const addClinicManager = async (
   });
 };
 
-
-
-
 export const ClinicService = {
   updateClinicProfile,
   getClinicProfile,
@@ -1579,5 +1603,5 @@ export const ClinicService = {
   getDoctorAppointments,
   getClinics,
   addClinicManager,
-  getManagerBookingHistory
+  getManagerBookingHistory,
 };
