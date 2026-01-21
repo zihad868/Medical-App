@@ -258,11 +258,12 @@ model ClinicSpecialist {
 
 model ClinicInsurance {
   id String @id @default(cuid())
-  image String
-  insuranceDetails String
 
-  clinicId String
+  clinicId    String
+  insuranceId String
+
   clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  insurance   Insurances @relation(fields: [insuranceId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -531,6 +532,8 @@ model Insurances{
 
   name String
   image String
+
+ clinicInsurances ClinicInsurance[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
