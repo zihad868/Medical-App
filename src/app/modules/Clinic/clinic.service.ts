@@ -1282,12 +1282,12 @@ const removeDoctorFromClinic = async (doctorId: string, clinicId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
   }
 
-  if (doctor.clinicId !== clinicId) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Doctor is not associated with this clinic",
-    );
-  }
+  // if (doctor.clinicId !== clinicId) {
+  //   throw new ApiError(
+  //     httpStatus.BAD_REQUEST,
+  //     "Doctor is not associated with this clinic",
+  //   );
+  // }
   await prisma.doctor.update({
     where: {
       id: doctorId,

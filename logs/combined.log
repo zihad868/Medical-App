@@ -1296,3 +1296,11 @@
 {"level":"info","message":"Incoming request: POST /api/v1/clinic/specialists","service":"default-service-name","timestamp":"2026-01-22 15:24:00"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/specialists","service":"default-service-name","timestamp":"2026-01-22 15:24:04"}
 {"level":"info","message":"Incoming request: DELETE /api/v1/clinic/specialists/cmkp8vuu70001tcgsf7lwch64","service":"default-service-name","timestamp":"2026-01-22 15:24:15"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/doctors","service":"default-service-name","timestamp":"2026-01-22 16:23:04"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/doctors","service":"default-service-name","timestamp":"2026-01-22 16:25:58"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/remove-clinic-doctor/cmkovq1sk0008ksw1x5s9msh7","service":"default-service-name","timestamp":"2026-01-22 16:26:16"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/doctors","service":"default-service-name","timestamp":"2026-01-22 16:27:49"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/remove-clinic-doctor/cmkovq1sk0008ksw1x5s9msh7","service":"default-service-name","timestamp":"2026-01-22 16:28:02"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/remove-clinic-doctor/cmkovq1sk0008ksw1x5s9msh7","service":"default-service-name","timestamp":"2026-01-22 16:29:19"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/remove-clinic-doctor/cmkovq1sk0008ksw1x5s9msh7","service":"default-service-name","timestamp":"2026-01-22 16:30:12"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/doctors","service":"default-service-name","timestamp":"2026-01-22 16:30:19"}
