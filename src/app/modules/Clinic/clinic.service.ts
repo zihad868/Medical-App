@@ -177,21 +177,34 @@ const updateClinicProfile = async (userId: string, payload: any) => {
   return updatedUser;
 };
 
-const createClinicSpecialist = async (
-  userId: string,
-  payload: {
-    specialistDetails: string;
-    image: string;
-  },
-) => {
+const createClinicSpecialist = async (userId: string, specialistId: string) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+
+  const specialist = await prisma.specialists.findUnique({
+    where: { id: specialistId },
+  });
+
+  if (!specialist)
+    throw new ApiError(httpStatus.NOT_FOUND, "Specialist not found");
+
+  const isExist = await prisma.clinicSpecialist.findUnique({
+    where: {
+      clinicId_specialistId: {
+        clinicId: clinic.id,
+        specialistId: specialistId,
+      },
+    },
+  });
+
+  if (isExist) {
+    return { specialistData: isExist };
+  }
 
   return prisma.clinicSpecialist.create({
     data: {
       clinicId: clinic.id,
-      specialistDetails: payload.specialistDetails,
-      image: payload.image,
+      specialistId: specialistId,
     },
   });
 };
@@ -221,6 +234,15 @@ const getClinicSpecialists = async (userId: string, options: any) => {
   const specialists = await prisma.clinicSpecialist.findMany({
     where: { clinicId: clinic.id },
     skip,
+    select: {
+      id: true,
+      specialist: {
+        select: {
+          name: true,
+          image: true,
+        },
+      },
+    },
     take: limit,
     orderBy: {
       [sortBy]: sortOrder,

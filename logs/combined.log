@@ -1287,3 +1287,12 @@
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/insurances","service":"default-service-name","timestamp":"2026-01-21 16:51:32"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/insurances","service":"default-service-name","timestamp":"2026-01-21 16:52:51"}
 {"level":"info","message":"Incoming request: DELETE /api/v1/clinic/insurances/cmknwkk1l0009tcxkopqj25rx","service":"default-service-name","timestamp":"2026-01-21 16:53:08"}
+{"level":"info","message":"Incoming request: GET /api/v1/specialist?page=1&limit=10","service":"default-service-name","timestamp":"2026-01-22 15:11:41"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/specialists","service":"default-service-name","timestamp":"2026-01-22 15:12:32"}
+{"level":"info","message":"Incoming request: POST /api/v1/clinic/specialists","service":"default-service-name","timestamp":"2026-01-22 15:12:49"}
+{"level":"info","message":"Incoming request: GET /api/v1/specialist?page=1&limit=10","service":"default-service-name","timestamp":"2026-01-22 15:23:41"}
+{"level":"info","message":"Incoming request: POST /api/v1/clinic/specialists","service":"default-service-name","timestamp":"2026-01-22 15:23:52"}
+{"level":"info","message":"Incoming request: POST /api/v1/clinic/specialists","service":"default-service-name","timestamp":"2026-01-22 15:23:56"}
+{"level":"info","message":"Incoming request: POST /api/v1/clinic/specialists","service":"default-service-name","timestamp":"2026-01-22 15:24:00"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/specialists","service":"default-service-name","timestamp":"2026-01-22 15:24:04"}
+{"level":"info","message":"Incoming request: DELETE /api/v1/clinic/specialists/cmkp8vuu70001tcgsf7lwch64","service":"default-service-name","timestamp":"2026-01-22 15:24:15"}

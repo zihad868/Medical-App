@@ -243,17 +243,19 @@ model Clinic {
 
 model ClinicSpecialist {
   id String @id @default(cuid())
-  image String
-  specialistDetails String
+  clinicId    String
+  specialistId String
 
-  clinicId String
-  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  clinic      Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  specialist  Specialists    @relation(fields: [specialistId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([clinicId])
   @@map("clinic_specialists")
+
+  @@unique([clinicId, specialistId])
 }
 
 model ClinicInsurance {
@@ -522,6 +524,8 @@ model Specialists{
 
   name String
   image String
+
+  clinicSpecialists ClinicSpecialist[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

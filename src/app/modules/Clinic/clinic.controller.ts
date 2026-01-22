@@ -59,26 +59,13 @@ const getClinicProfile = catchAsync(async (req: Request, res: Response) => {
 
 const createClinicSpecialist = catchAsync(async (req, res) => {
   const userId = req.user.id;
-  let imageUrl = "";
 
-  if (req.file) {
-    imageUrl = await fileUploadToS3(
-      "clinic",
-      "specialist",
-      req.file.originalname,
-      req.file.mimetype,
-      req.file.path,
-    );
-  }
+  const { specialistId } = req.body;
 
-  const bodyData = req.body.data ? JSON.parse(req.body.data) : req.body;
-
-  const payload = {
-    specialistDetails: bodyData.specialistDetails, // ✅ FIX
-    image: imageUrl,
-  };
-
-  const result = await ClinicService.createClinicSpecialist(userId, payload);
+  const result = await ClinicService.createClinicSpecialist(
+    userId,
+    specialistId,
+  );
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
