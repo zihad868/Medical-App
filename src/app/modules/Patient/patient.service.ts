@@ -7,9 +7,9 @@ import { IPaginationOptions } from "../../../interfaces/paginations";
 import { Notification } from "../Notification/notification.service";
 
 interface DoctorFilters {
-  search?: string;        // name or speciality
-  rating?: number;        // minimum avg rating
-  consultFee?: number;    // max fee
+  search?: string; // name or speciality
+  rating?: number; // minimum avg rating
+  consultFee?: number; // max fee
   city?: string;
   country?: string;
   speciality?: string;
@@ -32,7 +32,7 @@ const getPatientProfile = async (userId: string) => {
       profileCompleted: true,
       wallet: true,
       email: true,
-      // 
+      //
       referralCode: true,
       totalReferrals: true,
       totalEarnings: true,
@@ -41,7 +41,6 @@ const getPatientProfile = async (userId: string) => {
         select: {
           latitude: true,
           longitude: true,
-          
         },
       },
       patientInsurances: {
@@ -50,7 +49,7 @@ const getPatientProfile = async (userId: string) => {
           insuranceDetails: true,
           image: true,
         },
-      }
+      },
     },
   });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
@@ -77,8 +76,8 @@ const updatePatientProfile = async (userId: string, payload: any) => {
       ...(payload.profileCompleted !== undefined && {
         profileCompleted: payload.profileCompleted,
         ...(payload.email && {
-              email: payload.email,
-            }),
+          email: payload.email,
+        }),
       }),
       role: UserRole.PATIENT,
       patient: {
@@ -107,7 +106,6 @@ const updatePatientProfile = async (userId: string, payload: any) => {
 
     // 👇 RETURN ONLY REQUIRED FIELDS
     select: {
-
       fullName: true,
       gender: true,
       dateOfBirth: true,
@@ -135,22 +133,18 @@ const updatePatientProfile = async (userId: string, payload: any) => {
   return updatedUser;
 };
 
-
 const getPopularDoctors = async (
   filters: DoctorFilters,
-  options: IPaginationOptions
+  options: IPaginationOptions,
 ) => {
-  const { page, skip, limit } =
-    paginationHelpers.calculatePagination(options);
+  const { page, skip, limit } = paginationHelpers.calculatePagination(options);
 
   const { search, rating, consultFee, speciality, city, country } = filters;
 
   // console.log(search, rating, consultFee, speciality, city, country)
 
   // 1️⃣ Build Prisma WHERE conditions
-  const andConditions: Prisma.UserWhereInput[] = [
-    { role: UserRole.DOCTOR },
-  ];
+  const andConditions: Prisma.UserWhereInput[] = [{ role: UserRole.DOCTOR }];
 
   if (city) {
     andConditions.push({ city });
@@ -246,21 +240,16 @@ const getPopularDoctors = async (
 
   // 4️⃣ Filter by minimum rating
   const filteredDoctors = rating
-    ? doctorsWithRating.filter(
-        (d) => d.rating >= Number(rating)
-      )
+    ? doctorsWithRating.filter((d) => d.rating >= Number(rating))
     : doctorsWithRating;
 
   // 5️⃣ Sort by popularity (weighted score)
   const sortedDoctors = filteredDoctors.sort(
-    (a, b) => b.avgRating - a.avgRating
+    (a, b) => b.avgRating - a.avgRating,
   );
 
   // 6️⃣ Pagination
-  const paginatedDoctors = sortedDoctors.slice(
-    skip,
-    skip + limit
-  );
+  const paginatedDoctors = sortedDoctors.slice(skip, skip + limit);
 
   return {
     meta: {
@@ -271,7 +260,6 @@ const getPopularDoctors = async (
     data: paginatedDoctors,
   };
 };
-
 
 // const getNearestClinics = async (
 //   userId: string,
@@ -390,10 +378,9 @@ const getPopularDoctors = async (
 const getNearestClinics = async (
   userId: string,
   filters: DoctorFilters,
-  options: IPaginationOptions
+  options: IPaginationOptions,
 ) => {
-  const { page, limit, skip } =
-    paginationHelpers.calculatePagination(options);
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
   const { search, city, country } = filters;
 
@@ -414,9 +401,7 @@ const getNearestClinics = async (
   const userLng = user?.patient?.longitude ?? 0;
 
   // 2️⃣ Build WHERE conditions
-  const andConditions: Prisma.UserWhereInput[] = [
-    { role: UserRole.CLINIC },
-  ];
+  const andConditions: Prisma.UserWhereInput[] = [{ role: UserRole.CLINIC }];
 
   if (city) {
     andConditions.push({
@@ -463,8 +448,8 @@ const getNearestClinics = async (
 
   // 4️⃣ Calculate distance & specialist count
   const clinicsWithDistance = clinics
-    .filter(c => c.clinic)
-    .map(c => {
+    .filter((c) => c.clinic)
+    .map((c) => {
       const clinic = c.clinic!;
       return {
         clinicUserId: c.id,
@@ -476,7 +461,7 @@ const getNearestClinics = async (
           userLat,
           userLng,
           clinic.latitude || 0,
-          clinic.longitude || 0
+          clinic.longitude || 0,
         ),
       };
     });
@@ -485,10 +470,7 @@ const getNearestClinics = async (
   clinicsWithDistance.sort((a, b) => a.distance - b.distance);
 
   // 6️⃣ Pagination
-  const paginatedData = clinicsWithDistance.slice(
-    skip,
-    skip + limit
-  );
+  const paginatedData = clinicsWithDistance.slice(skip, skip + limit);
 
   return {
     meta: {
@@ -500,12 +482,11 @@ const getNearestClinics = async (
   };
 };
 
-
 const calculateDistance = (
   lat1: number,
   lng1: number,
   lat2: number,
-  lng2: number
+  lng2: number,
 ) => {
   const R = 6371; // Radius of the Earth in km
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -545,7 +526,10 @@ const getClinicDetailsById = async (clinicUserId: string) => {
           latitude: true,
           longitude: true,
           specialists: {
-            select: { id: true, image: true, specialistDetails: true },
+            select: {
+              id: true,
+              specialist: { select: { name: true, image: true } },
+            },
           },
           insurances: true,
           galleries: true,
@@ -583,7 +567,6 @@ const getClinicDetailsById = async (clinicUserId: string) => {
     specialists: clinicUser.clinic.specialists,
   };
 };
-
 
 // const getClinicDoctors = async (
 //   clinicUserId: string,
@@ -629,7 +612,6 @@ const getClinicDetailsById = async (clinicUserId: string) => {
 //       ],
 //     });
 //   }
-
 
 //   console.log("city",city)
 //   console.log("country",country)
@@ -695,7 +677,7 @@ const getClinicDetailsById = async (clinicUserId: string) => {
 //       experience: doc.doctor?.experience,
 //       consultFee: doc.doctor?.consultFee,
 //       profileImage: doc.profileImage,
-      
+
 //       clinicName: doc.doctor?.clinic?.clinicName,
 //       clinicLogo: doc.doctor?.clinic?.logo,
 //       // clinicPhoto: doc.doctor?.clinic?.galleries,
@@ -729,11 +711,10 @@ const getClinicDetailsById = async (clinicUserId: string) => {
 //   };
 // };
 
-
 const getClinicDoctors = async (
   clinicUserId: string,
   filters: DoctorFilters,
-  options: IPaginationOptions
+  options: IPaginationOptions,
 ) => {
   const { page, skip, limit } = paginationHelpers.calculatePagination(options);
   const { search, rating, consultFee, speciality, city, country } = filters;
@@ -829,7 +810,9 @@ const getClinicDoctors = async (
 
   // 5️⃣ Ceiling-style filter (exclude 0 in filtering)
   const ceilingDoctors = rating
-    ? doctorsWithRating.filter((d) => d.rating <= Number(rating) && d.rating > 0)
+    ? doctorsWithRating.filter(
+        (d) => d.rating <= Number(rating) && d.rating > 0,
+      )
     : doctorsWithRating.filter((d) => d.rating > 0);
 
   // 6️⃣ Add unrated doctors at the end
@@ -851,7 +834,6 @@ const getClinicDoctors = async (
     data: paginatedDoctors,
   };
 };
-
 
 const getDoctor = async (doctorId: string) => {
   // 1️⃣ Fetch doctor user
@@ -932,9 +914,13 @@ const getDoctor = async (doctorId: string) => {
   };
 };
 
-
-const bookingAppointment = async (userId: string, clinicId: string, doctorId: string, workingSlotId: string, consultDate: string) => {
-
+const bookingAppointment = async (
+  userId: string,
+  clinicId: string,
+  doctorId: string,
+  workingSlotId: string,
+  consultDate: string,
+) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
@@ -949,34 +935,33 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
 
   const doctor = await prisma.doctor.findUnique({
     where: {
-      id: doctorId
+      id: doctorId,
     },
     include: {
       user: true,
     },
-  })
+  });
 
   if (!doctor) {
     throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
   }
 
-
-  if(!doctor.consultFee){
+  if (!doctor.consultFee) {
     throw new ApiError(httpStatus.NOT_FOUND, "Doctor consult fee not found");
   }
 
-  if(user.wallet < doctor.consultFee){
+  if (user.wallet < doctor.consultFee) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
   }
 
   const clinic = await prisma.user.findUnique({
     where: {
-      id: clinicId
+      id: clinicId,
     },
     include: {
       clinic: true,
     },
-  })
+  });
 
   if (!clinic || !clinic.clinic) {
     throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
@@ -984,7 +969,7 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
 
   const clinicEntity = clinic.clinic;
 
-  console.log(doctor.clinicId, clinicEntity.id)
+  console.log(doctor.clinicId, clinicEntity.id);
 
   // 1️⃣ Validate Working Slot & Get details
   const workingSlot = await prisma.workingSlot.findUnique({
@@ -994,7 +979,7 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
         include: {
           doctor: {
             include: {
-              clinic: true, 
+              clinic: true,
             },
           },
         },
@@ -1031,17 +1016,16 @@ const bookingAppointment = async (userId: string, clinicId: string, doctorId: st
   // }
 
   // Normalize consultDate to include the slot's start time for consistency
- // workingSlot.startTime = "08:00.000Z"
-const timePart = workingSlot.startTime.split('.')[0]; // "08:00"
-const [hours, minutes] = timePart.split(':').map(Number);
+  // workingSlot.startTime = "08:00.000Z"
+  const timePart = workingSlot.startTime.split(".")[0]; // "08:00"
+  const [hours, minutes] = timePart.split(":").map(Number);
 
-if (isNaN(hours) || isNaN(minutes)) {
-  throw new Error("Invalid workingSlot.startTime format");
-}
+  if (isNaN(hours) || isNaN(minutes)) {
+    throw new Error("Invalid workingSlot.startTime format");
+  }
 
-// Apply to inputDate
-inputDate.setHours(hours, minutes, 0, 0);
-
+  // Apply to inputDate
+  inputDate.setHours(hours, minutes, 0, 0);
 
   // 3️⃣ Check Capacity
   const existingAppointmentsCount = await prisma.bookingAppointment.count({
@@ -1050,11 +1034,11 @@ inputDate.setHours(hours, minutes, 0, 0);
       doctorId,
       clinicId: clinic.clinic.id,
       consultDate: {
-        equals: inputDate, 
+        equals: inputDate,
       },
       status: {
-        not: BookingStatus.CANCELLED
-      }
+        not: BookingStatus.CANCELLED,
+      },
     },
   });
 
@@ -1069,8 +1053,6 @@ inputDate.setHours(hours, minutes, 0, 0);
   //     throw new ApiError(httpStatus.BAD_REQUEST, "Doctor ID does not match the working slot");
   // }
 
-
-
   // 4️⃣ Create Booking
   // We need to calculate serial number.
   // It's safe to use existingAppointmentsCount + 1 or fetch max serialNumber.
@@ -1079,36 +1061,36 @@ inputDate.setHours(hours, minutes, 0, 0);
   const result = await prisma.$transaction(async (tx) => {
     // Re-check count inside transaction for safety
     const currentCount = await tx.bookingAppointment.count({
-        where: {
+      where: {
         // workingSlotId,
-          doctorId,
-          clinicId,
-            consultDate: {
-                equals: inputDate,
-            },
-            status: {
-                not: BookingStatus.CANCELLED
-            }
-        }
+        doctorId,
+        clinicId,
+        consultDate: {
+          equals: inputDate,
+        },
+        status: {
+          not: BookingStatus.CANCELLED,
+        },
+      },
     });
 
     if (currentCount >= workingSlot.capacity) {
-        throw new ApiError(httpStatus.BAD_REQUEST, "Slot is fully booked");
+      throw new ApiError(httpStatus.BAD_REQUEST, "Slot is fully booked");
     }
 
     // Calculate Serial Number: Find the latest booking for this slot+date
     const lastBooking = await tx.bookingAppointment.findFirst({
-        where: {
+      where: {
         // workingSlotId,
-          doctorId,
-      clinicId: clinicEntity.id,
-            consultDate: {
-                equals: inputDate,
-            }
+        doctorId,
+        clinicId: clinicEntity.id,
+        consultDate: {
+          equals: inputDate,
         },
-        orderBy: {
-            serialNumber: 'desc'
-        }
+      },
+      orderBy: {
+        serialNumber: "desc",
+      },
     });
 
     const nextSerialNumber = lastBooking ? lastBooking.serialNumber + 1 : 1;
@@ -1138,8 +1120,6 @@ inputDate.setHours(hours, minutes, 0, 0);
       },
     });
 
-
-
     // // Send notification to doctor
     // await Notification.DoctorNotification(
     //   booking.id,
@@ -1151,17 +1131,16 @@ inputDate.setHours(hours, minutes, 0, 0);
     return booking;
   });
 
-    // Send notification to doctor (outside transaction to avoid foreign key constraint error)
+  // Send notification to doctor (outside transaction to avoid foreign key constraint error)
   await Notification.DoctorNotification(
     result.id,
     doctorId,
     "New Appointment",
-    doctor.user?.fcmToken || ""
+    doctor.user?.fcmToken || "",
   );
 
   return result;
 };
-
 
 const cancelAppointment = async (userId: string, bookingId: string) => {
   const appointment = await prisma.bookingAppointment.findFirst({
@@ -1178,7 +1157,10 @@ const cancelAppointment = async (userId: string, bookingId: string) => {
   }
 
   if (appointment.status === BookingStatus.CANCELLED) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Appointment is already cancelled");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Appointment is already cancelled",
+    );
   }
 
   const result = await prisma.bookingAppointment.update({
@@ -1209,7 +1191,10 @@ const acceptAppointment = async (userId: string, bookingId: string) => {
   }
 
   if (appointment.status === BookingStatus.CONFIRMED) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Appointment is already confirmed");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Appointment is already confirmed",
+    );
   }
 
   const result = await prisma.bookingAppointment.update({
@@ -1224,7 +1209,10 @@ const acceptAppointment = async (userId: string, bookingId: string) => {
   return result;
 };
 
-const getAppointmentHistory = async (userId: string, options: IPaginationOptions) => {
+const getAppointmentHistory = async (
+  userId: string,
+  options: IPaginationOptions,
+) => {
   const { page, limit, skip, sortBy, sortOrder } =
     paginationHelpers.calculatePagination(options);
 
@@ -1299,11 +1287,13 @@ const getAppointmentHistory = async (userId: string, options: IPaginationOptions
   };
 };
 
-
-const createPatientInsurance = async (userId: string, payload: {
-  insuranceDetails: string;
-  image: string;
-}) => {
+const createPatientInsurance = async (
+  userId: string,
+  payload: {
+    insuranceDetails: string;
+    image: string;
+  },
+) => {
   const patient = await prisma.user.findUnique({ where: { id: userId } });
   if (!patient) throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
 
@@ -1322,7 +1312,7 @@ const updatePatientInsurance = async (
   payload: {
     insuranceDetails?: string;
     image?: string;
-  }
+  },
 ) => {
   const isExist = await prisma.patientInsurance.findFirst({
     where: {
@@ -1369,7 +1359,6 @@ const getPatientInsurance = async (userId: string) => {
     },
   });
 };
-
 
 export const PatientService = {
   updatePatientProfile,
