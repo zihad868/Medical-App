@@ -27,6 +27,7 @@ const getClinicProfile = async (userId: string) => {
       totalReferrals: true,
       totalEarnings: true,
       currentEarnings: true,
+      platformSubscriptionActive: true,
       clinic: {
         select: {
           id: true,
