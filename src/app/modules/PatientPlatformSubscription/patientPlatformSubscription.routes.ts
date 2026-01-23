@@ -1,5 +1,6 @@
 import express from "express";
 import { PatientPlatformSubscriptionController } from "./patientPlatformSubscription.controller";
+import auth from "../../middlewares/auth";
 
 const router = express.Router();
 
@@ -9,6 +10,7 @@ router.post(
 );
 
 router.get("/", PatientPlatformSubscriptionController.getAllSubscriptions);
+
 
 router.get(
   "/:country",

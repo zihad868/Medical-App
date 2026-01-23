@@ -12,7 +12,7 @@ import { ICardPaymentDetails } from "./payment.interface";
 import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../utils/paginationHelper";
-import { Prisma } from "@prisma/client";
+import { ClinicPlatformSubscription, Country, PatientPlatformSubscription, Prisma, UserRole } from "@prisma/client";
 
 const CreatePatientPayment = async (
   userId: string,
@@ -404,7 +404,41 @@ const getWithdrawHistory = async (userId: string, filters: any, options: IPagina
   };
 };
 
+const getUserPlatformSubscription = async (userId: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, role: true, country: true },
+  });
 
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  if (!user.role) return null;
+
+  let subscription: ClinicPlatformSubscription | PatientPlatformSubscription | null = null;
+
+  if (user.country) {
+    const countryEnumValues: Country[] = ["LIBYA", "TUNISIA", "EGYPT", "ALGERIA"];
+    const countryEnum = user.country.toUpperCase() as Country;
+
+    // ✅ Only query if country is in enum
+    if (countryEnumValues.includes(countryEnum)) {
+      if (user.role === UserRole.PATIENT) {
+        subscription = await prisma.patientPlatformSubscription.findUnique({
+          where: { country: countryEnum },
+        });
+      }
+      if (user.role === UserRole.CLINIC) {
+        subscription = await prisma.clinicPlatformSubscription.findUnique({
+          where: { country: countryEnum },
+        });
+      }
+    } else {
+      // Country not supported → return null
+      subscription = null;
+    }
+  }
+
+  return subscription;
+};
 
 export const PaymentServices = {
   CreatePatientPayment,
@@ -414,4 +448,5 @@ export const PaymentServices = {
   getWithdrawHistory,
   PatientPlatformSubscription,
   ClinicPlatformSubscription,
+  getUserPlatformSubscription
 };

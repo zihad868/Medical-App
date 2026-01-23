@@ -1,5 +1,7 @@
-import { Country, PatientPlatformSubscription } from "@prisma/client";
+import { ClinicPlatformSubscription, Country, PatientPlatformSubscription, UserRole } from "@prisma/client";
 import prisma from "../../../shared/prisma";
+import ApiError from "../../../errors/ApiErrors";
+import httpStatus from "http-status";
 
 const createOrUpdateSubscription = async (payload: {
   amount: number;
@@ -71,6 +73,10 @@ const deleteSubscription = async (country: Country) => {
   });
   return result;
 };
+
+
+
+
 
 export const PatientPlatformSubscriptionService = {
   createOrUpdateSubscription,

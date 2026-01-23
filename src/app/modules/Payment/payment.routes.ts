@@ -47,4 +47,11 @@ router.get(
   PaymentController.getWithdrawHistory
 );
 
+router.get(
+  "/platform-subscription",
+  auth(),
+  PaymentController.getUserPlatformSubscription,
+);
+
+
 export const PaymentRoutes = router;

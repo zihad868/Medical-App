@@ -30,6 +30,7 @@ const getPatientProfile = async (userId: string) => {
       status: true,
       role: true,
       profileCompleted: true,
+      platformSubscriptionActive: true,
       wallet: true,
       email: true,
       //
@@ -52,6 +53,7 @@ const getPatientProfile = async (userId: string) => {
       },
     },
   });
+
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
   return user;

@@ -85,6 +85,8 @@ const deleteSubscription = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+
 export const PatientPlatformSubscriptionController = {
   createOrUpdateSubscription,
   getAllSubscriptions,

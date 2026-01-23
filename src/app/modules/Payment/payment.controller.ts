@@ -104,6 +104,25 @@ const getWithdrawHistory = catchAsync(async (req: Request, res: Response) => {
 });
 
 
+
+const getUserPlatformSubscription = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = req.user.id;
+
+    const result =
+      await PaymentServices.getUserPlatformSubscription(
+        userId,
+      );
+
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "User platform subscription retrieved successfully",
+      data: result,
+    });
+  },
+);
+
 export const PaymentController = {
   CreatePatientPayment,
   StripeGenerateOnboardingLink,
@@ -112,4 +131,5 @@ export const PaymentController = {
   getWithdrawHistory,
   PatientPlatformSubscription,
   ClinicPlatformSubscription,
+  getUserPlatformSubscription
 };
