@@ -39,6 +39,7 @@ const getClinicProfile = async (userId: string) => {
           location: true,
           latitude: true,
           longitude: true,
+          views: true,
         },
       },
     },

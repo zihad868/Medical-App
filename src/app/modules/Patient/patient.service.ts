@@ -525,6 +525,7 @@ const getClinicDetailsById = async (clinicUserId: string) => {
           location: true,
           latitude: true,
           longitude: true,
+          views: true,
           specialists: {
             select: {
               id: true,
@@ -549,6 +550,17 @@ const getClinicDetailsById = async (clinicUserId: string) => {
     },
   });
 
+  await prisma.clinic.update({
+    where: {
+      id: clinicUser.clinic.id,
+    },
+    data: {
+      views: {
+        increment: 1,
+      },
+    },
+  });
+
   return {
     clinicId: clinicUser.clinic.id,
     clinicName: clinicUser.clinic.clinicName,
@@ -565,6 +577,7 @@ const getClinicDetailsById = async (clinicUserId: string) => {
     galleries: clinicUser.clinic.galleries,
     createdAt: clinicUser.clinic.createdAt,
     specialists: clinicUser.clinic.specialists,
+    views: clinicUser.clinic.views,
   };
 };
 
@@ -803,6 +816,7 @@ const getClinicDoctors = async (
       clinicLogo: doc.doctor?.clinic?.logo,
       rating: roundedRating,
       reviewCount,
+      views: doc.doctor?.clinic?.views,
       clinicId: doc.doctor?.clinic?.userId,
       doctorId: doc.doctor?.id,
     };
@@ -902,6 +916,7 @@ const getDoctor = async (doctorId: string) => {
     clinicName: doctorUser.doctor.clinic?.clinicName,
     clinicLogo: doctorUser.doctor.clinic?.logo,
     clinicPhoto: doctorUser.doctor.clinic?.galleries ?? [],
+    views: doctorUser.doctor.clinic?.views,
 
     rating: Number(averageRating.toFixed(1)),
     reviewCount,
@@ -1253,6 +1268,7 @@ const getAppointmentHistory = async (
           location: true,
           contactPhone: true,
           logo: true,
+          views: true,
         },
       },
     },

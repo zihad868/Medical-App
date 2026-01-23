@@ -1347,3 +1347,8 @@
 {"level":"info","message":"Incoming request: GET /api/v1/clinic-platform-subscription/","service":"default-service-name","timestamp":"2026-01-23 16:52:24"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic-platform-subscription/EGYPT","service":"default-service-name","timestamp":"2026-01-23 16:52:33"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic-platform-subscription/LIBYA","service":"default-service-name","timestamp":"2026-01-23 16:52:45"}
+{"level":"info","message":"Incoming request: DELETE /api/v1/patient-platform-subscription/EGYPT","service":"default-service-name","timestamp":"2026-01-23 17:09:48"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient-platform-subscription/","service":"default-service-name","timestamp":"2026-01-23 17:09:54"}
+{"level":"info","message":"Incoming request: DELETE /api/v1/clinic-platform-subscription/LIBYA","service":"default-service-name","timestamp":"2026-01-23 17:10:36"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic-platform-subscription/","service":"default-service-name","timestamp":"2026-01-23 17:10:41"}
+{"level":"info","message":"Incoming request: POST /api/v1/clinic-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-23 17:10:45"}
