@@ -1361,3 +1361,14 @@
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-01-23 17:29:25"}
 {"level":"info","message":"Incoming request: POST /api/v1/payment/withdraw-payment","service":"default-service-name","timestamp":"2026-01-23 17:59:19"}
 {"level":"info","message":"Incoming request: POST /api/v1/payment/patient-platform-subscription","service":"default-service-name","timestamp":"2026-01-23 18:02:42"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-23 18:16:26"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-23 18:17:34"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-23 18:17:56"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-platform-subscription","service":"default-service-name","timestamp":"2026-01-23 18:18:37"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-platform-subscription","service":"default-service-name","timestamp":"2026-01-23 18:18:47"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-top-up","service":"default-service-name","timestamp":"2026-01-23 18:40:27"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-platform-subscription","service":"default-service-name","timestamp":"2026-01-23 18:40:35"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-23 18:41:37"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-23 18:41:52"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-23 18:42:34"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-23 18:42:41"}

@@ -65,75 +65,112 @@ const PatientPlatformSubscription = async (
   userId: string,
   payload: ICardPaymentDetails
 ) => {
-  const { paymentMethodId, amount } = payload;
+  const { paymentMethodId, amount, subscriptionId } = payload;
 
-  console.log(paymentMethodId);
+
+
+  const subscription = await prisma.patientPlatformSubscription.findUnique({
+    where: { id: subscriptionId },
+  });
+
+  if (!subscription) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Subscription not found");
+  }
+
+  console.log(amount, subscription.amount);
+
+  if (amount !== subscription.amount) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Amount does not match");
+  }
 
   const patient = await prisma.user.findUnique({
-    where: {
-      id: userId,
-    },
+    where: { id: userId },
   });
 
   if (!patient) {
     throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
   }
 
-  const paymentIntent = await createPaymentIntent(amount, paymentMethodId);
-  const PaymentStatustus = await checkPaymentStatus(paymentIntent.id);
+  // 🔹 Create payment intent
+  const paymentIntent = await createPaymentIntent(
+    amount,
+    paymentMethodId
+  );
 
-  if (PaymentStatustus.status === "succeeded") {
-    const tx = await prisma.$transaction(async (tx) => {
-      await tx.user.update({
-        where: {
-          id: userId,
-        },
-        data: {
-          platformSubscriptionActive: true,
-        },
-      });
-    });
+  // 🔹 Check payment status
+  const paymentStatus = await checkPaymentStatus(paymentIntent.id);
+
+  if (paymentStatus.status !== "succeeded") {
+    return paymentStatus; // payment failed or pending
   }
 
-  return PaymentStatustus;
+  // 🔹 Atomic transaction
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: {
+        platformSubscriptionActive: true,
+      },
+    });
+  });
+
+  return paymentStatus;
 };
+
 
 
 const ClinicPlatformSubscription = async (
   userId: string,
   payload: ICardPaymentDetails
 ) => {
-  const { paymentMethodId, amount } = payload;
+  const { paymentMethodId, amount, subscriptionId } = payload;
 
-  console.log(paymentMethodId);
-
-  const clinic = await prisma.user.findUnique({
-    where: {
-      id: userId,
-    },
+  const subscription = await prisma.clinicPlatformSubscription.findUnique({
+    where: { id: subscriptionId },
   });
 
-  if (!clinic) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  if (!subscription) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Subscription not found");
   }
 
-  const paymentIntent = await createPaymentIntent(amount, paymentMethodId);
-  const PaymentStatustus = await checkPaymentStatus(paymentIntent.id);
+  console.log(amount, subscription.amount);
 
-  if (PaymentStatustus.status === "succeeded") {
-    const tx = await prisma.$transaction(async (tx) => {
-      await tx.user.update({
-        where: {
-          id: userId,
-        },
-        data: {
-          platformSubscriptionActive: true,
-        },
-      });
+  if (amount !== subscription.amount) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Amount does not match");
+  }
+
+  const patient = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!patient) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
+  }
+
+  // 🔹 Create payment intent
+  const paymentIntent = await createPaymentIntent(
+    amount,
+    paymentMethodId
+  );
+
+  // 🔹 Check payment status
+  const paymentStatus = await checkPaymentStatus(paymentIntent.id);
+
+  if (paymentStatus.status !== "succeeded") {
+    return paymentStatus; // payment failed or pending
+  }
+
+  // 🔹 Atomic transaction
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: {
+        platformSubscriptionActive: true,
+      },
     });
-  }
+  });
 
-  return PaymentStatustus;
+  return paymentStatus;
 };
 
 const StripeGenerateOnboardingLink = async (userId: string) => {
