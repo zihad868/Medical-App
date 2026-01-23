@@ -16,6 +16,8 @@ import { AdminRoutes } from "../modules/Admin/admin.routes";
 import { OTPSystemRoutes } from "../modules/OTPSystem/otpSystem.routes";
 import { SpecialistRoutes } from "../modules/Specialist/specialist.routes";
 import { InsuranceRoutes } from "../modules/Insurance/insurance.routes";
+import { PatientPlatformSubscriptionRoutes } from "../modules/PatientPlatformSubscription/patientPlatformSubscription.routes";
+import { ClinicPlatformSubscriptionRoutes } from "../modules/ClinicPlatformSubscription/clinicPlatformSubscription.routes";
 
 const router = express.Router();
 
@@ -83,6 +85,14 @@ const moduleRoutes = [
   {
     path: "/insurance",
     route: InsuranceRoutes,
+  },
+  {
+    path: "/patient-platform-subscription",
+    route: PatientPlatformSubscriptionRoutes,
+  },
+  {
+    path: "/clinic-platform-subscription",
+    route: ClinicPlatformSubscriptionRoutes,
   },
 ];
 

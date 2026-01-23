@@ -75,6 +75,9 @@ model User {
   stripePayoutsEnabled   Boolean @default(false)
   stripeDetailsSubmitted Boolean @default(false)
 
+
+  platformSubscriptionActive Boolean @default(false)
+
   // Relations
   patient            Patient?
   doctor             Doctor?
@@ -227,6 +230,7 @@ model Clinic {
   latitude      Float?
   longitude     Float?
   adminVerified Boolean @default(false)
+  views         Int @default(0)
 
   specialists ClinicSpecialist[]
   insurances  ClinicInsurance[]
@@ -545,4 +549,38 @@ model Insurances{
   updatedAt DateTime @updatedAt
 
   @@map("insurances")
+}
+
+
+enum Country {
+  LIBYA
+  TUNISIA
+  EGYPT
+  ALGERIA
+}
+
+
+model PatientPlatformSubscription {
+  id String @id @default(cuid())
+
+  amount       Float
+  country      Country @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("patient_platform_subscriptions")
+}
+
+
+model ClinicPlatformSubscription {
+  id String @id @default(cuid())
+
+  amount       Float
+  country      Country @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("clinic_platform_subscriptions")
 }
