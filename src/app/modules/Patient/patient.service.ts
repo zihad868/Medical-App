@@ -431,6 +431,7 @@ const getNearestClinics = async (
     where: { AND: andConditions },
     select: {
       id: true,
+      platformSubscriptionActive: true,
       clinic: {
         select: {
           id: true,
@@ -457,6 +458,7 @@ const getNearestClinics = async (
         clinicName: clinic.clinicName,
         logo: clinic.logo,
         specialistCount: clinic.specialists.length,
+        platformSubscriptionActive: c.platformSubscriptionActive,
         distance: calculateDistance(
           userLat,
           userLng,
@@ -515,6 +517,7 @@ const getClinicDetailsById = async (clinicUserId: string) => {
       city: true,
       address: true,
       profileImage: true,
+      platformSubscriptionActive: true,
       clinic: {
         select: {
           id: true,
@@ -567,6 +570,7 @@ const getClinicDetailsById = async (clinicUserId: string) => {
     about: clinicUser.clinic.about,
     logo: clinicUser.clinic.logo,
     phoneNumber: clinicUser.phoneNumber,
+    platformSubscriptionActive: clinicUser.platformSubscriptionActive,
     address: clinicUser.address,
     location: clinicUser.clinic.location,
     latitude: clinicUser.clinic.latitude,

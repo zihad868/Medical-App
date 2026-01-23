@@ -1352,3 +1352,7 @@
 {"level":"info","message":"Incoming request: DELETE /api/v1/clinic-platform-subscription/LIBYA","service":"default-service-name","timestamp":"2026-01-23 17:10:36"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic-platform-subscription/","service":"default-service-name","timestamp":"2026-01-23 17:10:41"}
 {"level":"info","message":"Incoming request: POST /api/v1/clinic-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-23 17:10:45"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/nearest","service":"default-service-name","timestamp":"2026-01-23 17:24:34"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk27vt0d000e5wu4sslco3j6","service":"default-service-name","timestamp":"2026-01-23 17:26:20"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk3gfvqc00025w2esra7tex2","service":"default-service-name","timestamp":"2026-01-23 17:26:38"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmkowkvdu000cksw15iws7zdi","service":"default-service-name","timestamp":"2026-01-23 17:26:59"}

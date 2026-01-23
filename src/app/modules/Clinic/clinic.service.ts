@@ -1530,6 +1530,7 @@ const getClinics = async (filters: any, options: IPaginationOptions) => {
       user: {
         select: {
           phoneNumber: true,
+          platformSubscriptionActive: true,
         },
       },
     },
@@ -1552,6 +1553,7 @@ const getClinics = async (filters: any, options: IPaginationOptions) => {
     numberOfClinicSpecialist: clinic._count?.specialists || 0,
     createdAt: clinic.createdAt,
     contact: clinic.user?.phoneNumber,
+    platformSubscriptionActive: clinic.user?.platformSubscriptionActive,
   }));
 
   return {
