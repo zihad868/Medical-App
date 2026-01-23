@@ -832,46 +832,47 @@ const updateAppointmentStatus = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Booking not found");
   }
 
-  if (status === BookingStatus.CANCELLED && !booking.returnBalance) {
-    await prisma.user.update({
-      where: { id: booking.patient.user.id },
-      data: {
-        wallet: {
-          increment: booking.amount,
-        },
-      },
-    });
-  }
+  // if (status === BookingStatus.CANCELLED && !booking.returnBalance) {
+  //   await prisma.user.update({
+  //     where: { id: booking.patient.user.id },
+  //     data: {
+  //       wallet: {
+  //         increment: booking.amount,
+  //       },
+  //     },
+  //   });
+  // }
 
-  if (status === BookingStatus.CONFIRMED) {
-    // get doctor rewards
-    const doctor = await prisma.doctor.update({
-      where: { id: booking.doctorId },
-      data: {
-        user: {
-          update: {
-            wallet: {
-              increment: booking.amount * 0.5,
-            },
-          },
-        },
-      },
-    });
+  // Platform rewards doctor & clinic
+  // if (status === BookingStatus.CONFIRMED) {
+  //   // get doctor rewards
+  //   const doctor = await prisma.doctor.update({
+  //     where: { id: booking.doctorId },
+  //     data: {
+  //       user: {
+  //         update: {
+  //           wallet: {
+  //             increment: booking.amount * 0.5,
+  //           },
+  //         },
+  //       },
+  //     },
+  //   });
 
-    // get Clinic rewards
-    const clinic = await prisma.clinic.update({
-      where: { id: booking.clinicId },
-      data: {
-        user: {
-          update: {
-            wallet: {
-              increment: booking.amount * 0.5,
-            },
-          },
-        },
-      },
-    });
-  }
+  //   // get Clinic rewards
+  //   const clinic = await prisma.clinic.update({
+  //     where: { id: booking.clinicId },
+  //     data: {
+  //       user: {
+  //         update: {
+  //           wallet: {
+  //             increment: booking.amount * 0.5,
+  //           },
+  //         },
+  //       },
+  //     },
+  //   });
+  // }
 
   return await prisma.bookingAppointment.update({
     where: { id: bookingId },

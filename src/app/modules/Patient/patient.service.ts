@@ -969,9 +969,14 @@ const bookingAppointment = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Doctor consult fee not found");
   }
 
-  if (user.wallet < doctor.consultFee) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
+  if(!user.platformSubscriptionActive){
+    // throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
+    return "Platform subscription is not active";
   }
+
+  // if (user.wallet < doctor.consultFee) {
+  //   throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
+  // }
 
   const clinic = await prisma.user.findUnique({
     where: {
@@ -1130,14 +1135,14 @@ const bookingAppointment = async (
       },
     });
 
-    await tx.user.update({
-      where: { id: user.id },
-      data: {
-        wallet: {
-          decrement: doctor.consultFee || 0,
-        },
-      },
-    });
+    // await tx.user.update({
+    //   where: { id: user.id },
+    //   data: {
+    //     wallet: {
+    //       decrement: doctor.consultFee || 0,
+    //     },
+    //   },
+    // });
 
     // // Send notification to doctor
     // await Notification.DoctorNotification(
