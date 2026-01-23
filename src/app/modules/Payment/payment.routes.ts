@@ -23,6 +23,17 @@ router.post(
   PaymentController.withdraBalance
 );
 
+router.post(
+  "/patient-platform-subscription",
+  auth(),
+  PaymentController.PatientPlatformSubscription
+);
+
+router.post(
+  "/clinic-platform-subscription",
+  auth(),
+  PaymentController.ClinicPlatformSubscription
+);
 
 router.get(
   "/top-up-history",

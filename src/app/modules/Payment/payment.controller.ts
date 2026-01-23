@@ -17,6 +17,33 @@ const CreatePatientPayment = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const PatientPlatformSubscription = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = req.user.id;
+    const result = await PaymentServices.PatientPlatformSubscription(userId, req.body);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Payment created successfully",
+      data: result,
+    });
+  }
+);
+
+const ClinicPlatformSubscription = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = req.user.id;
+    const result = await PaymentServices.ClinicPlatformSubscription(userId, req.body);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Payment created successfully",
+      data: result,
+    });
+  }
+);  
+
+
 const StripeGenerateOnboardingLink = catchAsync(
   async (req: Request, res: Response) => {
     const userId = req.user.id;
@@ -82,5 +109,7 @@ export const PaymentController = {
   StripeGenerateOnboardingLink,
   withdraBalance,
   getTopUpHistory,
-  getWithdrawHistory
+  getWithdrawHistory,
+  PatientPlatformSubscription,
+  ClinicPlatformSubscription,
 };

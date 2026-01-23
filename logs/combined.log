@@ -1356,3 +1356,8 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk27vt0d000e5wu4sslco3j6","service":"default-service-name","timestamp":"2026-01-23 17:26:20"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmk3gfvqc00025w2esra7tex2","service":"default-service-name","timestamp":"2026-01-23 17:26:38"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmkowkvdu000cksw15iws7zdi","service":"default-service-name","timestamp":"2026-01-23 17:26:59"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/","service":"default-service-name","timestamp":"2026-01-23 17:28:43"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update-info","service":"default-service-name","timestamp":"2026-01-23 17:29:04"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-01-23 17:29:25"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/withdraw-payment","service":"default-service-name","timestamp":"2026-01-23 17:59:19"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-platform-subscription","service":"default-service-name","timestamp":"2026-01-23 18:02:42"}

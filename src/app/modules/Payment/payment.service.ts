@@ -61,6 +61,81 @@ const CreatePatientPayment = async (
   return PaymentStatustus;
 };
 
+const PatientPlatformSubscription = async (
+  userId: string,
+  payload: ICardPaymentDetails
+) => {
+  const { paymentMethodId, amount } = payload;
+
+  console.log(paymentMethodId);
+
+  const patient = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!patient) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
+  }
+
+  const paymentIntent = await createPaymentIntent(amount, paymentMethodId);
+  const PaymentStatustus = await checkPaymentStatus(paymentIntent.id);
+
+  if (PaymentStatustus.status === "succeeded") {
+    const tx = await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: {
+          id: userId,
+        },
+        data: {
+          platformSubscriptionActive: true,
+        },
+      });
+    });
+  }
+
+  return PaymentStatustus;
+};
+
+
+const ClinicPlatformSubscription = async (
+  userId: string,
+  payload: ICardPaymentDetails
+) => {
+  const { paymentMethodId, amount } = payload;
+
+  console.log(paymentMethodId);
+
+  const clinic = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!clinic) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  }
+
+  const paymentIntent = await createPaymentIntent(amount, paymentMethodId);
+  const PaymentStatustus = await checkPaymentStatus(paymentIntent.id);
+
+  if (PaymentStatustus.status === "succeeded") {
+    const tx = await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: {
+          id: userId,
+        },
+        data: {
+          platformSubscriptionActive: true,
+        },
+      });
+    });
+  }
+
+  return PaymentStatustus;
+};
+
 const StripeGenerateOnboardingLink = async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: {
@@ -299,5 +374,7 @@ export const PaymentServices = {
   StripeGenerateOnboardingLink,
   withdraBalance,
   getTopUpHistory,
-  getWithdrawHistory
+  getWithdrawHistory,
+  PatientPlatformSubscription,
+  ClinicPlatformSubscription,
 };
