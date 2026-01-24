@@ -415,9 +415,6 @@ const getPatientPlatformSubscription = async (userId: string) => {
     ];
     const countryEnum = user.country.toUpperCase() as Country;
 
-    console.log("User Country:", user.country);
-    console.log("User Country:", countryEnum);
-
     // ✅ Only query if country is in enum
     subscription = await prisma.patientPlatformSubscription.findUnique({
       where: { country: countryEnum },
