@@ -8,50 +8,39 @@ const router = express.Router();
 router.get(
   "/generate-onboarding-link",
   auth(),
-  PaymentController.StripeGenerateOnboardingLink
+  PaymentController.StripeGenerateOnboardingLink,
 );
 
-router.post(
-  "/patient-top-up",
-  auth(),
-  PaymentController.CreatePatientPayment
-);
+router.post("/patient-top-up", auth(), PaymentController.CreatePatientPayment);
 
-router.post(
-  "/withdraw-payment",
-  auth(),
-  PaymentController.withdraBalance
-);
+router.post("/withdraw-payment", auth(), PaymentController.withdraBalance);
 
 router.post(
   "/patient-platform-subscription",
   auth(),
-  PaymentController.PatientPlatformSubscription
+  PaymentController.PatientPlatformSubscription,
 );
 
 router.post(
   "/clinic-platform-subscription",
   auth(),
-  PaymentController.ClinicPlatformSubscription
+  PaymentController.ClinicPlatformSubscription,
+);
+
+router.get("/top-up-history", auth(), PaymentController.getTopUpHistory);
+
+router.get("/withdraw-history", auth(), PaymentController.getWithdrawHistory);
+
+router.get(
+  "/patient-platform-subscription",
+  auth(),
+  PaymentController.getPatientPlatformSubscription,
 );
 
 router.get(
-  "/top-up-history",
+  "/clinic-platform-subscription",
   auth(),
-  PaymentController.getTopUpHistory
+  PaymentController.getClinicPlatformSubscription,
 );
-
-router.get(
-  "/withdraw-history",
-  auth(),
-  PaymentController.getWithdrawHistory
-);
-
-router.get(
-  "/platform-subscription",
-  auth(),
-  PaymentController.getUserPlatformSubscription,
-);
-
 
 export const PaymentRoutes = router;

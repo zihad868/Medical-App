@@ -12,11 +12,17 @@ import { ICardPaymentDetails } from "./payment.interface";
 import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../utils/paginationHelper";
-import { ClinicPlatformSubscription, Country, PatientPlatformSubscription, Prisma, UserRole } from "@prisma/client";
+import {
+  ClinicPlatformSubscription,
+  Country,
+  PatientPlatformSubscription,
+  Prisma,
+  UserRole,
+} from "@prisma/client";
 
 const CreatePatientPayment = async (
   userId: string,
-  payload: ICardPaymentDetails
+  payload: ICardPaymentDetails,
 ) => {
   const { paymentMethodId, amount } = payload;
 
@@ -63,11 +69,9 @@ const CreatePatientPayment = async (
 
 const PatientPlatformSubscription = async (
   userId: string,
-  payload: ICardPaymentDetails
+  payload: ICardPaymentDetails,
 ) => {
   const { paymentMethodId, amount, subscriptionId } = payload;
-
-
 
   const subscription = await prisma.patientPlatformSubscription.findUnique({
     where: { id: subscriptionId },
@@ -92,10 +96,7 @@ const PatientPlatformSubscription = async (
   }
 
   // 🔹 Create payment intent
-  const paymentIntent = await createPaymentIntent(
-    amount,
-    paymentMethodId
-  );
+  const paymentIntent = await createPaymentIntent(amount, paymentMethodId);
 
   // 🔹 Check payment status
   const paymentStatus = await checkPaymentStatus(paymentIntent.id);
@@ -117,11 +118,9 @@ const PatientPlatformSubscription = async (
   return paymentStatus;
 };
 
-
-
 const ClinicPlatformSubscription = async (
   userId: string,
-  payload: ICardPaymentDetails
+  payload: ICardPaymentDetails,
 ) => {
   const { paymentMethodId, amount, subscriptionId } = payload;
 
@@ -148,10 +147,7 @@ const ClinicPlatformSubscription = async (
   }
 
   // 🔹 Create payment intent
-  const paymentIntent = await createPaymentIntent(
-    amount,
-    paymentMethodId
-  );
+  const paymentIntent = await createPaymentIntent(amount, paymentMethodId);
 
   // 🔹 Check payment status
   const paymentStatus = await checkPaymentStatus(paymentIntent.id);
@@ -191,10 +187,8 @@ const StripeGenerateOnboardingLink = async (userId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
   }
 
-
-
-  if(!user.email){
-    return "Please update your profile set up email"
+  if (!user.email) {
+    return "Please update your profile set up email";
   }
 
   let stripeAccountId = user.stripeAccountId;
@@ -211,8 +205,6 @@ const StripeGenerateOnboardingLink = async (userId: string) => {
       },
     });
   }
-
-
 
   if (stripeAccountId) {
     const account = await updateStripeAccountStatus(stripeAccountId);
@@ -235,10 +227,9 @@ const StripeGenerateOnboardingLink = async (userId: string) => {
 };
 
 const withdraBalance = async (doctorId: string, amount: number) => {
-
   const doctor = await prisma.user.findUnique({
     where: {
-      id:   doctorId,
+      id: doctorId,
     },
   });
 
@@ -254,12 +245,7 @@ const withdraBalance = async (doctorId: string, amount: number) => {
     throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
   }
 
-
-
-  const transfer = await BalanceTransfer(
-    amount,
-    doctor.stripeAccountId || ""
-  );
+  const transfer = await BalanceTransfer(amount, doctor.stripeAccountId || "");
 
   if (transfer.id) {
     // If Clener need to update wallet
@@ -273,7 +259,7 @@ const withdraBalance = async (doctorId: string, amount: number) => {
         },
       },
     });
-  
+
     // Create transfer record
     await prisma.withdraw.create({
       data: {
@@ -286,9 +272,13 @@ const withdraBalance = async (doctorId: string, amount: number) => {
   return transfer;
 };
 
-
-const getTopUpHistory = async (userId: string, filters: any, options: IPaginationOptions) => {
-  const { page, limit, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
+const getTopUpHistory = async (
+  userId: string,
+  filters: any,
+  options: IPaginationOptions,
+) => {
+  const { page, limit, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
   const { searchTerm, ...filterData } = filters;
 
   const andConditions: Prisma.TopUpWhereInput[] = [];
@@ -297,25 +287,23 @@ const getTopUpHistory = async (userId: string, filters: any, options: IPaginatio
 
   if (searchTerm) {
     andConditions.push({
-      OR: [
-        { id: { contains: searchTerm, mode: "insensitive" } },
-      ],
+      OR: [{ id: { contains: searchTerm, mode: "insensitive" } }],
     });
   }
 
   if (filterData.startDate) {
     andConditions.push({
-        createdAt: {
-            gte: new Date(filterData.startDate)
-        }
+      createdAt: {
+        gte: new Date(filterData.startDate),
+      },
     });
   }
 
   if (filterData.endDate) {
     andConditions.push({
-        createdAt: {
-            lte: new Date(filterData.endDate)
-        }
+      createdAt: {
+        lte: new Date(filterData.endDate),
+      },
     });
   }
 
@@ -345,9 +333,13 @@ const getTopUpHistory = async (userId: string, filters: any, options: IPaginatio
   };
 };
 
-
-const getWithdrawHistory = async (userId: string, filters: any, options: IPaginationOptions) => {
-  const { page, limit, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
+const getWithdrawHistory = async (
+  userId: string,
+  filters: any,
+  options: IPaginationOptions,
+) => {
+  const { page, limit, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
   const { searchTerm, ...filterData } = filters;
 
   const andConditions: Prisma.WithdrawWhereInput[] = [];
@@ -356,25 +348,23 @@ const getWithdrawHistory = async (userId: string, filters: any, options: IPagina
 
   if (searchTerm) {
     andConditions.push({
-      OR: [
-        { id: { contains: searchTerm, mode: "insensitive" } },
-      ],
+      OR: [{ id: { contains: searchTerm, mode: "insensitive" } }],
     });
   }
 
   if (filterData.startDate) {
     andConditions.push({
-        createdAt: {
-            gte: new Date(filterData.startDate)
-        }
+      createdAt: {
+        gte: new Date(filterData.startDate),
+      },
     });
   }
 
   if (filterData.endDate) {
     andConditions.push({
-        createdAt: {
-            lte: new Date(filterData.endDate)
-        }
+      createdAt: {
+        lte: new Date(filterData.endDate),
+      },
     });
   }
 
@@ -404,42 +394,71 @@ const getWithdrawHistory = async (userId: string, filters: any, options: IPagina
   };
 };
 
-const getUserPlatformSubscription = async (userId: string) => {
+const getPatientPlatformSubscription = async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { id: true, role: true, country: true },
   });
 
-  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
-  if (!user.role) return null;
+  // const subscriptions = await prisma.patientPlatformSubscription.findMany({});
 
-  let subscription: ClinicPlatformSubscription | PatientPlatformSubscription | null = null;
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+
+  let subscription: PatientPlatformSubscription | null = null;
 
   if (user.country) {
-    const countryEnumValues: Country[] = ["LIBYA", "TUNISIA", "EGYPT", "ALGERIA"];
+    const countryEnumValues: Country[] = [
+      "LIBYA",
+      "TUNISIA",
+      "EGYPT",
+      "ALGERIA",
+    ];
     const countryEnum = user.country.toUpperCase() as Country;
 
+    console.log("User Country:", user.country);
+    console.log("User Country:", countryEnum);
+
     // ✅ Only query if country is in enum
-    if (countryEnumValues.includes(countryEnum)) {
-      if (user.role === UserRole.PATIENT) {
-        subscription = await prisma.patientPlatformSubscription.findUnique({
-          where: { country: countryEnum },
-        });
-      }
-      if (user.role === UserRole.CLINIC) {
-        subscription = await prisma.clinicPlatformSubscription.findUnique({
-          where: { country: countryEnum },
-        });
-      }
-    } else {
-      // Country not supported → return null
-      subscription = null;
-    }
+    subscription = await prisma.patientPlatformSubscription.findUnique({
+      where: { country: countryEnum },
+    });
   }
 
   return subscription;
 };
 
+const getClinicPlatformSubscription = async (userId: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, role: true, country: true },
+  });
+
+  // const subscriptions = await prisma.patientPlatformSubscription.findMany({});
+  const subscriptions = await prisma.clinicPlatformSubscription.findMany({});
+
+  console.log(subscriptions);
+
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+
+  let subscription: ClinicPlatformSubscription | null = null;
+
+  if (user.country) {
+    const countryEnumValues: Country[] = [
+      "LIBYA",
+      "TUNISIA",
+      "EGYPT",
+      "ALGERIA",
+    ];
+    const countryEnum = user.country.toUpperCase() as Country;
+
+    // ✅ Only query if country is in enum
+    subscription = await prisma.clinicPlatformSubscription.findUnique({
+      where: { country: countryEnum },
+    });
+  }
+
+  return subscription;
+};
 export const PaymentServices = {
   CreatePatientPayment,
   StripeGenerateOnboardingLink,
@@ -448,5 +467,6 @@ export const PaymentServices = {
   getWithdrawHistory,
   PatientPlatformSubscription,
   ClinicPlatformSubscription,
-  getUserPlatformSubscription
+  getPatientPlatformSubscription,
+  getClinicPlatformSubscription,
 };

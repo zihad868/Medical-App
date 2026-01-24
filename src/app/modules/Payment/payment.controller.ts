@@ -20,29 +20,34 @@ const CreatePatientPayment = catchAsync(async (req: Request, res: Response) => {
 const PatientPlatformSubscription = catchAsync(
   async (req: Request, res: Response) => {
     const userId = req.user.id;
-    const result = await PaymentServices.PatientPlatformSubscription(userId, req.body);
+    const result = await PaymentServices.PatientPlatformSubscription(
+      userId,
+      req.body,
+    );
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
       message: "Payment created successfully",
       data: result,
     });
-  }
+  },
 );
 
 const ClinicPlatformSubscription = catchAsync(
   async (req: Request, res: Response) => {
     const userId = req.user.id;
-    const result = await PaymentServices.ClinicPlatformSubscription(userId, req.body);
+    const result = await PaymentServices.ClinicPlatformSubscription(
+      userId,
+      req.body,
+    );
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
       message: "Payment created successfully",
       data: result,
     });
-  }
-);  
-
+  },
+);
 
 const StripeGenerateOnboardingLink = catchAsync(
   async (req: Request, res: Response) => {
@@ -54,14 +59,13 @@ const StripeGenerateOnboardingLink = catchAsync(
       message: "Stripe onboarding link generated successfully",
       data: result,
     });
-  }
+  },
 );
-
 
 const withdraBalance = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
   const { amount } = req.body;
-  
+
   const result = await PaymentServices.withdraBalance(userId, amount);
 
   sendResponse(res, {
@@ -77,7 +81,11 @@ const getTopUpHistory = catchAsync(async (req: Request, res: Response) => {
   const options = pick(req.query, paginationFields);
   const filters = pick(req.query, ["searchTerm", "startDate", "endDate"]);
 
-  const result = await PaymentServices.getTopUpHistory(userId, filters, options);
+  const result = await PaymentServices.getTopUpHistory(
+    userId,
+    filters,
+    options,
+  );
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -87,13 +95,16 @@ const getTopUpHistory = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-
 const getWithdrawHistory = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
   const options = pick(req.query, paginationFields);
   const filters = pick(req.query, ["searchTerm", "startDate", "endDate"]);
 
-  const result = await PaymentServices.getWithdrawHistory(userId, filters, options);
+  const result = await PaymentServices.getWithdrawHistory(
+    userId,
+    filters,
+    options,
+  );
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -103,21 +114,30 @@ const getWithdrawHistory = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-
-
-const getUserPlatformSubscription = catchAsync(
+const getPatientPlatformSubscription = catchAsync(
   async (req: Request, res: Response) => {
     const userId = req.user.id;
 
-    const result =
-      await PaymentServices.getUserPlatformSubscription(
-        userId,
-      );
+    const result = await PaymentServices.getPatientPlatformSubscription(userId);
 
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: "User platform subscription retrieved successfully",
+      message: "Patient platform subscription retrieved successfully",
+      data: result,
+    });
+  },
+);
+
+const getClinicPlatformSubscription = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = req.user.id;
+
+    const result = await PaymentServices.getClinicPlatformSubscription(userId);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Clinic platform subscription retrieved successfully",
       data: result,
     });
   },
@@ -131,5 +151,6 @@ export const PaymentController = {
   getWithdrawHistory,
   PatientPlatformSubscription,
   ClinicPlatformSubscription,
-  getUserPlatformSubscription
+  getPatientPlatformSubscription,
+  getClinicPlatformSubscription,
 };
