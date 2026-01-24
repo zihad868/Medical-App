@@ -53,6 +53,19 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
 
   const channel = OTPSender === "whatsapp" ? "whatsapp" : "sms";
 
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+  const hashedOTP = await bcrypt.hash(otp, 10);
+
+  // Save OTP to database
+  await prisma.user.update({
+    where: { phoneNumber },
+    data: {
+      otp: hashedOTP,
+      otpExpiresAt,
+    },
+  });
+
   try {
     // Send OTP
     const verification = await client.verify.v2
@@ -207,16 +220,34 @@ const verifyUserByOTP = async (
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
   try {
-    const verificationCheck = await client.verify.v2
-      .services(`${config.twilio.serviceSid}`)
-      .verificationChecks.create({
-        to: phoneNumber,
-        code: otp,
-      });
+    // const verificationCheck = await client.verify.v2
+    //   .services(`${config.twilio.serviceSid}`)
+    //   .verificationChecks.create({
+    //     to: phoneNumber,
+    //     code: otp,
+    //   });
 
-    if (verificationCheck.status !== "approved") {
+    // if (verificationCheck.status !== "approved") {
+    //   throw new ApiError(httpStatus.BAD_REQUEST, "Invalid or expired OTP");
+    // }
+
+    // Manual OTP verification
+    if (!user.otp || !user.otpExpiresAt) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "OTP not found. Please resend.",
+      );
+    }
+    const isOTPValid = await bcrypt.compare(otp, user.otp);
+
+    if (!isOTPValid || user.otpExpiresAt < new Date()) {
       throw new ApiError(httpStatus.BAD_REQUEST, "Invalid or expired OTP");
     }
+
+    await prisma.user.update({
+      where: { phoneNumber },
+      data: { otp: null, otpExpiresAt: null },
+    });
 
     // Generate JWT tokens for login
     const { accessToken, refreshToken } = generateTokens(user);
