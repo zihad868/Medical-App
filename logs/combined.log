@@ -1433,3 +1433,6 @@
 {"level":"info","message":"Incoming request: GET /api/v1/clinic-platform-subscription/","service":"default-service-name","timestamp":"2026-01-24 12:41:18"}
 {"level":"info","message":"Incoming request: GET /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-24 12:42:21"}
 {"level":"info","message":"Incoming request: GET /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-24 12:42:55"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-01-24 16:25:55"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-01-24 16:26:13"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2026-01-24 16:27:01"}
