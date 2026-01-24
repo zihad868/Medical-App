@@ -57,6 +57,8 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
   const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
   const hashedOTP = await bcrypt.hash(otp, 10);
 
+  console.log("otp for testing:", otp);
+
   // Save OTP to database
   await prisma.user.update({
     where: { phoneNumber },
