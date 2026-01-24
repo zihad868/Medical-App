@@ -19,9 +19,9 @@ const sendOTP = catchAsync(async (req: Request, res: Response) => {
 });
 
 const verifyUserByOTP = catchAsync(async (req: Request, res: Response) => {
-  const { phoneNumber, otp } = req.body;
+  const { phoneNumber, otp, fcmToken } = req.body;
 
-  const result = await AuthServices.verifyUserByOTP(phoneNumber, otp);
+  const result = await AuthServices.verifyUserByOTP(phoneNumber, otp, fcmToken);
 
   res.cookie("token", result.accessToken, {
     secure: config.env === "production",

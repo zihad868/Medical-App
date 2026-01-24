@@ -217,15 +217,12 @@ const generateTokens = (user: User) => {
 //   };
 // };
 
-
-
 const sendOTP = async (phoneNumber: string, OTPSender: string) => {
   const user = await prisma.user.findUnique({ where: { phoneNumber } });
 
   if (user?.banned === true) {
     throw new ApiError(httpStatus.BAD_REQUEST, "User is banned");
   }
-
 
   try {
     if (!phoneNumber.startsWith("+")) {
@@ -248,8 +245,7 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
     // Just track when OTP was sent (for rate limiting)
     await prisma.user.upsert({
       where: { phoneNumber },
-      update: { 
-      },
+      update: {},
       create: {
         phoneNumber,
         referralCode: generateReferralCode(),
@@ -269,25 +265,29 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
     if (error.code === 60203 || error.code === 60202) {
       throw new ApiError(
         httpStatus.TOO_MANY_REQUESTS,
-        "Too many OTP requests. Please try again later."
+        "Too many OTP requests. Please try again later.",
       );
     }
     if (error.code === 60205) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        "SMS is not supported for this phone number"
+        "SMS is not supported for this phone number",
       );
     }
 
     throw new ApiError(
       httpStatus.INTERNAL_SERVER_ERROR,
-      "Failed to send OTP. Please try again."
+      "Failed to send OTP. Please try again.",
     );
   }
 };
 
 // Verification - Twilio checks the OTP, not your database
-const verifyUserByOTP = async (phoneNumber: string, otp: string) => {
+const verifyUserByOTP = async (
+  phoneNumber: string,
+  otp: string,
+  fcmToken?: string,
+) => {
   const user = await prisma.user.findUnique({ where: { phoneNumber } });
 
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
@@ -309,7 +309,7 @@ const verifyUserByOTP = async (phoneNumber: string, otp: string) => {
 
     await prisma.user.update({
       where: { phoneNumber },
-      data: { accessToken, refreshToken },
+      data: { accessToken, refreshToken, fcmToken },
     });
 
     return {
@@ -327,7 +327,7 @@ const verifyUserByOTP = async (phoneNumber: string, otp: string) => {
 
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      "OTP verification failed. Please try again."
+      "OTP verification failed. Please try again.",
     );
   }
 };
