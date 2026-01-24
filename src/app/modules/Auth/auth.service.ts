@@ -37,53 +37,53 @@ const generateTokens = (user: User) => {
 };
 
 // Send OTP to phone number
-// const sendOTP = async (phoneNumber: string, OTPSender: string) => {
-//   const otp = Math.floor(100000 + Math.random() * 900000).toString();
-//   const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
-//   const hashedOTP = await bcrypt.hash(otp, 10);
+const sendOTP = async (phoneNumber: string, OTPSender: string) => {
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+  const hashedOTP = await bcrypt.hash(otp, 10);
 
-//   const user = await prisma.user.findUnique({ where: { phoneNumber } });
+  const user = await prisma.user.findUnique({ where: { phoneNumber } });
 
-//   if (user?.banned === true) {
-//     throw new ApiError(httpStatus.BAD_REQUEST, "User is banned");
-//   }
+  if (user?.banned === true) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "User is banned");
+  }
 
-//   console.log("otp", otp);
+  console.log("otp", otp);
 
-//   // Send SMS
-//   if (OTPSender === "sms") {
-//     await client.messages.create({
-//       body: `Your OTP is ${otp}`,
-//       from: config.twilio.phoneNumber,
-//       // messagingServiceSid: "MGb5cfa72ee3b602364e1ecffbaff262dd",
-//       to: phoneNumber,
-//     });
-//   }
+  // // Send SMS
+  // if (OTPSender === "sms") {
+  //   await client.messages.create({
+  //     body: `Your OTP is ${otp}`,
+  //     from: config.twilio.phoneNumber,
+  //     // messagingServiceSid: "MGb5cfa72ee3b602364e1ecffbaff262dd",
+  //     to: phoneNumber,
+  //   });
+  // }
 
-//   // Send WhatsApp
-//   else if (OTPSender === "whatsapp") {
-//     await client.messages.create({
-//       body: `Your OTP is ${otp}`,
-//       // from: `whatsapp:${config.twilio.phoneNumber}`,
-//       from: "whatsapp:+14155238886",
-//       to: `whatsapp:${phoneNumber}`,
-//     });
-//   }
+  // // Send WhatsApp
+  // else if (OTPSender === "whatsapp") {
+  //   await client.messages.create({
+  //     body: `Your OTP is ${otp}`,
+  //     // from: `whatsapp:${config.twilio.phoneNumber}`,
+  //     from: "whatsapp:+14155238886",
+  //     to: `whatsapp:${phoneNumber}`,
+  //   });
+  // }
 
-//   // Upsert user
-//   await prisma.user.upsert({
-//     where: { phoneNumber },
-//     update: { otp: hashedOTP, otpExpiresAt },
-//     create: {
-//       phoneNumber,
-//       otp: hashedOTP,
-//       otpExpiresAt,
-//       referralCode: generateReferralCode(),
-//     },
-//   });
+  // Upsert user
+  await prisma.user.upsert({
+    where: { phoneNumber },
+    update: { otp: hashedOTP, otpExpiresAt },
+    create: {
+      phoneNumber,
+      otp: hashedOTP,
+      otpExpiresAt,
+      referralCode: generateReferralCode(),
+    },
+  });
 
-//   return { message: "OTP sent successfully" };
-// };
+  return { message: "OTP sent successfully" };
+};
 
 // const sendOTP = async (phoneNumber: string, OTPSender: string) => {
 //   const user = await prisma.user.findUnique({ where: { phoneNumber } });
@@ -181,108 +181,6 @@ const generateTokens = (user: User) => {
 // };
 
 // // Verify OTP and login
-// const verifyUserByOTP = async (phoneNumber: string, otp: string) => {
-//   const user = await prisma.user.findUnique({ where: { phoneNumber } });
-
-//   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
-
-//   if (!user.otp || !user.otpExpiresAt)
-//     throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP");
-
-//   if (user.otpExpiresAt < new Date())
-//     throw new ApiError(httpStatus.BAD_REQUEST, "OTP expired");
-
-//   const isValidOTP = await bcrypt.compare(otp, user.otp);
-//   if (!isValidOTP) throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP");
-
-//   // Clear OTP
-//   await prisma.user.update({
-//     where: { phoneNumber },
-//     data: { otp: null, otpExpiresAt: null },
-//   });
-
-//   const { accessToken, refreshToken } = generateTokens(user);
-
-//   // Store tokens
-//   await prisma.user.update({
-//     where: { phoneNumber },
-//     data: { accessToken, refreshToken },
-//   });
-
-//   return {
-//     accessToken,
-//     refreshToken,
-//     profileCompleted: user.profileCompleted,
-//     role: user.role,
-//   };
-// };
-
-const sendOTP = async (phoneNumber: string, OTPSender: string) => {
-  const user = await prisma.user.findUnique({ where: { phoneNumber } });
-
-  if (user?.banned === true) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "User is banned");
-  }
-
-  try {
-    if (!phoneNumber.startsWith("+")) {
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        "Phone number must start with + and country code",
-      );
-    }
-
-    const channel = OTPSender === "whatsapp" ? "whatsapp" : "sms";
-
-    // Twilio Verify generates and sends OTP - you don't need the code
-    const verification = await client.verify.v2
-      .services(`${config.twilio.serviceSid}`)
-      .verifications.create({
-        to: phoneNumber,
-        channel: channel,
-      });
-
-    // Just track when OTP was sent (for rate limiting)
-    await prisma.user.upsert({
-      where: { phoneNumber },
-      update: {},
-      create: {
-        phoneNumber,
-        referralCode: generateReferralCode(),
-      },
-    });
-
-    return {
-      message: "OTP sent successfully",
-      status: verification.status,
-    };
-  } catch (error: any) {
-    console.error("Twilio OTP Error:", error.code, error.message);
-
-    if (error.code === 60200) {
-      throw new ApiError(httpStatus.BAD_REQUEST, "Invalid phone number format");
-    }
-    if (error.code === 60203 || error.code === 60202) {
-      throw new ApiError(
-        httpStatus.TOO_MANY_REQUESTS,
-        "Too many OTP requests. Please try again later.",
-      );
-    }
-    if (error.code === 60205) {
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        "SMS is not supported for this phone number",
-      );
-    }
-
-    throw new ApiError(
-      httpStatus.INTERNAL_SERVER_ERROR,
-      "Failed to send OTP. Please try again.",
-    );
-  }
-};
-
-// Verification - Twilio checks the OTP, not your database
 const verifyUserByOTP = async (
   phoneNumber: string,
   otp: string,
@@ -292,45 +190,152 @@ const verifyUserByOTP = async (
 
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
-  try {
-    // Twilio Verify validates the OTP
-    const verificationCheck = await client.verify.v2
-      .services(`${config.twilio.serviceSid}`)
-      .verificationChecks.create({
-        to: phoneNumber,
-        code: otp,
-      });
+  if (!user.otp || !user.otpExpiresAt)
+    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP");
 
-    if (verificationCheck.status !== "approved") {
-      throw new ApiError(httpStatus.BAD_REQUEST, "Invalid or expired OTP");
-    }
+  if (user.otpExpiresAt < new Date())
+    throw new ApiError(httpStatus.BAD_REQUEST, "OTP expired");
 
-    const { accessToken, refreshToken } = generateTokens(user);
+  const isValidOTP = await bcrypt.compare(otp, user.otp);
+  if (!isValidOTP) throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP");
 
-    await prisma.user.update({
-      where: { phoneNumber },
-      data: { accessToken, refreshToken, fcmToken },
-    });
+  // Clear OTP
+  await prisma.user.update({
+    where: { phoneNumber },
+    data: { otp: null, otpExpiresAt: null },
+  });
 
-    return {
-      accessToken,
-      refreshToken,
-      profileCompleted: user.profileCompleted,
-      role: user.role,
-    };
-  } catch (error: any) {
-    console.error("Twilio Verification Error:", error.code, error.message);
+  const { accessToken, refreshToken } = generateTokens(user);
 
-    if (error.code === 20404 || error.code === 60202) {
-      throw new ApiError(httpStatus.BAD_REQUEST, "Invalid or expired OTP");
-    }
+  // Store tokens
+  await prisma.user.update({
+    where: { phoneNumber },
+    data: { accessToken, refreshToken, fcmToken },
+  });
 
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "OTP verification failed. Please try again.",
-    );
-  }
+  return {
+    accessToken,
+    refreshToken,
+    profileCompleted: user.profileCompleted,
+    role: user.role,
+  };
 };
+
+// Final Twilio Verify implementation
+// const sendOTP = async (phoneNumber: string, OTPSender: string) => {
+//   const user = await prisma.user.findUnique({ where: { phoneNumber } });
+
+//   if (user?.banned === true) {
+//     throw new ApiError(httpStatus.BAD_REQUEST, "User is banned");
+//   }
+
+//   try {
+//     if (!phoneNumber.startsWith("+")) {
+//       throw new ApiError(
+//         httpStatus.BAD_REQUEST,
+//         "Phone number must start with + and country code",
+//       );
+//     }
+
+//     const channel = OTPSender === "whatsapp" ? "whatsapp" : "sms";
+
+//     // Twilio Verify generates and sends OTP - you don't need the code
+//     const verification = await client.verify.v2
+//       .services(`${config.twilio.serviceSid}`)
+//       .verifications.create({
+//         to: phoneNumber,
+//         channel: channel,
+//       });
+
+//     // Just track when OTP was sent (for rate limiting)
+//     await prisma.user.upsert({
+//       where: { phoneNumber },
+//       update: {},
+//       create: {
+//         phoneNumber,
+//         referralCode: generateReferralCode(),
+//       },
+//     });
+
+//     return {
+//       message: "OTP sent successfully",
+//       status: verification.status,
+//     };
+//   } catch (error: any) {
+//     console.error("Twilio OTP Error:", error.code, error.message);
+
+//     if (error.code === 60200) {
+//       throw new ApiError(httpStatus.BAD_REQUEST, "Invalid phone number format");
+//     }
+//     if (error.code === 60203 || error.code === 60202) {
+//       throw new ApiError(
+//         httpStatus.TOO_MANY_REQUESTS,
+//         "Too many OTP requests. Please try again later.",
+//       );
+//     }
+//     if (error.code === 60205) {
+//       throw new ApiError(
+//         httpStatus.BAD_REQUEST,
+//         "SMS is not supported for this phone number",
+//       );
+//     }
+
+//     throw new ApiError(
+//       httpStatus.INTERNAL_SERVER_ERROR,
+//       "Failed to send OTP. Please try again.",
+//     );
+//   }
+// };
+
+// // Verification - Twilio checks the OTP, not your database
+// const verifyUserByOTP = async (
+//   phoneNumber: string,
+//   otp: string,
+//   fcmToken?: string,
+// ) => {
+//   const user = await prisma.user.findUnique({ where: { phoneNumber } });
+
+//   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+
+//   try {
+//     // Twilio Verify validates the OTP
+//     const verificationCheck = await client.verify.v2
+//       .services(`${config.twilio.serviceSid}`)
+//       .verificationChecks.create({
+//         to: phoneNumber,
+//         code: otp,
+//       });
+
+//     if (verificationCheck.status !== "approved") {
+//       throw new ApiError(httpStatus.BAD_REQUEST, "Invalid or expired OTP");
+//     }
+
+//     const { accessToken, refreshToken } = generateTokens(user);
+
+//     await prisma.user.update({
+//       where: { phoneNumber },
+//       data: { accessToken, refreshToken, fcmToken },
+//     });
+
+//     return {
+//       accessToken,
+//       refreshToken,
+//       profileCompleted: user.profileCompleted,
+//       role: user.role,
+//     };
+//   } catch (error: any) {
+//     console.error("Twilio Verification Error:", error.code, error.message);
+
+//     if (error.code === 20404 || error.code === 60202) {
+//       throw new ApiError(httpStatus.BAD_REQUEST, "Invalid or expired OTP");
+//     }
+
+//     throw new ApiError(
+//       httpStatus.BAD_REQUEST,
+//       "OTP verification failed. Please try again.",
+//     );
+//   }
+// };
 
 // Refresh access token using refresh token
 const refreshToken = async (refreshToken: string) => {
