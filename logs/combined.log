@@ -1393,3 +1393,6 @@
 {"level":"info","message":"Incoming request: GET /api/v1/clinic-platform-subscription/","service":"default-service-name","timestamp":"2026-01-23 19:42:07"}
 {"level":"info","message":"Incoming request: POST /api/v1/clinic-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-23 19:42:19"}
 {"level":"info","message":"Incoming request: GET /api/v1/payment/platform-subscription","service":"default-service-name","timestamp":"2026-01-23 19:42:26"}
+{"level":"info","message":"Incoming request: GET /api/v1/subscription/webhooks/stripe","service":"default-service-name","timestamp":"2026-01-23 22:29:39"}
+{"level":"info","message":"Incoming request: GET /api/v1/subscription/webhooks/stripe","service":"default-service-name","timestamp":"2026-01-23 22:29:46"}
+{"level":"info","message":"Incoming request: GET /api/v1/subscription/webhooks/stripe","service":"default-service-name","timestamp":"2026-01-23 22:29:51"}

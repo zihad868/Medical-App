@@ -5,7 +5,7 @@ import express, { Application, NextFunction, Request, Response } from "express";
 import httpStatus from "http-status";
 import path from "path";
 import GlobalErrorHandler from "./app/middlewares/globalErrorHandler";
-// import { PaymentController } from "./app/modules/Payment/payment.controller";
+import { webhookController } from "./helpars/stripe/webhook/webhook.controller";
 import router from "./app/routes";
 import logger from "./utils/logger";
 
@@ -23,11 +23,13 @@ export const corsOptions = {
   credentials: true,
 };
 
-// app.post(
-//   "/webhook",
-//   express.raw({ type: "application/json" }),
-//   PaymentController.stripeWebhook
-// );
+// IMPORTANT: Stripe webhook endpoint must come BEFORE body parsing middleware
+// because it needs the raw body for signature verification
+app.post(
+  "/api/v1/subscription/webhooks/stripe",
+  express.raw({ type: "application/json" }),
+  webhookController.stripeWebhookHandler,
+);
 
 // Middleware setup
 app.use(cors(corsOptions));

@@ -13,29 +13,38 @@ const stripeWebhookHandler = async (req: Request, res: Response) => {
     event = stripe.webhooks.constructEvent(
       req.body as any,
       sig as string,
-      config.stripe.stripe_webhook_secret as string
+      config.stripe.stripe_webhook_secret as string,
     );
   } catch (error: any) {
     console.error("Error processing webhook:", error);
-    return res.status(400).send(`Webhook Error: ${error.message}`);
+    return res.status(400).json({ error: `Webhook Error: ${error.message}` });
   }
 
   console.log("✅ event type: " + event.type);
 
+  // Respond immediately to Stripe (must be within 2 seconds)
+  res.status(200).json({ received: true });
+
+  // Process webhook asynchronously to avoid timeouts
   try {
     switch (event.type) {
       case "account.updated":
-        await updateStripeAccount(event.data.object.id);
+        // Use setImmediate to process after responding
+        setImmediate(async () => {
+          try {
+            await updateStripeAccount(event.data.object.id);
+            console.log("✅ Stripe account updated successfully");
+          } catch (error) {
+            console.error("Error updating Stripe account in webhook:", error);
+          }
+        });
         break;
 
       default:
         console.log(`Unhandled event type ${event.type}`);
     }
-
-    res.status(200).json({ received: true });
   } catch (error) {
-    console.error("Error processing webhook:", error);
-    return res.status(500).send("Webhook processing failed");
+    console.error("Error scheduling webhook processing:", error);
   }
 };
 

@@ -11,6 +11,7 @@ import { ReferralRoutes } from "../modules/Referral/referral.routes";
 import { BannerRoutes } from "../modules/Banner/banner.routes";
 import { NotificationRoutes } from "../modules/Notification/notification.routes";
 import { PaymentRoutes } from "../modules/Payment/payment.routes";
+import { WebhookRoutes } from "../modules/Payment/webhook.routes";
 import { UploadVideo } from "../modules/uploadFile/upload.routes";
 import { AdminRoutes } from "../modules/Admin/admin.routes";
 import { OTPSystemRoutes } from "../modules/OTPSystem/otpSystem.routes";
@@ -65,6 +66,10 @@ const moduleRoutes = [
   {
     path: "/payment",
     route: PaymentRoutes,
+  },
+  {
+    path: "/subscription/webhooks",
+    route: WebhookRoutes,
   },
   {
     path: "/upload-video",
