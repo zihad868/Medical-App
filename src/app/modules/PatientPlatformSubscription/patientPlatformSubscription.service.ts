@@ -1,4 +1,9 @@
-import { ClinicPlatformSubscription, Country, PatientPlatformSubscription, UserRole } from "@prisma/client";
+import {
+  ClinicPlatformSubscription,
+  Country,
+  PatientPlatformSubscription,
+  UserRole,
+} from "@prisma/client";
 import prisma from "../../../shared/prisma";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
@@ -6,6 +11,7 @@ import httpStatus from "http-status";
 const createOrUpdateSubscription = async (payload: {
   amount: number;
   country: Country;
+  card: string;
 }) => {
   const existingSubscription =
     await prisma.patientPlatformSubscription.findUnique({
@@ -22,6 +28,7 @@ const createOrUpdateSubscription = async (payload: {
       },
       data: {
         amount: payload.amount,
+        card: payload.card,
       },
     });
     return result;
@@ -73,10 +80,6 @@ const deleteSubscription = async (country: Country) => {
   });
   return result;
 };
-
-
-
-
 
 export const PatientPlatformSubscriptionService = {
   createOrUpdateSubscription,

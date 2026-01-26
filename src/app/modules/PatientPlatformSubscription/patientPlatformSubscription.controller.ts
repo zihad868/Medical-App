@@ -7,12 +7,13 @@ import { Country } from "@prisma/client";
 
 const createOrUpdateSubscription = catchAsync(
   async (req: Request, res: Response) => {
-    const { amount, country } = req.body;
+    const { amount, country, card } = req.body;
 
     const result =
       await PatientPlatformSubscriptionService.createOrUpdateSubscription({
         amount,
         country,
+        card,
       });
 
     sendResponse(res, {
@@ -84,8 +85,6 @@ const deleteSubscription = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
-
-
 
 export const PatientPlatformSubscriptionController = {
   createOrUpdateSubscription,
