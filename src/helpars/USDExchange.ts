@@ -1,11 +1,11 @@
 async function getRateToUSD(currency: string): Promise<number> {
   const response = await fetch(
-    `https://api.exchangerate.host/latest?base=${currency}&symbols=USD`
+    `https://open.er-api.com/v6/latest/${currency}`
   );
 
   const data = await response.json();
 
-  if (!data?.rates?.USD) {
+  if (data.result !== "success" || !data.rates?.USD) {
     throw new Error("Failed to fetch exchange rate");
   }
 
