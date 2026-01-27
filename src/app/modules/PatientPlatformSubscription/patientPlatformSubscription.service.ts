@@ -35,7 +35,12 @@ const createOrUpdateSubscription = async (payload: {
   } else {
     // If country doesn't exist, create a new subscription
     const result = await prisma.patientPlatformSubscription.create({
-      data: payload,
+      data: {
+        amount: payload.amount,
+        countryAmount: payload.amount,
+        card: payload.card,
+        country: payload.country,
+      },
     });
     return result;
   }

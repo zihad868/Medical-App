@@ -1436,3 +1436,13 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-01-24 16:25:55"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-01-24 16:26:13"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2026-01-24 16:27:01"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-26 14:51:43"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-26 14:51:48"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 08:55:39"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 08:58:20"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 08:58:26"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 08:58:29"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 08:58:47"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 08:58:57"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 08:59:16"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 09:39:55"}

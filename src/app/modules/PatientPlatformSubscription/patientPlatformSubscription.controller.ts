@@ -9,6 +9,8 @@ const createOrUpdateSubscription = catchAsync(
   async (req: Request, res: Response) => {
     const { amount, country, card } = req.body;
 
+    const convertAmount = parseFloat(amount);
+
     const result =
       await PatientPlatformSubscriptionService.createOrUpdateSubscription({
         amount,

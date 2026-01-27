@@ -26,8 +26,6 @@ const CreatePatientPayment = async (
 ) => {
   const { paymentMethodId, amount } = payload;
 
-  console.log(paymentMethodId);
-
   const patient = await prisma.user.findUnique({
     where: {
       id: userId,
@@ -107,10 +105,20 @@ const PatientPlatformSubscription = async (
 
   // 🔹 Atomic transaction
   await prisma.$transaction(async (tx) => {
+    // 1. Update Patient subscription status
     await tx.user.update({
       where: { id: userId },
       data: {
         platformSubscriptionActive: true,
+      },
+    });
+
+    // 2. Create purchase record
+    await tx.purchasePatientPlatformSubscription.create({
+      data: {
+        userId: userId,
+        amount: amount,
+        card: subscription.card,
       },
     });
   });
