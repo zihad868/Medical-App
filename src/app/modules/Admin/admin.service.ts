@@ -193,16 +193,28 @@ const getClinics = async (filters: any, options: IPaginationOptions) => {
       { status: { not: UserStatus.DELETED } }
     ];
   
+    console.log("searchTerm",searchTerm);
     if (searchTerm) {
       andConditions.push({
         OR: [
           { fullName: { contains: searchTerm, mode: "insensitive" } },
           { email: { contains: searchTerm, mode: "insensitive" } },
           { phoneNumber: { contains: searchTerm, mode: "insensitive" } },
+          { city: { contains: searchTerm, mode: "insensitive" } },
+          { country: { contains: searchTerm, mode: "insensitive" } },
+          { address: { contains: searchTerm, mode: "insensitive" } },
+          { gender: { contains: searchTerm, mode: "insensitive" } },
           {
              clinic: {
-                 clinicName: { contains: searchTerm, mode: 'insensitive' }
-             }
+             OR: [
+              { clinicName: { contains: searchTerm, mode: "insensitive" } },
+              { managerName: { contains: searchTerm, mode: "insensitive" } },
+              { managerPhone: { contains: searchTerm, mode: "insensitive" } },
+              { about: { contains: searchTerm, mode: "insensitive" } },
+              { location: { contains: searchTerm, mode: "insensitive" } },
+              { contactPhone: { contains: searchTerm, mode: "insensitive" } },
+            ]
+        }
           }
         ]
       });
