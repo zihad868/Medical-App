@@ -94,6 +94,7 @@ model User {
   topUps             TopUp[]
   withdraws          Withdraw[]
   purchasePatientPlatformSubscription PurchasePatientPlatformSubscription[]
+  purchaseClinicPlatformSubscription PurchaseClinicPlatformSubscription[]
 
   accessToken  String?
   refreshToken String?
@@ -598,11 +599,31 @@ model PurchasePatientPlatformSubscription {
 model ClinicPlatformSubscription {
   id String @id @default(cuid())
 
-  amount       Float
-  country      Country @unique
+  amount    Float
+  usdAmount Float
+  card      String
+  country   Country @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("clinic_platform_subscriptions")
+}
+
+model PurchaseClinicPlatformSubscription {
+  id String @id @default(cuid())
+  userId String
+
+  amount         Float
+  card           String
+  usdAmount      Float
+  active         Boolean @default(true)
+  subscriptionId String
+
+  user  User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("purchase_clinic_platform_subscriptions")
 }

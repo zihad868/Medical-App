@@ -117,7 +117,7 @@ const PatientPlatformSubscription = async (
     await tx.purchasePatientPlatformSubscription.create({
       data: {
         userId: userId,
-        amount: amount,
+        amount: subscription.amount,
         usdAmount: subscription.usdAmount,
         card: subscription.card,
         subscriptionId: subscriptionId,

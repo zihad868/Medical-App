@@ -1464,3 +1464,4 @@
 {"level":"info","message":"Incoming request: POST /api/v1/payment/patient-platform-subscription","service":"default-service-name","timestamp":"2026-01-27 10:43:00"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient-platform-subscription/","service":"default-service-name","timestamp":"2026-01-27 10:43:13"}
 {"level":"info","message":"Incoming request: POST /api/v1/payment/patient-platform-subscription","service":"default-service-name","timestamp":"2026-01-27 10:43:30"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/patient-platform-subscription","service":"default-service-name","timestamp":"2026-01-27 10:51:59"}
