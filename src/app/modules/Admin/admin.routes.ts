@@ -41,4 +41,16 @@ router.patch(
   AdminController.bannedUser
 );
 
+router.get(
+  "/patient-platform-subscription",
+  // auth(UserRole.ADMIN),
+  AdminController.getPatientPlatformSubscription
+);
+
+router.get(
+  "/clinic-platform-subscription",
+  // auth(UserRole.ADMIN),
+  AdminController.getClinicPlatformSubscription
+);
+
 export const AdminRoutes = router;

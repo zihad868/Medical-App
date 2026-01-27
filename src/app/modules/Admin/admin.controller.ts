@@ -88,11 +88,41 @@ const bannedUser = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getPatientPlatformSubscription = catchAsync(async (req: Request, res: Response) => {
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, ["searchTerm", "banned"]);
+
+  const result = await AdminService.getPatientPlatformSubscription(filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Patient platform subscriptions retrieved successfully",
+    data: result,
+  });
+});
+
+const getClinicPlatformSubscription = catchAsync(async (req: Request, res: Response) => {
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, ["searchTerm", "banned", "adminVerified"]);
+
+  const result = await AdminService.getClinicPlatformSubscription(filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Clinic platform subscriptions retrieved successfully",
+    data: result,
+  });
+});
+
 export const AdminController = {
   getDoctors,
   getPatients,
   getClinics,
   AdminClinicVerified,
   AdminStats,
-  bannedUser
+  bannedUser,
+  getPatientPlatformSubscription,
+  getClinicPlatformSubscription
 };

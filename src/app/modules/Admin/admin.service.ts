@@ -324,11 +324,249 @@ const bannedUser = async (userId: string, banned: boolean) => {
     return user;
 }
 
+
+const getPatientPlatformSubscription = async (filters: any, options: IPaginationOptions) => {
+    const { limit, page, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
+    let { searchTerm, banned } = filters;
+  
+    const andConditions: Prisma.PurchasePatientPlatformSubscriptionWhereInput[] = [];
+  
+    // Trim searchTerm to remove leading/trailing whitespace
+    if (searchTerm) {
+      searchTerm = searchTerm.trim();
+    }
+  
+    if (searchTerm) {
+      andConditions.push({
+        user: {
+          OR: [
+            { phoneNumber: { contains: searchTerm, mode: "insensitive" } },
+            { fullName: { contains: searchTerm, mode: "insensitive" } },
+            { gender: { contains: searchTerm, mode: "insensitive" } },
+            { country: { contains: searchTerm, mode: "insensitive" } },
+            { city: { contains: searchTerm, mode: "insensitive" } },
+            { address: { contains: searchTerm, mode: "insensitive" } },
+            { email: { contains: searchTerm, mode: "insensitive" } }
+          ]
+        }
+      });
+    }
+
+    // Filter by banned status
+    if (banned !== undefined) {
+      andConditions.push({
+        user: {
+          banned: banned === 'true'
+        }
+      });
+    }
+  
+    const whereConditions: Prisma.PurchasePatientPlatformSubscriptionWhereInput = 
+      andConditions.length > 0 ? { AND: andConditions } : {};
+  
+    const result = await prisma.purchasePatientPlatformSubscription.findMany({
+      where: whereConditions,
+      skip,
+      take: limit,
+      orderBy: sortBy && sortOrder ? { [sortBy]: sortOrder } : { createdAt: 'desc' },
+      select: {
+        id: true,
+        amount: true,
+        card: true,
+        usdAmount: true,
+        active: true,
+        subscriptionId: true,
+        createdAt: true,
+        updatedAt: true,
+        user: {
+          select: {
+            id: true,
+            phoneNumber: true,
+            fullName: true,
+            gender: true,
+            country: true,
+            city: true,
+            address: true,
+            email: true,
+            profileImage: true,
+            banned: true
+          }
+        }
+      }
+    });
+  
+    const total = await prisma.purchasePatientPlatformSubscription.count({ where: whereConditions });
+
+    const processedData = result.map(subscription => ({
+      id: subscription.id,
+      amount: subscription.amount,
+      card: subscription.card,
+      usdAmount: subscription.usdAmount,
+      active: subscription.active,
+      subscriptionId: subscription.subscriptionId,
+      createdAt: subscription.createdAt,
+      updatedAt: subscription.updatedAt,
+      userId: subscription.user.id,
+      phoneNumber: subscription.user.phoneNumber,
+      fullName: subscription.user.fullName,
+      gender: subscription.user.gender,
+      country: subscription.user.country,
+      city: subscription.user.city,
+      address: subscription.user.address,
+      email: subscription.user.email,
+      profileImage: subscription.user.profileImage,
+      banned: subscription.user.banned
+    }));
+  
+    return {
+      meta: { page, limit, total },
+      data: processedData
+    };
+};
+
+const getClinicPlatformSubscription = async (filters: any, options: IPaginationOptions) => {
+    const { limit, page, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
+    let { searchTerm, banned, adminVerified } = filters;
+  
+    const andConditions: Prisma.PurchaseClinicPlatformSubscriptionWhereInput[] = [];
+  
+    // Trim searchTerm to remove leading/trailing whitespace
+    if (searchTerm) {
+      searchTerm = searchTerm.trim();
+    }
+  
+    if (searchTerm) {
+      andConditions.push({
+        user: {
+          OR: [
+            { phoneNumber: { contains: searchTerm, mode: "insensitive" } },
+            { fullName: { contains: searchTerm, mode: "insensitive" } },
+            { gender: { contains: searchTerm, mode: "insensitive" } },
+            { country: { contains: searchTerm, mode: "insensitive" } },
+            { city: { contains: searchTerm, mode: "insensitive" } },
+            { address: { contains: searchTerm, mode: "insensitive" } },
+            { email: { contains: searchTerm, mode: "insensitive" } },
+            { clinic: { managerName: { contains: searchTerm, mode: "insensitive" } } },
+            { clinic: { managerPhone: { contains: searchTerm, mode: "insensitive" } } },
+            { clinic: { clinicName: { contains: searchTerm, mode: "insensitive" } } },
+            { clinic: { about: { contains: searchTerm, mode: "insensitive" } } },
+            { clinic: { contactPhone: { contains: searchTerm, mode: "insensitive" } } },
+            { clinic: { location: { contains: searchTerm, mode: "insensitive" } } }
+          ]
+        }
+      });
+    }
+
+    // Filter by banned status
+    if (banned !== undefined) {
+      andConditions.push({
+        user: {
+          banned: banned === 'true'
+        }
+      });
+    }
+
+    // Filter by adminVerified status
+    if (adminVerified !== undefined) {
+      andConditions.push({
+        user: {
+          clinic: {
+            adminVerified: adminVerified === 'true'
+          }
+        }
+      });
+    }
+  
+    const whereConditions: Prisma.PurchaseClinicPlatformSubscriptionWhereInput = 
+      andConditions.length > 0 ? { AND: andConditions } : {};
+  
+    const result = await prisma.purchaseClinicPlatformSubscription.findMany({
+      where: whereConditions,
+      skip,
+      take: limit,
+      orderBy: sortBy && sortOrder ? { [sortBy]: sortOrder } : { createdAt: 'desc' },
+      select: {
+        id: true,
+        amount: true,
+        card: true,
+        usdAmount: true,
+        active: true,
+        subscriptionId: true,
+        createdAt: true,
+        updatedAt: true,
+        user: {
+          select: {
+            id: true,
+            phoneNumber: true,
+            fullName: true,
+            gender: true,
+            country: true,
+            city: true,
+            address: true,
+            email: true,
+            profileImage: true,
+            banned: true,
+            clinic: {
+              select: {
+                managerName: true,
+                managerPhone: true,
+                logo: true,
+                clinicName: true,
+                about: true,
+                contactPhone: true,
+                location: true,
+                adminVerified: true
+              }
+            }
+          }
+        }
+      }
+    });
+  
+    const total = await prisma.purchaseClinicPlatformSubscription.count({ where: whereConditions });
+
+    const processedData = result.map(subscription => ({
+      id: subscription.id,
+      amount: subscription.amount,
+      card: subscription.card,
+      usdAmount: subscription.usdAmount,
+      active: subscription.active,
+      subscriptionId: subscription.subscriptionId,
+      createdAt: subscription.createdAt,
+      updatedAt: subscription.updatedAt,
+      userId: subscription.user.id,
+      phoneNumber: subscription.user.phoneNumber,
+      fullName: subscription.user.fullName,
+      gender: subscription.user.gender,
+      country: subscription.user.country,
+      city: subscription.user.city,
+      address: subscription.user.address,
+      email: subscription.user.email,
+      profileImage: subscription.user.profileImage,
+      banned: subscription.user.banned,
+      managerName: subscription.user.clinic?.managerName,
+      managerPhone: subscription.user.clinic?.managerPhone,
+      logo: subscription.user.clinic?.logo,
+      clinicName: subscription.user.clinic?.clinicName,
+      about: subscription.user.clinic?.about,
+      contactPhone: subscription.user.clinic?.contactPhone,
+      location: subscription.user.clinic?.location,
+      adminVerified: subscription.user.clinic?.adminVerified
+    }));
+  
+    return {
+      meta: { page, limit, total },
+      data: processedData
+    };
+}
+
 export const AdminService = {
     getDoctors,
     getPatients,
     getClinics,
     AdminClinicVerified,
     AdminStats,
-    bannedUser
+    bannedUser,
+    getPatientPlatformSubscription,
+    getClinicPlatformSubscription
 };
