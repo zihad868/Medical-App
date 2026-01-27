@@ -258,14 +258,14 @@ const getClinics = async (filters: any, options: IPaginationOptions) => {
   
     const total = await prisma.user.count({ where: whereConditions });
 
-    console.log(`Found ${total} clinics matching search criteria`);
-    if (result.length > 0) {
-      console.log("First result sample:", {
-        phoneNumber: result[0].phoneNumber,
-        clinicName: result[0].clinic?.clinicName,
-        managerPhone: result[0].clinic?.managerPhone
-      });
-    }
+    // console.log(`Found ${total} clinics matching search criteria`);
+    // if (result.length > 0) {
+    //   console.log("First result sample:", {
+    //     phoneNumber: result[0].phoneNumber,
+    //     clinicName: result[0].clinic?.clinicName,
+    //     managerPhone: result[0].clinic?.managerPhone
+    //   });
+    // }
 
   const processedData = result.map(user => ({
         id: user.id,

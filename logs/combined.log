@@ -1551,3 +1551,10 @@
 {"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?searchTerm=provide","service":"default-service-name","timestamp":"2026-01-27 12:04:48"}
 {"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?searchTerm=provide","service":"default-service-name","timestamp":"2026-01-27 12:05:09"}
 {"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?searchTerm=provide","service":"default-service-name","timestamp":"2026-01-27 12:05:28"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic","service":"default-service-name","timestamp":"2026-01-27 12:10:26"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?searchTerm=Hossain","service":"default-service-name","timestamp":"2026-01-27 12:10:34"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?searchTerm=hossain","service":"default-service-name","timestamp":"2026-01-27 12:11:06"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?searchTerm=hossain","service":"default-service-name","timestamp":"2026-01-27 12:19:33"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?searchTerm=hossain","service":"default-service-name","timestamp":"2026-01-27 12:20:47"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?adminVerified=false&searchTerm=hossain","service":"default-service-name","timestamp":"2026-01-27 12:20:52"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?adminVerified=false","service":"default-service-name","timestamp":"2026-01-27 12:20:57"}
