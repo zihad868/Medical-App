@@ -27,14 +27,19 @@ const createOrUpdateSubscription = async (payload: {
   ALGERIA: "DZD",
   EGYPT: "EGP",
   } as const;
+
+  // const cardSerial = await prisma.patientPlatformSubscription.findFirst({
+  //   where: {
+  //     card: payload.card,
+  //   },
+  // });
+
   
   const currency = countryCurrencyMap[payload.country];
   const rate = await getRateToUSD(currency);
 
   const usdAmount = Number((payload.amount * rate).toFixed(2));
 
-
-  console.log(usdAmount);
 
   if (existingSubscription) {
     // If country already exists, just update the amount

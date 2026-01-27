@@ -1451,3 +1451,9 @@
 {"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 10:04:32"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 10:04:54"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 10:15:29"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 10:21:20"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 10:27:35"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient-platform-subscription/","service":"default-service-name","timestamp":"2026-01-27 10:27:54"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 10:28:14"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 10:28:34"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 10:28:54"}
