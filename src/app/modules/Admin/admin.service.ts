@@ -395,32 +395,30 @@ const getPatientPlatformSubscription = async (filters: any, options: IPagination
       }
     });
   
-    const total = await prisma.purchasePatientPlatformSubscription.count({ where: whereConditions });
+  const totalPatient = await prisma.user.count({
+    where: {
+        role: UserRole.PATIENT
+    }
+  });
+  
+  const totalSubscriver = await prisma.purchasePatientPlatformSubscription.count({ where: whereConditions });
 
-    const processedData = result.map(subscription => ({
-      id: subscription.id,
-      amount: subscription.amount,
-      card: subscription.card,
-      usdAmount: subscription.usdAmount,
-      active: subscription.active,
-      subscriptionId: subscription.subscriptionId,
-      createdAt: subscription.createdAt,
-      updatedAt: subscription.updatedAt,
-      userId: subscription.user.id,
-      phoneNumber: subscription.user.phoneNumber,
-      fullName: subscription.user.fullName,
-      gender: subscription.user.gender,
-      country: subscription.user.country,
-      city: subscription.user.city,
-      address: subscription.user.address,
-      email: subscription.user.email,
-      profileImage: subscription.user.profileImage,
-      banned: subscription.user.banned
-    }));
+  const totalUsdAmount = await prisma.purchasePatientPlatformSubscription.aggregate({
+  where: whereConditions,
+  _sum: {
+    usdAmount: true
+  }
+  });
+  
+  const totalUsd = totalUsdAmount._sum.usdAmount ?? 0;
+
+
+  const total = await prisma.purchasePatientPlatformSubscription.count({ where: whereConditions });
+  
   
     return {
       meta: { page, limit, total },
-      data: processedData
+      data: {totalPatient , totalSubscriver, totalUsd,result}
     };
 };
 
@@ -523,40 +521,30 @@ const getClinicPlatformSubscription = async (filters: any, options: IPaginationO
       }
     });
   
+
     const total = await prisma.purchaseClinicPlatformSubscription.count({ where: whereConditions });
 
-    const processedData = result.map(subscription => ({
-      id: subscription.id,
-      amount: subscription.amount,
-      card: subscription.card,
-      usdAmount: subscription.usdAmount,
-      active: subscription.active,
-      subscriptionId: subscription.subscriptionId,
-      createdAt: subscription.createdAt,
-      updatedAt: subscription.updatedAt,
-      userId: subscription.user.id,
-      phoneNumber: subscription.user.phoneNumber,
-      fullName: subscription.user.fullName,
-      gender: subscription.user.gender,
-      country: subscription.user.country,
-      city: subscription.user.city,
-      address: subscription.user.address,
-      email: subscription.user.email,
-      profileImage: subscription.user.profileImage,
-      banned: subscription.user.banned,
-      managerName: subscription.user.clinic?.managerName,
-      managerPhone: subscription.user.clinic?.managerPhone,
-      logo: subscription.user.clinic?.logo,
-      clinicName: subscription.user.clinic?.clinicName,
-      about: subscription.user.clinic?.about,
-      contactPhone: subscription.user.clinic?.contactPhone,
-      location: subscription.user.clinic?.location,
-      adminVerified: subscription.user.clinic?.adminVerified
-    }));
+  
+    const totalClinic = await prisma.user.count({
+    where: {
+        role: UserRole.CLINIC
+    }
+  });
+  
+  const totalSubscriver = await prisma.purchaseClinicPlatformSubscription.count({ where: whereConditions });
+
+  const totalUsdAmount = await prisma.purchaseClinicPlatformSubscription.aggregate({
+  where: whereConditions,
+  _sum: {
+    usdAmount: true
+  }
+  });
+  
+  const totalUsd = totalUsdAmount._sum.usdAmount ?? 0;
   
     return {
       meta: { page, limit, total },
-      data: processedData
+      data: {totalClinic, totalSubscriver, totalUsd,result}
     };
 }
 
