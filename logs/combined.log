@@ -1476,3 +1476,5 @@
 {"level":"info","message":"Incoming request: POST /api/v1/clinic-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 11:11:24"}
 {"level":"info","message":"Incoming request: POST /api/v1/clinic-platform-subscription/create-or-update","service":"default-service-name","timestamp":"2026-01-27 11:11:35"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic-platform-subscription/","service":"default-service-name","timestamp":"2026-01-27 11:12:03"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-27 11:21:16"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-27 11:22:02"}

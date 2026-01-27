@@ -142,9 +142,9 @@ const ClinicPlatformSubscription = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Subscription not found");
   }
 
-  console.log(amount, subscription.amount);
+  console.log(amount, subscription.usdAmount);
 
-  if (amount !== subscription.amount) {
+  if (amount !== subscription.usdAmount) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Amount does not match");
   }
 
@@ -172,6 +172,17 @@ const ClinicPlatformSubscription = async (
       where: { id: userId },
       data: {
         platformSubscriptionActive: true,
+      },
+    });
+
+    // create purchase record
+    await tx.purchaseClinicPlatformSubscription.create({
+      data: {
+        userId: userId,
+        amount: subscription.amount,
+        usdAmount: subscription.usdAmount,
+        card: subscription.card,
+        subscriptionId: subscriptionId,
       },
     });
   });
