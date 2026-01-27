@@ -54,9 +54,18 @@ const getPatientProfile = async (userId: string) => {
     },
   });
 
+    const activeSubscription = await prisma.purchaseClinicPlatformSubscription.findFirst({
+    where: {
+      userId: userId,
+    },
+    orderBy: {
+      createdAt: "desc"
+    }
+  })
+
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
-  return user;
+  return {user, activeSubscription};
 };
 
 const updatePatientProfile = async (userId: string, payload: any) => {

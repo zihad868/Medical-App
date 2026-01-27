@@ -79,6 +79,15 @@ const getClinicProfile = async (userId: string) => {
 
   const { id: clinicId, ...clinicData } = user.clinic || {};
 
+  const activeSubscription = await prisma.purchaseClinicPlatformSubscription.findFirst({
+    where: {
+      userId: userId,
+    },
+    orderBy: {
+      createdAt: "desc"
+    }
+  })
+
   return {
     ...user,
     clinic: user.clinic
@@ -89,6 +98,7 @@ const getClinicProfile = async (userId: string) => {
           // weightedRating: Number(weightedRating.toFixed(1)),
         }
       : null,
+    activeSubscription
   };
 };
 

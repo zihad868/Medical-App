@@ -1558,3 +1558,14 @@
 {"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?searchTerm=hossain","service":"default-service-name","timestamp":"2026-01-27 12:20:47"}
 {"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?adminVerified=false&searchTerm=hossain","service":"default-service-name","timestamp":"2026-01-27 12:20:52"}
 {"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?adminVerified=false","service":"default-service-name","timestamp":"2026-01-27 12:20:57"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?adminVerified=false","service":"default-service-name","timestamp":"2026-01-27 12:56:50"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update-info","service":"default-service-name","timestamp":"2026-01-27 12:56:59"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-01-27 12:57:48"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-27 12:58:11"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-27 12:58:25"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-01-27 12:58:35"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/clinic-platform-subscription","service":"default-service-name","timestamp":"2026-01-27 12:59:03"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-01-27 12:59:14"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-27 13:00:07"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-27 13:00:23"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-27 13:00:48"}
