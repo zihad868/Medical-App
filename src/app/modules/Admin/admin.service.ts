@@ -186,14 +186,20 @@ const getPatients = async (filters: any, options: IPaginationOptions) => {
 
 const getClinics = async (filters: any, options: IPaginationOptions) => {
     const { limit, page, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
-    const { searchTerm, adminVerified } = filters;
+    let { searchTerm, adminVerified } = filters;
   
     const andConditions: Prisma.UserWhereInput[] = [
       { role: UserRole.CLINIC },
       { status: { not: UserStatus.DELETED } }
     ];
   
-    console.log("searchTerm",searchTerm);
+    // Trim searchTerm to remove leading/trailing whitespace
+    if (searchTerm) {
+      searchTerm = searchTerm.trim();
+    }
+  
+    // console.log("searchTerm:", searchTerm);
+    
     if (searchTerm) {
       andConditions.push({
         OR: [
@@ -204,18 +210,12 @@ const getClinics = async (filters: any, options: IPaginationOptions) => {
           { country: { contains: searchTerm, mode: "insensitive" } },
           { address: { contains: searchTerm, mode: "insensitive" } },
           { gender: { contains: searchTerm, mode: "insensitive" } },
-          {
-             clinic: {
-             OR: [
-              { clinicName: { contains: searchTerm, mode: "insensitive" } },
-              { managerName: { contains: searchTerm, mode: "insensitive" } },
-              { managerPhone: { contains: searchTerm, mode: "insensitive" } },
-              { about: { contains: searchTerm, mode: "insensitive" } },
-              { location: { contains: searchTerm, mode: "insensitive" } },
-              { contactPhone: { contains: searchTerm, mode: "insensitive" } },
-            ]
-        }
-          }
+          { clinic: { clinicName: { contains: searchTerm, mode: "insensitive" } } },
+          { clinic: { managerName: { contains: searchTerm, mode: "insensitive" } } },
+          { clinic: { managerPhone: { contains: searchTerm, mode: "insensitive" } } },
+          { clinic: { about: { contains: searchTerm, mode: "insensitive" } } },
+          { clinic: { location: { contains: searchTerm, mode: "insensitive" } } },
+          { clinic: { contactPhone: { contains: searchTerm, mode: "insensitive" } } }
         ]
       });
     }
@@ -257,6 +257,15 @@ const getClinics = async (filters: any, options: IPaginationOptions) => {
     });
   
     const total = await prisma.user.count({ where: whereConditions });
+
+    console.log(`Found ${total} clinics matching search criteria`);
+    if (result.length > 0) {
+      console.log("First result sample:", {
+        phoneNumber: result[0].phoneNumber,
+        clinicName: result[0].clinic?.clinicName,
+        managerPhone: result[0].clinic?.managerPhone
+      });
+    }
 
   const processedData = result.map(user => ({
         id: user.id,
