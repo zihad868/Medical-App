@@ -54,7 +54,7 @@ const getPatientProfile = async (userId: string) => {
     },
   });
 
-    const activeSubscription = await prisma.purchaseClinicPlatformSubscription.findFirst({
+    const activeSubscription = await prisma.purchasePatientPlatformSubscription.findFirst({
     where: {
       userId: userId,
     },
