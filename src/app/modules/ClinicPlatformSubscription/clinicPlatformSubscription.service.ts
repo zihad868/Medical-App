@@ -1,9 +1,11 @@
 import { Country, ClinicPlatformSubscription } from "@prisma/client";
 import prisma from "../../../shared/prisma";
+import getRateToUSD from "../../../helpars/USDExchange";
 
-const createOrUpdateSubscription = async (payload: {
+const createOrUpdateSubscription =async (payload: {
   amount: number;
   country: Country;
+  card: string;
 }) => {
   const existingSubscription =
     await prisma.clinicPlatformSubscription.findUnique({
@@ -11,6 +13,26 @@ const createOrUpdateSubscription = async (payload: {
         country: payload.country,
       },
     });
+  
+  const countryCurrencyMap = {
+  LIBYA: "LYD",
+  TUNISIA: "TND",
+  ALGERIA: "DZD",
+  EGYPT: "EGP",
+  } as const;
+
+  // const cardSerial = await prisma.patientPlatformSubscription.findFirst({
+  //   where: {
+  //     card: payload.card,
+  //   },
+  // });
+
+  
+  const currency = countryCurrencyMap[payload.country];
+  const rate = await getRateToUSD(currency);
+
+  const usdAmount = Number((payload.amount * rate).toFixed(2));
+
 
   if (existingSubscription) {
     // If country already exists, just update the amount
@@ -20,18 +42,24 @@ const createOrUpdateSubscription = async (payload: {
       },
       data: {
         amount: payload.amount,
+        usdAmount: usdAmount,
+        card: payload.card,
       },
     });
     return result;
   } else {
     // If country doesn't exist, create a new subscription
     const result = await prisma.clinicPlatformSubscription.create({
-      data: payload,
+      data: {
+        amount: payload.amount,
+        usdAmount: usdAmount,
+        card: payload.card,
+        country: payload.country,
+      },
     });
     return result;
   }
 };
-
 const getAllSubscriptions = async () => {
   const result = await prisma.clinicPlatformSubscription.findMany({
     orderBy: {
