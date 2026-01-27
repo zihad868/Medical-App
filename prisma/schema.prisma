@@ -565,10 +565,10 @@ enum Country {
 model PatientPlatformSubscription {
   id String @id @default(cuid())
 
-  amount                Float
-  countryAmount         Float
-  card                  String
-  country               Country @unique
+  amount    Float
+  usdAmount Float
+  card      String
+  country   Country @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

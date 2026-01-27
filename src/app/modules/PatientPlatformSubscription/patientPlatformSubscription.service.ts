@@ -7,6 +7,7 @@ import {
 import prisma from "../../../shared/prisma";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
+import getRateToUSD from "../../../helpars/USDExchange";
 
 const createOrUpdateSubscription = async (payload: {
   amount: number;
@@ -19,6 +20,21 @@ const createOrUpdateSubscription = async (payload: {
         country: payload.country,
       },
     });
+  
+  const countryCurrencyMap = {
+  LIBYA: "LYD",
+  TUNISIA: "TND",
+  ALGERIA: "DZD",
+  EGYPT: "EGP",
+  } as const;
+  
+  const currency = countryCurrencyMap[payload.country];
+  const rate = await getRateToUSD(currency);
+
+  const usdAmount = Number((payload.amount * rate).toFixed(2));
+
+
+  console.log(usdAmount);
 
   if (existingSubscription) {
     // If country already exists, just update the amount
@@ -28,6 +44,7 @@ const createOrUpdateSubscription = async (payload: {
       },
       data: {
         amount: payload.amount,
+        usdAmount: usdAmount,
         card: payload.card,
       },
     });
@@ -37,7 +54,7 @@ const createOrUpdateSubscription = async (payload: {
     const result = await prisma.patientPlatformSubscription.create({
       data: {
         amount: payload.amount,
-        countryAmount: payload.amount,
+        usdAmount: usdAmount,
         card: payload.card,
         country: payload.country,
       },
