@@ -582,6 +582,7 @@ model PurchasePatientPlatformSubscription {
 
   amount         Float
   card           String
+  usdAmount      Float
   active         Boolean @default(true)
   subscriptionId String
 
