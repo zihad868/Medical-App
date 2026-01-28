@@ -29,6 +29,8 @@ router.get(
   PrepaidCardController.getAllPrepaidCards
 );
 
+router.get("/export", PrepaidCardController.exportPrepaidCards);
+
 router.get(
   "/:id",
   auth(UserRole.ADMIN),

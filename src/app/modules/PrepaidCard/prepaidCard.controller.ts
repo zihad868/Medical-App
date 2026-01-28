@@ -98,6 +98,13 @@ const getTopPurchaseList = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const exportPrepaidCards = catchAsync(async (req: Request, res: Response) => {
+  const buffer = await PrepaidCardService.exportPrepaidCardsToExcel();
+  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  res.setHeader("Content-Disposition", 'attachment; filename="prepaid_cards.xlsx"');
+  res.send(buffer);
+});
+
 export const PrepaidCardController = {
   createPrepaidCard,
   getAllPrepaidCards,
@@ -106,4 +113,5 @@ export const PrepaidCardController = {
   deletePrepaidCard,
   purchasePrepaidCard,
   getTopPurchaseList,
+  exportPrepaidCards,
 };

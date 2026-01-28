@@ -5,6 +5,9 @@ import { IPaginationOptions } from "../../../interfaces/paginations";
 import prisma from "../../../shared/prisma";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import { generateUniqueCardNumber } from "../../../helpars/NumberGeneration/card.number";
+import * as ExcelJS from "exceljs";
+import path from "path";
+import fs from "fs";
 
 export const createPrepaidCard = async (payload: {
   amount: number;
@@ -295,6 +298,63 @@ const getTopPurchaseList = async (
   };
 };
 
+
+export const exportPrepaidCardsToExcel = async () => {
+  // 1️⃣ Fetch all prepaid cards
+  const cards = await prisma.prepaidCard.findMany({
+    orderBy: { createdAt: "desc" },
+    include: {
+      topUps: {
+        select: {
+          createdAt: true,
+          amount: true,
+        },
+      },
+    },
+  });
+
+  // 2️⃣ Create workbook & worksheet
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet("Prepaid Cards");
+
+  // 3️⃣ Define columns
+  worksheet.columns = [
+    { header: "Serial", key: "serial", width: 10 },
+    { header: "Card Number", key: "cardNumber", width: 30 },
+    { header: "Amount", key: "amount", width: 15 },
+    { header: "Used", key: "used", width: 10 },
+    { header: "TopUp Amount", key: "topUpAmount", width: 15 },
+    { header: "TopUp Date", key: "topUpDate", width: 20 },
+  ];
+
+  // 4️⃣ Add rows
+  cards.forEach((card, index) => {
+    worksheet.addRow({
+      serial: index + 1,
+      cardNumber: card.cardNumber,
+      amount: card.amount,
+      used: card.used ? "Yes" : "No",
+      topUpAmount: card.topUps[0]?.amount || 0,
+      topUpDate: card.topUps[0]?.createdAt
+        ? card.topUps[0].createdAt.toISOString()
+        : "",
+    });
+  });
+
+  // 5️⃣ File path
+  const filePath = path.join(__dirname, "../../../exports/prepaid_cards.xlsx");
+
+  // Ensure folder exists
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+
+  // 6️⃣ Write file
+  await workbook.xlsx.writeFile(filePath);
+
+  return filePath; // Return the path if needed
+};
+
+
+
 export const PrepaidCardService = {
   createPrepaidCard,
   getAllPrepaidCards,
@@ -303,4 +363,5 @@ export const PrepaidCardService = {
   deletePrepaidCard,
   purchasePrepaidCard,
   getTopPurchaseList,
+  exportPrepaidCardsToExcel,
 };
