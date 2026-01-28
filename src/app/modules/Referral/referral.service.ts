@@ -19,38 +19,66 @@ const ReferralBonus = async (referralCode: string, userId: string
   if (!referral) throw new ApiError(httpStatus.NOT_FOUND, "Referral code not valid");
   
   // Refer used 
-  await prisma.user.update({
-    where: {
-      id: user.id
-    },
-    data: {
-      totalEarnings: {
-        increment: 10
-       },
-      currentEarnings: {
-        increment: 10
-      }
-    }
-  })
-
-  // Referals user
-   await prisma.user.update({
-    where: {
-      id: referral.id
-    },
-    data: {
-      totalReferrals: {
-        increment: 1
+  const tx = await prisma.$transaction([
+    // Refer used 
+    prisma.user.update({
+      where: {
+        id: user.id
       },
-      totalEarnings: {
-        increment: 10
-       },
-      currentEarnings: {
-        increment: 10
+      data: {
+        totalEarnings: {
+          increment: 10
+         },
+        currentEarnings: {
+          increment: 10
+        },
+        wallet: {
+          increment: 10
+        }
       }
-    }
-  })
+    }),
 
+    // Create topup record
+    prisma.topUp.create({
+      data: {
+        userId: user.id,
+        amount: 10,
+        type: "REFERALL"
+      }
+    }),
+
+    // Referals user
+    prisma.user.update({
+      where: {
+        id: referral.id
+      },
+      data: {
+        totalReferrals: {
+          increment: 1
+        },
+        totalEarnings: {
+          increment: 10
+         },
+        currentEarnings: {
+          increment: 10
+        },
+        wallet: {
+          increment: 10
+        }
+      }
+    }),
+
+    // Create topup record
+    prisma.topUp.create({
+      data: {
+        userId: referral.id,
+        amount: 10,
+        type: "REFERALL"
+      }
+    })
+  ])
+
+  return tx;
 }
 
 
@@ -60,20 +88,22 @@ const claimRefelarsBunus  = async(userId: string, amount: number) => {
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
   if (user.currentEarnings < amount) throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
+
+  return "Do not need already added main balance";
   
-  await prisma.user.update({
-    where: {
-      id: user.id
-    },
-    data: {
-      wallet: {
-        increment: amount
-      },
-      currentEarnings: {
-        decrement: amount
-      }
-    }
-  })
+  // await prisma.user.update({
+  //   where: {
+  //     id: user.id
+  //   },
+  //   data: {
+  //     wallet: {
+  //       increment: amount
+  //     },
+  //     currentEarnings: {
+  //       decrement: amount
+  //     }
+  //   }
+  // })
   
 }
 
