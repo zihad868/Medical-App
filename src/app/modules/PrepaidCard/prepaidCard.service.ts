@@ -120,11 +120,33 @@ const getAllPrepaidCards = async (
         : { createdAt: "desc" },
   });
 
+    const totalCard = await prisma.prepaidCard.count();
+
+  // Used cards
+  const usedCard = await prisma.prepaidCard.count({
+    where: { used: true },
+  });
+
+  // Unused cards
+  const unUsedCard = totalCard - usedCard;
+
+  // Total amount of sold/used cards
+  const totalAmountOfSellAgg = await prisma.prepaidCard.aggregate({
+    _sum: { amount: true },
+    where: { used: true },
+  });
+
+  const totalAmountOfSell = totalAmountOfSellAgg._sum.amount || 0;
+
   const total = await prisma.prepaidCard.count({ where: whereConditions });
 
   return {
     meta: { page, limit, total },
     data,
+    totalCard,
+    usedCard,
+    unUsedCard,
+    totalAmountOfSell,
   };
 };
 
