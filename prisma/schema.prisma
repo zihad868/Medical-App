@@ -650,14 +650,14 @@ model PrepaidCard{
   cardNumber String   @unique
   amount       Float
   isActive     Boolean @default(true)
+
+  topUps TopUp[]
   
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("prepaid_cards")
 }
-
-
 
 
 model TopUp {
@@ -672,6 +672,7 @@ model TopUp {
   type           TopUpType
 
   appointment BookingAppointment? @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  prepaidCard PrepaidCard? @relation(fields: [cardNumber], references: [cardNumber], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

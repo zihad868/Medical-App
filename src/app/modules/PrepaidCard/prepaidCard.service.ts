@@ -4,24 +4,20 @@ import ApiError from "../../../errors/ApiErrors";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import prisma from "../../../shared/prisma";
 import { paginationHelpers } from "../../../utils/paginationHelper";
+import { generateUniqueCardNumber } from "../../../helpars/NumberGeneration/card.number";
 
-const createPrepaidCard = async (payload: {
-  cardNumber: string;
-  amount: number;
-  isActive?: boolean;
-}) => {
-  const existingCard = await prisma.prepaidCard.findUnique({
-    where: {
-      cardNumber: payload.cardNumber,
-    },
-  });
+export const createPrepaidCard = async (payload: { amount: number }) => {
+  // Generate a unique prepaid card number
+  const cardNumber = await generateUniqueCardNumber();
 
-  if (existingCard) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Card number already exists");
-  }
+  // No need to check 'exists' here — generator already ensures uniqueness
 
   const result = await prisma.prepaidCard.create({
-    data: payload,
+    data: {
+      cardNumber,
+      amount: payload.amount,
+      isActive: true,
+    },
   });
 
   return result;
