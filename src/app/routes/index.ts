@@ -19,6 +19,7 @@ import { SpecialistRoutes } from "../modules/Specialist/specialist.routes";
 import { InsuranceRoutes } from "../modules/Insurance/insurance.routes";
 import { PatientPlatformSubscriptionRoutes } from "../modules/PatientPlatformSubscription/patientPlatformSubscription.routes";
 import { ClinicPlatformSubscriptionRoutes } from "../modules/ClinicPlatformSubscription/clinicPlatformSubscription.routes";
+import { PrepaidCardRoutes } from "../modules/PrepaidCard/prepaidCard.routes";
 
 const router = express.Router();
 
@@ -98,6 +99,10 @@ const moduleRoutes = [
   {
     path: "/clinic-platform-subscription",
     route: ClinicPlatformSubscriptionRoutes,
+  },
+  {
+    path: "/prepaid-card",
+    route: PrepaidCardRoutes,
   },
 ];
 

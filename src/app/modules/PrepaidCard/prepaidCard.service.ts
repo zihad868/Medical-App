@@ -1,0 +1,221 @@
+import { Prisma } from "@prisma/client";
+import httpStatus from "http-status";
+import ApiError from "../../../errors/ApiErrors";
+import { IPaginationOptions } from "../../../interfaces/paginations";
+import prisma from "../../../shared/prisma";
+import { paginationHelpers } from "../../../utils/paginationHelper";
+
+const createPrepaidCard = async (payload: {
+  cardNumber: string;
+  amount: number;
+  isActive?: boolean;
+}) => {
+  const existingCard = await prisma.prepaidCard.findUnique({
+    where: {
+      cardNumber: payload.cardNumber,
+    },
+  });
+
+  if (existingCard) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Card number already exists");
+  }
+
+  const result = await prisma.prepaidCard.create({
+    data: payload,
+  });
+
+  return result;
+};
+
+const getAllPrepaidCards = async (
+  filters: { searchTerm?: string; isActive?: string | boolean },
+  options: IPaginationOptions
+) => {
+  const { limit, page, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+  const { searchTerm, isActive } = filters;
+
+  const andConditions: Prisma.PrepaidCardWhereInput[] = [];
+
+  if (searchTerm) {
+    andConditions.push({
+      cardNumber: {
+        contains: searchTerm,
+        mode: "insensitive",
+      },
+    });
+  }
+
+  if (isActive !== undefined) {
+    const isActiveBool = String(isActive) === "true";
+    andConditions.push({
+      isActive: isActiveBool,
+    });
+  }
+
+  const whereConditions: Prisma.PrepaidCardWhereInput =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  const result = await prisma.prepaidCard.findMany({
+    where: whereConditions,
+    skip,
+    take: limit,
+    orderBy:
+      sortBy && sortOrder
+        ? { [sortBy]: sortOrder }
+        : {
+            createdAt: "desc",
+          },
+  });
+
+  const total = await prisma.prepaidCard.count({
+    where: whereConditions,
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: result,
+  };
+};
+
+const getPrepaidCardById = async (id: string) => {
+  const result = await prisma.prepaidCard.findUnique({
+    where: { id },
+  });
+  return result;
+};
+
+const updatePrepaidCard = async (id: string, payload: { isActive?: boolean; amount?: number }) => {
+  const result = await prisma.prepaidCard.update({
+    where: { id },
+    data: payload,
+  });
+  return result;
+};
+
+const deletePrepaidCard = async (id: string) => {
+  const result = await prisma.prepaidCard.delete({
+    where: { id },
+  });
+  return result;
+};
+
+// User function to redeem/purchase
+const purchasePrepaidCard = async (userId: string, payload: { cardNumber: string }) => {
+  const card = await prisma.prepaidCard.findUnique({
+    where: {
+      cardNumber: payload.cardNumber,
+    },
+  });
+
+  if (!card) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Invalid card number");
+  }
+
+  if (!card.isActive) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Card is already used or inactive");
+  }
+
+  // Use a transaction to ensure atomicity
+  const result = await prisma.$transaction(async (tx) => {
+    // 1. Mark card as inactive (assuming single use)
+    await tx.prepaidCard.update({
+      where: { id: card.id },
+      data: { isActive: false },
+    });
+
+    // 2. Create TopUpPrepaidCard record
+    const topUp = await tx.topUpPrepaidCard.create({
+      data: {
+        userId,
+        amount: card.amount,
+        cardNumber: card.cardNumber,
+      },
+    });
+
+    // 3. Update User Wallet
+    await tx.user.update({
+      where: { id: userId },
+      data: {
+        wallet: { increment: card.amount },
+      },
+    });
+
+    return topUp;
+  });
+
+  return result;
+};
+
+const getPurchasedPrepaidCards = async (
+  filters: { searchTerm?: string },
+  options: IPaginationOptions
+) => {
+  const { limit, page, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+  const { searchTerm } = filters;
+
+  const andConditions: Prisma.TopUpPrepaidCardWhereInput[] = [];
+
+  if (searchTerm) {
+    andConditions.push({
+      OR: [
+        { cardNumber: { contains: searchTerm, mode: "insensitive" } },
+        { user: { fullName: { contains: searchTerm, mode: "insensitive" } } },
+        { user: { phoneNumber: { contains: searchTerm, mode: "insensitive" } } },
+      ],
+    });
+  }
+
+  const whereConditions: Prisma.TopUpPrepaidCardWhereInput =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  const result = await prisma.topUpPrepaidCard.findMany({
+    where: whereConditions,
+    include: {
+      user: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          phoneNumber: true,
+        },
+      },
+    },
+    skip,
+    take: limit,
+    orderBy:
+      sortBy && sortOrder
+        ? { [sortBy]: sortOrder }
+        : {
+            createdAt: "desc",
+          },
+  });
+
+  const total = await prisma.topUpPrepaidCard.count({
+    where: whereConditions,
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: result,
+  };
+};
+
+export const PrepaidCardService = {
+  createPrepaidCard,
+  getAllPrepaidCards,
+  getPrepaidCardById,
+  updatePrepaidCard,
+  deletePrepaidCard,
+  purchasePrepaidCard,
+  getPurchasedPrepaidCards,
+};
