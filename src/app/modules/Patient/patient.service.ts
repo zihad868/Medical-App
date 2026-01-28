@@ -1146,14 +1146,26 @@ const bookingAppointment = async (
       },
     });
 
-    // await tx.user.update({
-    //   where: { id: user.id },
-    //   data: {
-    //     wallet: {
-    //       decrement: doctor.consultFee || 0,
-    //     },
-    //   },
-    // });
+    // Decrement patient wallet
+    await tx.user.update({
+      where: { id: user.id },
+      data: {
+        wallet: {
+          decrement: doctor.consultFee || 0,
+        },
+      },
+    });
+
+
+    // Increment clinic wallet
+    await tx.user.update({
+      where: { id: clinicId },
+      data: {
+        wallet: {
+          increment: doctor.consultFee || 0,
+        },
+      },
+    });
 
     // // Send notification to doctor
     // await Notification.DoctorNotification(
@@ -1167,11 +1179,11 @@ const bookingAppointment = async (
   });
 
   // Send notification to doctor (outside transaction to avoid foreign key constraint error)
-  await Notification.DoctorNotification(
+  await Notification.ClinicNotification(
     result.id,
-    doctorId,
+    clinicEntity.id,
     "New Appointment",
-    doctor.user?.fcmToken || "",
+    clinic?.fcmToken || "",
   );
 
   return result;

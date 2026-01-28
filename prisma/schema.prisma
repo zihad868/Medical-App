@@ -254,6 +254,7 @@ model Clinic {
   doctors     Doctor[] @relation("DoctorClinic") // doctors in this clinic
   bookingsAsClinic   BookingAppointment[] @relation("ClinicBooking")
   manager     Manager[]
+  clinicNotifications ClinicNotification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -409,7 +410,9 @@ model BookingAppointment {
 
   doctorRatings DoctorRating[]
   doctorNotifications DoctorNotification[]
+  clinicNotifications ClinicNotification[]
   topUps TopUp[]
+
 
   @@index([clinicId])
   @@index([doctorId])
@@ -476,6 +479,25 @@ model DoctorNotification {
 
   @@index([doctorId])
   @@map("doctor_notifications")
+}
+
+model ClinicNotification {
+  id String @id @default(cuid())
+
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  notificationType        String?
+  bookingAppointmentId    String?
+
+  bookingAppointment BookingAppointment? @relation(fields: [bookingAppointmentId], references: [id], onDelete: Cascade)
+
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clinicId])
+  @@map("clinic_notifications")
 }
 
 model Chat {

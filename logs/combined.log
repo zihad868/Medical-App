@@ -1657,3 +1657,14 @@
 {"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?searchTerm=Libya","service":"default-service-name","timestamp":"2026-01-28 11:56:10"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-28 12:03:22"}
 {"level":"info","message":"Incoming request: GET /api/v1/payment/top-up-history","service":"default-service-name","timestamp":"2026-01-28 12:06:59"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-28 12:15:24"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmk27vt0d000e5wu4sslco3j6?rating=3","service":"default-service-name","timestamp":"2026-01-28 12:16:18"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/nearest","service":"default-service-name","timestamp":"2026-01-28 12:16:31"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmkrul89f0002ks6vpkvqjxvu","service":"default-service-name","timestamp":"2026-01-28 12:16:46"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk3gfvqc00025w2esra7tex2","service":"default-service-name","timestamp":"2026-01-28 12:17:18"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmkowkvdu000cksw15iws7zdi","service":"default-service-name","timestamp":"2026-01-28 12:17:25"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmknwuq0c0000ksw1mfy59hv5","service":"default-service-name","timestamp":"2026-01-28 12:18:02"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmkovq1sk0008ksw1x5s9msh7","service":"default-service-name","timestamp":"2026-01-28 12:18:16"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-28 12:19:14"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-28 12:19:34"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-28 12:32:47"}

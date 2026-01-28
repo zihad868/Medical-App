@@ -68,6 +68,70 @@ const DoctorNotification = async (
 };
 
 
+const ClinicNotification = async (
+    appointmentId: string,
+    clinicId: string,
+    notificationType: string,
+    fcmToken?: string
+) => {
+  console.log("Sending clinic notification...");
+
+    await prisma.clinicNotification.create({
+        data: {
+            clinicId,
+            notificationType,
+            bookingAppointmentId: appointmentId,
+        }
+    })
+
+  if (!fcmToken) {
+    console.log("FCM token is null");
+    return { success: false, message: "FCM token is null" };
+    }
+    
+
+  const message = {
+    notification: {
+      title: `${notificationType}`,
+      body: "",
+    },
+    data: {
+      appointmentId,
+      notificationType,
+    },
+    android: {
+      notification: {
+        channelId: "default_channel",
+        sound: "notification_sound",
+        priority: "high" as const,
+      },
+    },
+    apns: {
+      payload: {
+        aps: {
+          sound: "notification_sound.aiff",
+          alert: {
+            title: `${notificationType}`,
+            body: `${notificationType}`,
+          },
+          category: "CALL_CATEGORY",
+        },
+      },
+    },
+    token: fcmToken,
+  };
+
+  try {
+    const response = await admin.messaging().send(message);
+    console.log("FCM notification sent:", response);
+    return { success: true, message: "Notification sent", response };
+  } catch (error) {
+    console.error("FCM send error:", error);
+    return { success: false, message: "Notification failed", error };
+  }
+};
+
+
 const getDoctorNotification = async (
     doctorId: string,
     filters: { search?: string },
@@ -241,6 +305,7 @@ const getClinicNotification = async (
 
 export const Notification = {
     DoctorNotification,
+    ClinicNotification,
     getDoctorNotification,
     getClinicNotification
 }
