@@ -339,6 +339,31 @@ const getTopUpHistory = async (
     orderBy: {
       [sortBy]: sortOrder,
     },
+    select: {
+      id: true,
+      amount: true,
+      type: true,
+      createdAt: true,
+      appointment: {
+        select: {
+          doctor: {
+            select: {
+              speciality: true,
+              user: {
+                select: {
+                  fullName: true,
+                },
+              },
+            },
+          },
+        },
+      },
+      prepaidCard: {
+        select: {
+          cardNumber: true,
+        },
+      },
+    },
   });
 
   const total = await prisma.topUp.count({

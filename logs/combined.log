@@ -1778,3 +1778,4 @@
 {"level":"info","message":"Incoming request: GET /api/v1/prepaid-card?used=true","service":"default-service-name","timestamp":"2026-01-28 16:14:27"}
 {"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/export","service":"default-service-name","timestamp":"2026-01-28 16:26:04"}
 {"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/export","service":"default-service-name","timestamp":"2026-01-28 16:28:15"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/top-up-history","service":"default-service-name","timestamp":"2026-01-28 18:01:31"}
