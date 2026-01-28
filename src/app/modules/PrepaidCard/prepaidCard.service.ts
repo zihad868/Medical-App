@@ -166,9 +166,14 @@ const getTopPurchaseList = async (
     andConditions.push({
       OR: [
         { cardNumber: { contains: searchTerm, mode: "insensitive" } },
-        { user: { fullName: { contains: searchTerm, mode: "insensitive" } } },
-        { user: { phoneNumber: { contains: searchTerm, mode: "insensitive" } } },
-      ],
+             { user: { fullName: { contains: searchTerm, mode: "insensitive" } } },
+             { user: { phoneNumber: { contains: searchTerm, mode: "insensitive" } } },
+             { user: { email: { contains: searchTerm, mode: "insensitive" } } },
+             { user: { country: { contains: searchTerm, mode: "insensitive" } } },
+             { user: { city: { contains: searchTerm, mode: "insensitive" } } },
+             { user: { address: { contains: searchTerm, mode: "insensitive" } } },
+             { user: { profileImage: { contains: searchTerm, mode: "insensitive" } } },
+        ],
     });
   }
 
@@ -177,13 +182,21 @@ const getTopPurchaseList = async (
 
   const result = await prisma.topUp.findMany({
     where: whereConditions,
-    include: {
+      select: {
+        id: true,
+        amount: true,
+        cardNumber: true,
+        createdAt: true,
       user: {
         select: {
           id: true,
           fullName: true,
           email: true,
           phoneNumber: true,
+          country: true,
+          city: true,
+          address: true,
+          profileImage: true,
         },
       },
     },

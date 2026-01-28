@@ -18,8 +18,8 @@ router.post(
 );
 
 router.get(
-  "/top-purchase-list",
-  auth(UserRole.ADMIN),
+  "/top-up-purchase-list",
+//   auth(UserRole.ADMIN),
   PrepaidCardController.getTopPurchaseList
 );
 

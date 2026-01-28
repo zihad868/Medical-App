@@ -1639,3 +1639,16 @@
 {"level":"info","message":"Incoming request: POST /api/v1/prepaid-card/top-up","service":"default-service-name","timestamp":"2026-01-28 11:35:48"}
 {"level":"info","message":"Incoming request: GET /api/v1/prepaid-card","service":"default-service-name","timestamp":"2026-01-28 11:35:57"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-28 11:36:05"}
+{"level":"info","message":"Incoming request: POST /api/v1/prepaid-card/top-up","service":"default-service-name","timestamp":"2026-01-28 11:37:11"}
+{"level":"info","message":"Incoming request: POST /api/v1/prepaid-card/top-up","service":"default-service-name","timestamp":"2026-01-28 11:37:26"}
+{"level":"info","message":"Incoming request: POST /api/v1/prepaid-card/top-up-purchase-list","service":"default-service-name","timestamp":"2026-01-28 11:38:03"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list","service":"default-service-name","timestamp":"2026-01-28 11:38:06"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list","service":"default-service-name","timestamp":"2026-01-28 11:38:18"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?page=1&limit=1","service":"default-service-name","timestamp":"2026-01-28 11:38:40"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?page=1","service":"default-service-name","timestamp":"2026-01-28 11:38:48"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?page=1","service":"default-service-name","timestamp":"2026-01-28 11:48:16"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list","service":"default-service-name","timestamp":"2026-01-28 11:49:40"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list","service":"default-service-name","timestamp":"2026-01-28 11:50:42"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?searchTerm=Khalifad","service":"default-service-name","timestamp":"2026-01-28 11:51:00"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?searchTerm=Khalifa","service":"default-service-name","timestamp":"2026-01-28 11:51:04"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?searchTerm=Khali","service":"default-service-name","timestamp":"2026-01-28 11:51:12"}
