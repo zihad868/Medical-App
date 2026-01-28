@@ -16,7 +16,7 @@ export const createPrepaidCard = async (payload: { amount: number }) => {
     data: {
       cardNumber,
       amount: payload.amount,
-      isActive: true,
+      used: false,
     },
   });
 
@@ -45,7 +45,7 @@ const getAllPrepaidCards = async (
   if (isActive !== undefined) {
     const isActiveBool = String(isActive) === "true";
     andConditions.push({
-      isActive: isActiveBool,
+      used: isActiveBool,
     });
   }
 
@@ -56,6 +56,31 @@ const getAllPrepaidCards = async (
     where: whereConditions,
     skip,
     take: limit,
+    select: {
+      id: true,
+      cardNumber: true,
+      amount: true,
+      createdAt: true,
+      updatedAt: true,
+      used: true,
+      topUps: {
+        select: {
+          createdAt: true,
+          user: {
+            select: {
+              id: true,
+              fullName: true,
+              email: true,
+              phoneNumber: true,
+              country: true,
+              city: true,
+              address: true,
+              profileImage: true,
+            },
+          }
+        },
+      },
+    },
     orderBy:
       sortBy && sortOrder
         ? { [sortBy]: sortOrder }
@@ -112,8 +137,8 @@ const purchasePrepaidCard = async (userId: string, payload: { cardNumber: string
     throw new ApiError(httpStatus.NOT_FOUND, "Invalid card number");
   }
 
-  if (!card.isActive) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Card is inactive");
+  if (card.used) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Card is already used");
   }
 
   // Use a transaction to ensure atomicity
@@ -121,7 +146,7 @@ const purchasePrepaidCard = async (userId: string, payload: { cardNumber: string
     // 1. Mark card as inactive (assuming single use)
     await tx.prepaidCard.update({
       where: { id: card.id },
-      data: { isActive: false },
+      data: { used: true },
     });
 
     // 2. Create TopUpPrepaidCard record

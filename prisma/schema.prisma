@@ -649,7 +649,7 @@ model PrepaidCard{
 
   cardNumber String   @unique
   amount       Float
-  isActive     Boolean @default(true)
+  used     Boolean @default(false)
 
   topUps TopUp[]
   

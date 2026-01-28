@@ -1710,3 +1710,11 @@
 {"level":"info","message":"Incoming request: POST /api/v1/prepaid-card/top-up","service":"default-service-name","timestamp":"2026-01-28 15:17:25"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-28 15:17:34"}
 {"level":"info","message":"Incoming request: GET /api/v1/payment/top-up-history","service":"default-service-name","timestamp":"2026-01-28 15:17:49"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list","service":"default-service-name","timestamp":"2026-01-28 15:21:30"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card","service":"default-service-name","timestamp":"2026-01-28 15:21:54"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card?isActive=false","service":"default-service-name","timestamp":"2026-01-28 15:22:01"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card?isActive=false","service":"default-service-name","timestamp":"2026-01-28 15:24:11"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card","service":"default-service-name","timestamp":"2026-01-28 15:24:30"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card?isActive=false","service":"default-service-name","timestamp":"2026-01-28 15:24:40"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card?searchTerm=+218911111","service":"default-service-name","timestamp":"2026-01-28 15:24:59"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card","service":"default-service-name","timestamp":"2026-01-28 15:27:10"}
