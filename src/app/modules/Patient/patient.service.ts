@@ -1,4 +1,4 @@
-import { Prisma, UserRole, BookingStatus } from "@prisma/client";
+import { Prisma, UserRole, BookingStatus, TopUpType } from "@prisma/client";
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
@@ -1153,6 +1153,17 @@ const bookingAppointment = async (
         wallet: {
           decrement: doctor.consultFee || 0,
         },
+      },
+    });
+
+
+    // Crete top up history
+    await tx.topUp.create({
+      data: {
+        userId: user.id,
+        amount: doctor.consultFee || 0,
+        appointmentId: booking.id,
+        type: TopUpType.BOOKING,
       },
     });
 

@@ -1668,3 +1668,7 @@
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-28 12:19:14"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-28 12:19:34"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-28 12:32:47"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/top-up-history","service":"default-service-name","timestamp":"2026-01-28 12:34:05"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/top-up-history","service":"default-service-name","timestamp":"2026-01-28 12:38:22"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-28 12:38:47"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/top-up-history","service":"default-service-name","timestamp":"2026-01-28 12:39:32"}
