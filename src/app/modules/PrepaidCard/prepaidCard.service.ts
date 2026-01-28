@@ -35,7 +35,7 @@ export const createPrepaidCard = async (payload: {
 
 
 const getAllPrepaidCards = async (
-  filters: { searchTerm?: string; used?: boolean; amount?: number },
+  filters: { searchTerm?: string; used?: boolean | string; amount?: number | string },
   options: IPaginationOptions
 ) => {
   const { limit, page, skip, sortBy, sortOrder } =
@@ -71,12 +71,13 @@ const getAllPrepaidCards = async (
 
   // Filter by used (true/false)
   if (used !== undefined) {
-    andConditions.push({ used });
+    const isUsed = String(used) === "true";
+    andConditions.push({ used: isUsed });
   }
 
   // Filter by amount
   if (amount !== undefined) {
-    andConditions.push({ amount });
+    andConditions.push({ amount: Number(amount) });
   }
 
   const whereConditions: Prisma.PrepaidCardWhereInput =
@@ -86,7 +87,7 @@ const getAllPrepaidCards = async (
     where: whereConditions,
     skip,
     take: limit,
-    distinct: ["id"], // avoid duplicates
+    // distinct: ["id"], // avoid duplicates
     select: {
       id: true,
       cardNumber: true,
@@ -126,8 +127,6 @@ const getAllPrepaidCards = async (
     data,
   };
 };
-
-
 
 
 const getPrepaidCardById = async (id: string) => {
