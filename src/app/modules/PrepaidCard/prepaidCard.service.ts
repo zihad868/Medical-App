@@ -117,7 +117,7 @@ const purchasePrepaidCard = async (userId: string, payload: { cardNumber: string
   }
 
   if (!card.isActive) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Card is already used or inactive");
+    throw new ApiError(httpStatus.BAD_REQUEST, "Card is inactive");
   }
 
   // Use a transaction to ensure atomicity
@@ -129,11 +129,12 @@ const purchasePrepaidCard = async (userId: string, payload: { cardNumber: string
     });
 
     // 2. Create TopUpPrepaidCard record
-    const topUp = await tx.topUpPrepaidCard.create({
+    const topUp = await tx.topUp.create({
       data: {
         userId,
         amount: card.amount,
         cardNumber: card.cardNumber,
+        type: "RECHARGE",
       },
     });
 
@@ -151,7 +152,7 @@ const purchasePrepaidCard = async (userId: string, payload: { cardNumber: string
   return result;
 };
 
-const getPurchasedPrepaidCards = async (
+const getTopPurchaseList = async (
   filters: { searchTerm?: string },
   options: IPaginationOptions
 ) => {
@@ -159,7 +160,7 @@ const getPurchasedPrepaidCards = async (
     paginationHelpers.calculatePagination(options);
   const { searchTerm } = filters;
 
-  const andConditions: Prisma.TopUpPrepaidCardWhereInput[] = [];
+  const andConditions: Prisma.TopUpWhereInput[] = [];
 
   if (searchTerm) {
     andConditions.push({
@@ -171,10 +172,10 @@ const getPurchasedPrepaidCards = async (
     });
   }
 
-  const whereConditions: Prisma.TopUpPrepaidCardWhereInput =
+  const whereConditions: Prisma.TopUpWhereInput =
     andConditions.length > 0 ? { AND: andConditions } : {};
 
-  const result = await prisma.topUpPrepaidCard.findMany({
+  const result = await prisma.topUp.findMany({
     where: whereConditions,
     include: {
       user: {
@@ -196,7 +197,7 @@ const getPurchasedPrepaidCards = async (
           },
   });
 
-  const total = await prisma.topUpPrepaidCard.count({
+  const total = await prisma.topUp.count({
     where: whereConditions,
   });
 
@@ -217,5 +218,5 @@ export const PrepaidCardService = {
   updatePrepaidCard,
   deletePrepaidCard,
   purchasePrepaidCard,
-  getPurchasedPrepaidCards,
+  getTopPurchaseList,
 };

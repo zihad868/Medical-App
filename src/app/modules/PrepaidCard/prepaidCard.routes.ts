@@ -12,15 +12,15 @@ router.post(
 );
 
 router.post(
-  "/purchase",
+  "/top-up",
   auth(UserRole.PATIENT, UserRole.DOCTOR, UserRole.CLINIC),
   PrepaidCardController.purchasePrepaidCard
 );
 
 router.get(
-  "/get-purchase",
+  "/top-purchase-list",
   auth(UserRole.ADMIN),
-  PrepaidCardController.getPurchasedPrepaidCards
+  PrepaidCardController.getTopPurchaseList
 );
 
 router.get(

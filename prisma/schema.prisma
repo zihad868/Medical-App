@@ -105,7 +105,6 @@ model User {
   fcmToken           String?
   chats              Chat[]
   topUps             TopUp[]
-  topUpPrepaidCards  TopUpPrepaidCard[]
   withdraws          Withdraw[]
   purchasePatientPlatformSubscription PurchasePatientPlatformSubscription[]
   purchaseClinicPlatformSubscription PurchaseClinicPlatformSubscription[]
@@ -659,17 +658,3 @@ model TopUp {
   @@map("top_ups")
 }
 
-model TopUpPrepaidCard{
-  id String @id @default(cuid())
-
-  userId String
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  amount Float
-  cardNumber String 
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("top_up_prepaid_cards")
-}

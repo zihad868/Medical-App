@@ -83,11 +83,11 @@ const purchasePrepaidCard = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const getPurchasedPrepaidCards = catchAsync(async (req: Request, res: Response) => {
+const getTopPurchaseList = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, ["searchTerm"]);
   const options = pick(req.query, ["limit", "page", "sortBy", "sortOrder"]);
 
-  const result = await PrepaidCardService.getPurchasedPrepaidCards(filters, options);
+  const result = await PrepaidCardService.getTopPurchaseList(filters, options);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -105,5 +105,5 @@ export const PrepaidCardController = {
   updatePrepaidCard,
   deletePrepaidCard,
   purchasePrepaidCard,
-  getPurchasedPrepaidCards,
+  getTopPurchaseList,
 };
