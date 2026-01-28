@@ -1772,3 +1772,7 @@
 {"level":"info","message":"Incoming request: GET /api/v1/prepaid-card?searchTerm=ahmed@gmail.com","service":"default-service-name","timestamp":"2026-01-28 16:07:41"}
 {"level":"info","message":"Incoming request: GET /api/v1/prepaid-card?searchTerm=+218911111111","service":"default-service-name","timestamp":"2026-01-28 16:07:54"}
 {"level":"info","message":"Incoming request: GET /api/v1/prepaid-card","service":"default-service-name","timestamp":"2026-01-28 16:07:59"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card","service":"default-service-name","timestamp":"2026-01-28 16:12:52"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card","service":"default-service-name","timestamp":"2026-01-28 16:14:03"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card?searchTerm=394862237936","service":"default-service-name","timestamp":"2026-01-28 16:14:23"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card?used=true","service":"default-service-name","timestamp":"2026-01-28 16:14:27"}

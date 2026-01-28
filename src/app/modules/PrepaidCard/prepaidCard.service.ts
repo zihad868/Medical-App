@@ -142,11 +142,13 @@ const getAllPrepaidCards = async (
 
   return {
     meta: { page, limit, total },
-    data,
-    totalCard,
-    usedCard,
-    unUsedCard,
-    totalAmountOfSell,
+    data: {
+      totalCard,
+      usedCard,
+      unUsedCard,
+      totalAmountOfSell,
+      data,
+    },
   };
 };
 
