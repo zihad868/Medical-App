@@ -57,6 +57,7 @@ const CreatePatientPayment = async (
         data: {
           userId,
           amount,
+          type: "RECHARGE",
         },
       });
     });

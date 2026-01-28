@@ -1652,3 +1652,8 @@
 {"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?searchTerm=Khalifad","service":"default-service-name","timestamp":"2026-01-28 11:51:00"}
 {"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?searchTerm=Khalifa","service":"default-service-name","timestamp":"2026-01-28 11:51:04"}
 {"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?searchTerm=Khali","service":"default-service-name","timestamp":"2026-01-28 11:51:12"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?searchTerm=123456789012255v","service":"default-service-name","timestamp":"2026-01-28 11:55:38"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?searchTerm=123456789","service":"default-service-name","timestamp":"2026-01-28 11:55:51"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card/top-up-purchase-list?searchTerm=Libya","service":"default-service-name","timestamp":"2026-01-28 11:56:10"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/appointment-history","service":"default-service-name","timestamp":"2026-01-28 12:03:22"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/top-up-history","service":"default-service-name","timestamp":"2026-01-28 12:06:59"}

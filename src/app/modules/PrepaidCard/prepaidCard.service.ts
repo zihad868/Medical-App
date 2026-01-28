@@ -160,7 +160,7 @@ const getTopPurchaseList = async (
     paginationHelpers.calculatePagination(options);
   const { searchTerm } = filters;
 
-  const andConditions: Prisma.TopUpWhereInput[] = [];
+  const andConditions: Prisma.TopUpWhereInput[] = [{type: "RECHARGE"}];
 
   if (searchTerm) {
     andConditions.push({
