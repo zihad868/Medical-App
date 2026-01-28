@@ -6,9 +6,12 @@ import sendResponse from "../../../shared/sendResponse";
 import { PrepaidCardService } from "./prepaidCard.service";
 
 const createPrepaidCard = catchAsync(async (req: Request, res: Response) => {
-  const result = await PrepaidCardService.createPrepaidCard(req.body);
 
-  sendResponse(res, {
+  const { amount, quantity } = req.body;
+
+  const result = await PrepaidCardService.createPrepaidCard({ amount, quantity });
+
+  sendResponse(res, {   
     statusCode: httpStatus.CREATED,
     success: true,
     message: "Prepaid card created successfully",
@@ -17,7 +20,7 @@ const createPrepaidCard = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllPrepaidCards = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["searchTerm", "isActive"]);
+  const filters = pick(req.query, ["searchTerm", "used"]);
   const options = pick(req.query, ["limit", "page", "sortBy", "sortOrder"]);
 
   const result = await PrepaidCardService.getAllPrepaidCards(filters, options);

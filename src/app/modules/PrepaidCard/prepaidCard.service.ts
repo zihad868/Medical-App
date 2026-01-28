@@ -6,56 +6,87 @@ import prisma from "../../../shared/prisma";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import { generateUniqueCardNumber } from "../../../helpars/NumberGeneration/card.number";
 
-export const createPrepaidCard = async (payload: { amount: number }) => {
-  // Generate a unique prepaid card number
-  const cardNumber = await generateUniqueCardNumber();
+export const createPrepaidCard = async (payload: {
+  amount: number;
+  quantity: number;
+}) => {
+  const cardsData = [];
 
-  // No need to check 'exists' here — generator already ensures uniqueness
+  for (let i = 0; i < payload.quantity; i++) {
+    const cardNumber = await generateUniqueCardNumber();
 
-  const result = await prisma.prepaidCard.create({
-    data: {
+    cardsData.push({
       cardNumber,
       amount: payload.amount,
       used: false,
-    },
+    });
+  }
+
+  // Bulk insert
+  const result = await prisma.prepaidCard.createMany({
+    data: cardsData,
+    skipDuplicates: true, // safety net
   });
 
-  return result;
+  return {
+    totalCreated: result.count,
+  };
 };
 
+
 const getAllPrepaidCards = async (
-  filters: { searchTerm?: string; isActive?: string | boolean },
+  filters: { searchTerm?: string; used?: boolean; amount?: number },
   options: IPaginationOptions
 ) => {
   const { limit, page, skip, sortBy, sortOrder } =
     paginationHelpers.calculatePagination(options);
-  const { searchTerm, isActive } = filters;
+  const { searchTerm, used, amount } = filters;
 
   const andConditions: Prisma.PrepaidCardWhereInput[] = [];
 
+  // Partial search on cardNumber or topUps.user fields
   if (searchTerm) {
     andConditions.push({
-      cardNumber: {
-        contains: searchTerm,
-        mode: "insensitive",
-      },
+      OR: [
+        { cardNumber: { contains: searchTerm, mode: "insensitive" } },
+        {
+          topUps: {
+            some: {
+              user: {
+                OR: [
+                  { fullName: { contains: searchTerm, mode: "insensitive" } },
+                  { email: { contains: searchTerm, mode: "insensitive" } },
+                  { phoneNumber: { contains: searchTerm, mode: "insensitive" } },
+                  { country: { contains: searchTerm, mode: "insensitive" } },
+                  { city: { contains: searchTerm, mode: "insensitive" } },
+                  { address: { contains: searchTerm, mode: "insensitive" } },
+                ],
+              },
+            },
+          },
+        },
+      ],
     });
   }
 
-  if (isActive !== undefined) {
-    const isActiveBool = String(isActive) === "true";
-    andConditions.push({
-      used: isActiveBool,
-    });
+  // Filter by used (true/false)
+  if (used !== undefined) {
+    andConditions.push({ used });
+  }
+
+  // Filter by amount
+  if (amount !== undefined) {
+    andConditions.push({ amount });
   }
 
   const whereConditions: Prisma.PrepaidCardWhereInput =
     andConditions.length > 0 ? { AND: andConditions } : {};
 
-  const result = await prisma.prepaidCard.findMany({
+  const data = await prisma.prepaidCard.findMany({
     where: whereConditions,
     skip,
     take: limit,
+    distinct: ["id"], // avoid duplicates
     select: {
       id: true,
       cardNumber: true,
@@ -66,6 +97,7 @@ const getAllPrepaidCards = async (
       topUps: {
         select: {
           createdAt: true,
+          amount: true,
           user: {
             select: {
               id: true,
@@ -77,31 +109,26 @@ const getAllPrepaidCards = async (
               address: true,
               profileImage: true,
             },
-          }
+          },
         },
       },
     },
     orderBy:
       sortBy && sortOrder
         ? { [sortBy]: sortOrder }
-        : {
-            createdAt: "desc",
-          },
+        : { createdAt: "desc" },
   });
 
-  const total = await prisma.prepaidCard.count({
-    where: whereConditions,
-  });
+  const total = await prisma.prepaidCard.count({ where: whereConditions });
 
   return {
-    meta: {
-      page,
-      limit,
-      total,
-    },
-    data: result,
+    meta: { page, limit, total },
+    data,
   };
 };
+
+
+
 
 const getPrepaidCardById = async (id: string) => {
   const result = await prisma.prepaidCard.findUnique({
