@@ -41,6 +41,19 @@ enum WeekDay {
   SATURDAY
 }
 
+enum Country {
+  LIBYA
+  TUNISIA
+  EGYPT
+  ALGERIA
+}
+
+enum TopUpType {
+   RECHARGE
+   REFERALL
+   BOOKING
+}
+
 model User {
   id String @id @default(cuid())
 
@@ -396,6 +409,7 @@ model BookingAppointment {
 
   doctorRatings DoctorRating[]
   doctorNotifications DoctorNotification[]
+  topUps TopUp[]
 
   @@index([clinicId])
   @@index([doctorId])
@@ -481,20 +495,6 @@ model Chat {
 }
 
 
-model TopUp {
-  id String @id @default(cuid())
-
-  userId String
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  amount  Float
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([userId])
-  @@map("top_ups")
-}
 
 
 model Withdraw {
@@ -554,13 +554,6 @@ model Insurances{
   @@map("insurances")
 }
 
-
-enum Country {
-  LIBYA
-  TUNISIA
-  EGYPT
-  ALGERIA
-}
 
 
 model PatientPlatformSubscription {
@@ -626,4 +619,41 @@ model PurchaseClinicPlatformSubscription {
   updatedAt DateTime @updatedAt
 
   @@map("purchase_clinic_platform_subscriptions")
+}
+
+
+model PrepaidCard{
+  id String @id @default(cuid())
+
+  cardNumber String   @unique
+  amount       Float
+  isActive     Boolean @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("prepaid_cards")
+}
+
+
+
+
+model TopUp {
+  id String @id @default(cuid())
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  amount         Float
+  cardNumber     String? 
+  appointmentId  String?
+  type           TopUpType
+
+  appointment BookingAppointment? @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("top_ups")
 }
