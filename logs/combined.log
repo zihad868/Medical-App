@@ -1787,3 +1787,13 @@
 {"level":"info","message":"Incoming request: PATCH /api/v1/patient/profile-update","service":"default-service-name","timestamp":"2026-01-29 10:39:22"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/patient/profile-update","service":"default-service-name","timestamp":"2026-01-29 10:39:40"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/patient/profile-update","service":"default-service-name","timestamp":"2026-01-29 10:39:53"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-29 11:10:19"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-29 11:10:44"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-29 11:10:49"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-29 11:11:55"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-29 11:12:14"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-29 11:12:37"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-29 11:14:01"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-29 11:14:19"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-29 11:15:09"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-29 11:17:25"}
