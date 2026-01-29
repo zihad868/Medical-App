@@ -12,12 +12,12 @@ import { generateReferralCode } from "../../../helpars/referralles";
 const client = Twilio(config.twilio.accountSid, config.twilio.authToken);
 
 // Helper to generate access & refresh tokens
-const generateTokens = (user: User) => {
+export const generateTokens = (user: User, role?: string) => {
   const accessToken = jwtHelpers.generateToken(
     {
       id: user.id,
       phoneNumber: user.phoneNumber,
-      role: user.role,
+      role: user.role || role,
     },
     config.jwt.jwt_secret as string,
     config.jwt.expires_in as string,
@@ -27,7 +27,7 @@ const generateTokens = (user: User) => {
     {
       id: user.id,
       phoneNumber: user.phoneNumber,
-      role: user.role,
+      role: user.role || role,
     },
     config.jwt.refresh_token_secret as string,
     config.jwt.refresh_token_expires_in as string,

@@ -4,6 +4,7 @@ import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
+import { generateTokens } from "../Auth/auth.service";
 
 interface DoctorFilters {
   search?: string; // name or speciality
@@ -79,14 +80,15 @@ const getClinicProfile = async (userId: string) => {
 
   const { id: clinicId, ...clinicData } = user.clinic || {};
 
-  const activeSubscription = await prisma.purchaseClinicPlatformSubscription.findFirst({
-    where: {
-      userId: userId,
-    },
-    orderBy: {
-      createdAt: "desc"
-    }
-  })
+  const activeSubscription =
+    await prisma.purchaseClinicPlatformSubscription.findFirst({
+      where: {
+        userId: userId,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
 
   return {
     ...user,
@@ -98,7 +100,7 @@ const getClinicProfile = async (userId: string) => {
           // weightedRating: Number(weightedRating.toFixed(1)),
         }
       : null,
-    activeSubscription
+    activeSubscription,
   };
 };
 
@@ -106,6 +108,8 @@ const updateClinicProfile = async (userId: string, payload: any) => {
   // 1️⃣ Check if user exists
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+
+  const { accessToken } = generateTokens(user, UserRole.CLINIC);
 
   // 2️⃣ Update user & upsert clinic
   const updatedUser = await prisma.user.update({
@@ -116,6 +120,7 @@ const updateClinicProfile = async (userId: string, payload: any) => {
       ...(payload.city && { city: payload.city }),
       ...(payload.address && { address: payload.address }),
       role: UserRole.CLINIC,
+      accessToken,
       ...(payload.profileCompleted !== undefined && {
         profileCompleted: payload.profileCompleted,
         ...(payload.email && { email: payload.email }),
@@ -161,7 +166,7 @@ const updateClinicProfile = async (userId: string, payload: any) => {
       role: true,
       referralCode: true,
       email: true,
-
+      accessToken: true,
       clinic: {
         select: {
           id: true,

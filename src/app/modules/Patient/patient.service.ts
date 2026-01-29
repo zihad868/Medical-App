@@ -5,6 +5,7 @@ import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { Notification } from "../Notification/notification.service";
+import { generateTokens } from "../Auth/auth.service";
 
 interface DoctorFilters {
   search?: string; // name or speciality
@@ -54,23 +55,26 @@ const getPatientProfile = async (userId: string) => {
     },
   });
 
-    const activeSubscription = await prisma.purchasePatientPlatformSubscription.findFirst({
-    where: {
-      userId: userId,
-    },
-    orderBy: {
-      createdAt: "desc"
-    }
-  })
+  const activeSubscription =
+    await prisma.purchasePatientPlatformSubscription.findFirst({
+      where: {
+        userId: userId,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
 
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
-  return {user, activeSubscription};
+  return { user, activeSubscription };
 };
 
 const updatePatientProfile = async (userId: string, payload: any) => {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+
+  const { accessToken } = generateTokens(user, UserRole.PATIENT);
 
   const updatedUser = await prisma.user.update({
     where: { id: userId },
@@ -84,6 +88,7 @@ const updatePatientProfile = async (userId: string, payload: any) => {
       ...(payload.city && { city: payload.city }),
       ...(payload.address && { address: payload.address }),
       ...(payload.profileImage && { profileImage: payload.profileImage }),
+      accessToken,
       ...(payload.profileCompleted !== undefined && {
         profileCompleted: payload.profileCompleted,
         ...(payload.email && {
@@ -131,7 +136,7 @@ const updatePatientProfile = async (userId: string, payload: any) => {
       referralCode: true,
       wallet: true,
       email: true,
-
+      accessToken: true,
       patient: {
         select: {
           latitude: true,
@@ -980,7 +985,7 @@ const bookingAppointment = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Doctor consult fee not found");
   }
 
-  if(!user.platformSubscriptionActive){
+  if (!user.platformSubscriptionActive) {
     // throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
     return "Platform subscription is not active";
   }
@@ -1156,7 +1161,6 @@ const bookingAppointment = async (
       },
     });
 
-
     // Crete top up history
     await tx.topUp.create({
       data: {
@@ -1166,7 +1170,6 @@ const bookingAppointment = async (
         type: TopUpType.BOOKING,
       },
     });
-
 
     // Increment clinic wallet
     await tx.user.update({

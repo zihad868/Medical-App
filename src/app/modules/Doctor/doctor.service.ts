@@ -4,6 +4,7 @@ import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
+import { generateTokens } from "../Auth/auth.service";
 
 const getDoctorProfile = async (userId: string) => {
   console.log("userId --->", userId);
@@ -36,18 +37,18 @@ const getDoctorProfile = async (userId: string) => {
           clinicId: true,
           joinClinicDate: true,
           createdAt: true,
-               clinic: {
-        select: {
-          logo: true,
-          clinicName: true,
-          about: true,
-          contactPhone: true,
-          location: true,
-          latitude: true,
-          longitude: true,
-                   adminVerified: true,
-        },
-      },
+          clinic: {
+            select: {
+              logo: true,
+              clinicName: true,
+              about: true,
+              contactPhone: true,
+              location: true,
+              latitude: true,
+              longitude: true,
+              adminVerified: true,
+            },
+          },
         },
       },
       ratingsReceived: {
@@ -79,6 +80,8 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
+  const { accessToken } = generateTokens(user, UserRole.DOCTOR);
+
   const updatedUser = await prisma.user.update({
     where: { id: userId },
     data: {
@@ -91,11 +94,12 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
       ...(payload.city && { city: payload.city }),
       ...(payload.address && { address: payload.address }),
       ...(payload.profileImage && { profileImage: payload.profileImage }),
+      accessToken,
       ...(payload.profileCompleted !== undefined && {
         profileCompleted: payload.profileCompleted,
         ...(payload.email && {
-              email: payload.email,
-            }),
+          email: payload.email,
+        }),
       }),
 
       role: UserRole.DOCTOR,
@@ -104,23 +108,19 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
         upsert: {
           create: {
             speciality: payload.speciality,
-            experience:
-              payload.experience
-                ? (payload.experience)
-                : undefined,
+            experience: payload.experience ? payload.experience : undefined,
             licenseNumber: payload.licenseNumber,
-            consultFee:
-              payload.consultFee
-                ? Number(payload.consultFee)
-                : undefined,
+            consultFee: payload.consultFee
+              ? Number(payload.consultFee)
+              : undefined,
             clinicId: payload.clinicId,
           },
           update: {
             ...(payload.speciality && {
               speciality: payload.speciality,
             }),
-            ...(payload.experience  && {
-              experience: (payload.experience),
+            ...(payload.experience && {
+              experience: payload.experience,
             }),
             ...(payload.licenseNumber && {
               licenseNumber: payload.licenseNumber,
@@ -131,10 +131,9 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
             ...(payload.clinicId && {
               clinicId: payload.clinicId,
             }),
-             ...(payload.clinicId && {
+            ...(payload.clinicId && {
               joinClinicDate: new Date(),
             }),
-             
           },
         },
       },
@@ -154,7 +153,8 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
       status: true,
       role: true,
       referralCode: true,
-       email: true,
+      email: true,
+      accessToken: true,
 
       doctor: {
         select: {
@@ -172,7 +172,6 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
   return updatedUser;
 };
 
-
 const addWorkingHours = async (
   userId: string,
   payload: {
@@ -183,7 +182,7 @@ const addWorkingHours = async (
       capacity: number;
       isActive: boolean;
     }[];
-  }
+  },
 ) => {
   const doctor = await prisma.doctor.findUnique({
     where: { userId },
@@ -216,7 +215,7 @@ const addWorkingHours = async (
   });
 
   // 3️⃣ Create new slots
-  const slotsData = payload.slots.map(slot => ({
+  const slotsData = payload.slots.map((slot) => ({
     workingDayId: workingDay.id,
     startTime: slot.startTime,
     endTime: slot.endTime,
@@ -275,11 +274,14 @@ const getWorkingHoursByDay = async (userId: string) => {
   };
 };
 
-
-const getAppointments = async (userId: string, filters: any, options: IPaginationOptions) => {
+const getAppointments = async (
+  userId: string,
+  filters: any,
+  options: IPaginationOptions,
+) => {
   const { page, limit, skip, sortBy, sortOrder } =
     paginationHelpers.calculatePagination(options);
-  
+
   const doctor = await prisma.doctor.findUnique({
     where: { userId },
   });
@@ -348,8 +350,8 @@ const getAppointments = async (userId: string, filters: any, options: IPaginatio
       doctorRatings: {
         select: {
           rating: true,
-        }
-      }
+        },
+      },
     },
     skip,
     take: limit,
@@ -372,16 +374,20 @@ const getAppointments = async (userId: string, filters: any, options: IPaginatio
   };
 };
 
+const createDoctorInsurance = async (
+  userId: string,
+  payload: {
+    insuranceDetails: string;
+    image: string;
+  },
+) => {
+  const doctor = await prisma.user.findUnique({
+    where: { id: userId, role: UserRole.DOCTOR },
+    include: { doctor: true },
+  });
 
-
-const createDoctorInsurance = async (userId: string, payload: {
-  insuranceDetails: string;
-  image: string;
-}) => {
-    const doctor = await prisma.user.findUnique({ where: { id: userId, role: UserRole.DOCTOR }, include: { doctor: true } });
-
-  if (!doctor || !doctor.doctor) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
-
+  if (!doctor || !doctor.doctor)
+    throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
 
   return await prisma.doctorInsurance.create({
     data: {
@@ -398,11 +404,15 @@ const updateDoctorInsurance = async (
   payload: {
     insuranceDetails?: string;
     image?: string;
-  }
+  },
 ) => {
-    const doctor = await prisma.user.findUnique({ where: { id: userId, role: UserRole.DOCTOR }, include: { doctor: true } });
+  const doctor = await prisma.user.findUnique({
+    where: { id: userId, role: UserRole.DOCTOR },
+    include: { doctor: true },
+  });
 
-  if (!doctor || !doctor.doctor) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+  if (!doctor || !doctor.doctor)
+    throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
 
   const isExist = await prisma.doctorInsurance.findUnique({
     where: {
@@ -423,9 +433,13 @@ const updateDoctorInsurance = async (
 };
 
 const deleteDoctorInsurance = async (userId: string, insuranceId: string) => {
-  const doctor = await prisma.user.findUnique({ where: { id: userId, role: UserRole.DOCTOR }, include: { doctor: true } });
+  const doctor = await prisma.user.findUnique({
+    where: { id: userId, role: UserRole.DOCTOR },
+    include: { doctor: true },
+  });
 
-  if (!doctor || !doctor.doctor) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+  if (!doctor || !doctor.doctor)
+    throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
 
   const isExist = await prisma.doctorInsurance.findUnique({
     where: {
@@ -445,9 +459,13 @@ const deleteDoctorInsurance = async (userId: string, insuranceId: string) => {
 };
 
 const getDoctorInsurances = async (userId: string) => {
-    const doctor = await prisma.user.findUnique({ where: { id: userId, role: UserRole.DOCTOR }, include: { doctor: true } });
+  const doctor = await prisma.user.findUnique({
+    where: { id: userId, role: UserRole.DOCTOR },
+    include: { doctor: true },
+  });
 
-  if (!doctor || !doctor.doctor) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+  if (!doctor || !doctor.doctor)
+    throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
 
   return await prisma.doctorInsurance.findMany({
     where: {
@@ -455,7 +473,6 @@ const getDoctorInsurances = async (userId: string) => {
     },
   });
 };
-
 
 export const DoctorService = {
   updateDoctorProfile,
