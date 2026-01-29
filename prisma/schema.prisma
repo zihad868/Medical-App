@@ -386,13 +386,13 @@ model BookingAppointment {
   id String @id @default(cuid())
 
   clinicId String
-  clinic   Clinic @relation("ClinicBooking", fields: [clinicId], references: [id])
+  clinic   Clinic @relation("ClinicBooking", fields: [clinicId], references: [id], onDelete: Cascade)
 
   doctorId String
-  doctor   Doctor @relation("DoctorBooking", fields: [doctorId], references: [id])
+  doctor   Doctor @relation("DoctorBooking", fields: [doctorId], references: [id], onDelete: Cascade)
 
   patientId String
-  patient   Patient @relation("PatientBooking", fields: [patientId], references: [id])
+  patient   Patient @relation("PatientBooking", fields: [patientId], references: [id], onDelete: Cascade)
 
   // workingSlotId String
   // workingSlot   WorkingSlot @relation(fields: [workingSlotId], references: [id], onDelete: Cascade)
