@@ -248,32 +248,31 @@ const StripeGenerateOnboardingLink = async (userId: string) => {
   return generateAccount;
 };
 
-const withdraBalance = async (doctorId: string, amount: number) => {
-  const doctor = await prisma.user.findUnique({
+const withdraBalance = async (userId: string, amount: number) => {
+  const user = await prisma.user.findUnique({
     where: {
-      id: doctorId,
+      id: userId,
     },
   });
 
-  if (!doctor) {
+  if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
   }
 
-  if (!doctor.stripeDetailsSubmitted && !doctor.stripePayoutsEnabled) {
+  if (!user.stripeDetailsSubmitted && !user.stripePayoutsEnabled) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Stripe account not completed");
   }
 
-  if (doctor.wallet < amount) {
+  if (user.wallet < amount) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
   }
 
-  const transfer = await BalanceTransfer(amount, doctor.stripeAccountId || "");
-
+  const transfer = await BalanceTransfer(amount, user.stripeAccountId || "");
   if (transfer.id) {
     // If Clener need to update wallet
     await prisma.user.update({
       where: {
-        id: doctorId,
+        id: userId,
       },
       data: {
         wallet: {
@@ -282,13 +281,22 @@ const withdraBalance = async (doctorId: string, amount: number) => {
       },
     });
 
-    // Create transfer record
-    await prisma.withdraw.create({
+    // top up record
+    await prisma.topUp.create({
       data: {
-        userId: doctorId,
+        userId: userId,
         amount: amount,
+        type: "WITHDRAW",
       },
     });
+
+    // Create transfer record
+    // await prisma.withdraw.create({
+    //   data: {
+    //     userId: doctorId,
+    //     amount: amount,
+    //   },
+    // });
   }
 
   return transfer;

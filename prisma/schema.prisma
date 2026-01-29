@@ -52,6 +52,7 @@ enum TopUpType {
    RECHARGE
    REFERALL
    BOOKING
+   WITHDRAW
 }
 
 model User {
