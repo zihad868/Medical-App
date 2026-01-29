@@ -985,10 +985,10 @@ const bookingAppointment = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Doctor consult fee not found");
   }
 
-  if (!user.platformSubscriptionActive) {
-    // throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
-    return "Platform subscription is not active";
-  }
+  // if (!user.platformSubscriptionActive) {
+  //   // throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
+  //   return "Platform subscription is not active";
+  // }
 
   if (user.wallet < doctor.consultFee) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
