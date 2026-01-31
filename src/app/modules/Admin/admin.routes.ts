@@ -36,6 +36,12 @@ router.patch(
 );
 
 router.patch(
+  "/set-service-free/:userId",
+  // auth(UserRole.ADMIN),
+  AdminController.SetServiceFree
+);
+
+router.patch(
   "/banned-user/:userId",
   // auth(UserRole.ADMIN),
   AdminController.bannedUser
@@ -52,5 +58,6 @@ router.get(
   // auth(UserRole.ADMIN),
   AdminController.getClinicPlatformSubscription
 );
+
 
 export const AdminRoutes = router;

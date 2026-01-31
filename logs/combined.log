@@ -1803,3 +1803,8 @@
 {"level":"info","message":"Incoming request: GET /api/v1/allow-notification","service":"default-service-name","timestamp":"2026-01-31 12:09:42"}
 {"level":"info","message":"Incoming request: POST /api/v1/allow-notification","service":"default-service-name","timestamp":"2026-01-31 12:09:50"}
 {"level":"info","message":"Incoming request: GET /api/v1/allow-notification","service":"default-service-name","timestamp":"2026-01-31 12:09:54"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?adminVerified=false","service":"default-service-name","timestamp":"2026-01-31 12:11:18"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic","service":"default-service-name","timestamp":"2026-01-31 12:12:52"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/admin/set-service-free/cmkz16a1b0004kselpz826lf4","service":"default-service-name","timestamp":"2026-01-31 12:19:16"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/admin/set-service-free/cmkz16a1b0004kselpz826lf4","service":"default-service-name","timestamp":"2026-01-31 12:21:10"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic","service":"default-service-name","timestamp":"2026-01-31 12:21:16"}

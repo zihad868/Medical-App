@@ -116,6 +116,21 @@ const getClinicPlatformSubscription = catchAsync(async (req: Request, res: Respo
   });
 });
 
+const SetServiceFree = catchAsync(async (req: Request, res: Response) => {
+  const { userId } = req.params;
+
+  const { serviceFree } = req.body;
+
+  const result = await AdminService.SetServiceFree(userId, serviceFree);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Service free set successfully",
+    data: result,
+  });
+});
+
 export const AdminController = {
   getDoctors,
   getPatients,
@@ -124,5 +139,6 @@ export const AdminController = {
   AdminStats,
   bannedUser,
   getPatientPlatformSubscription,
-  getClinicPlatformSubscription
+  getClinicPlatformSubscription,
+  SetServiceFree
 };

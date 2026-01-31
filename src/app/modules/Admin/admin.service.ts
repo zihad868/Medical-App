@@ -242,6 +242,7 @@ const getClinics = async (filters: any, options: IPaginationOptions) => {
         address: true,
         email: true,
         phoneNumber: true,
+        serviceFree: true,
         clinic: {
             select: {
                 managerName: true,
@@ -280,7 +281,8 @@ const getClinics = async (filters: any, options: IPaginationOptions) => {
         clinicName: user.clinic?.clinicName,
         about: user.clinic?.about,
         contactPhone: user.clinic?.contactPhone,
-        adminVerified: user.clinic?.adminVerified
+        adminVerified: user.clinic?.adminVerified,
+        serviceFree: user.serviceFree,
     }));
   
     return {
@@ -548,6 +550,31 @@ const getClinicPlatformSubscription = async (filters: any, options: IPaginationO
     };
 }
 
+const SetServiceFree = async (userId: string, serviceFree: number) => {
+
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId
+    }
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'User not found');
+  }
+
+  console.log(serviceFree)
+
+    const result = await prisma.user.update({
+        where: {
+            id: userId
+        },
+        data: {
+            serviceFree: serviceFree
+        }
+    });
+    return result;
+}
+
 export const AdminService = {
     getDoctors,
     getPatients,
@@ -556,5 +583,6 @@ export const AdminService = {
     AdminStats,
     bannedUser,
     getPatientPlatformSubscription,
-    getClinicPlatformSubscription
+  getClinicPlatformSubscription,
+    SetServiceFree
 };
