@@ -1797,3 +1797,9 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-01-29 11:14:19"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-29 11:15:09"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-01-29 11:17:25"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-notification","service":"default-service-name","timestamp":"2026-01-31 12:09:11"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-notification","service":"default-service-name","timestamp":"2026-01-31 12:09:15"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-notification","service":"default-service-name","timestamp":"2026-01-31 12:09:21"}
+{"level":"info","message":"Incoming request: GET /api/v1/allow-notification","service":"default-service-name","timestamp":"2026-01-31 12:09:42"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-notification","service":"default-service-name","timestamp":"2026-01-31 12:09:50"}
+{"level":"info","message":"Incoming request: GET /api/v1/allow-notification","service":"default-service-name","timestamp":"2026-01-31 12:09:54"}

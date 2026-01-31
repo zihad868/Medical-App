@@ -76,6 +76,7 @@ model User {
   email              String?
   profileCompleted   Boolean @default(false)
   banned             Boolean @default(false)
+  serviceFree        Float @default(0)
 
   // Referalls
   referralCode          String?     @unique
@@ -682,3 +683,10 @@ model TopUp {
   @@map("top_ups")
 }
 
+model AllowNotification{
+  id String @id @default(cuid())
+
+  isEnable Boolean @default(true)
+
+  @@map("allow_notifications")
+}

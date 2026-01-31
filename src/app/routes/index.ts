@@ -20,6 +20,7 @@ import { InsuranceRoutes } from "../modules/Insurance/insurance.routes";
 import { PatientPlatformSubscriptionRoutes } from "../modules/PatientPlatformSubscription/patientPlatformSubscription.routes";
 import { ClinicPlatformSubscriptionRoutes } from "../modules/ClinicPlatformSubscription/clinicPlatformSubscription.routes";
 import { PrepaidCardRoutes } from "../modules/PrepaidCard/prepaidCard.routes";
+import { AllowNotificationRoutes } from "../modules/AllowNotification/allowNotification.routes";
 
 const router = express.Router();
 
@@ -104,6 +105,10 @@ const moduleRoutes = [
     path: "/prepaid-card",
     route: PrepaidCardRoutes,
   },
+  {
+    path: "/allow-notification",
+    route: AllowNotificationRoutes,
+  }
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));
