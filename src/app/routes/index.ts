@@ -21,6 +21,7 @@ import { PatientPlatformSubscriptionRoutes } from "../modules/PatientPlatformSub
 import { ClinicPlatformSubscriptionRoutes } from "../modules/ClinicPlatformSubscription/clinicPlatformSubscription.routes";
 import { PrepaidCardRoutes } from "../modules/PrepaidCard/prepaidCard.routes";
 import { AllowNotificationRoutes } from "../modules/AllowNotification/allowNotification.routes";
+import { AllowAiChatRoutes } from "../modules/AllowAiChat/allowAiChat.routes";
 
 const router = express.Router();
 
@@ -108,6 +109,10 @@ const moduleRoutes = [
   {
     path: "/allow-notification",
     route: AllowNotificationRoutes,
+  },
+  {
+    path: "/allow-ai-chat",
+    route: AllowAiChatRoutes,
   }
 ];
 

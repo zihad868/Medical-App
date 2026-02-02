@@ -399,16 +399,20 @@ model BookingAppointment {
   // workingSlotId String
   // workingSlot   WorkingSlot @relation(fields: [workingSlotId], references: [id], onDelete: Cascade)
   
-  consultDate   DateTime
-  startTime     String? 
-  endTime       String? 
-  serialNumber  Int
-  amount        Float @default(0)
-  returnBalance Boolean @default(false)
-  status        BookingStatus @default(PENDING)
+  consultDate             DateTime
+  startTime               String? 
+  endTime                 String? 
+  serialNumber            Int
+  clinicServiceFee        Float @default(0)
+  patientServiceFee       Float @default(0)
+  returnBalance           Boolean @default(false)
+  status                  BookingStatus @default(PENDING)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  refundPatient           Boolean @default(false)
+  refundClinic            Boolean @default(false)
+
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
 
   doctorRatings DoctorRating[]
   doctorNotifications DoctorNotification[]
@@ -689,4 +693,12 @@ model AllowNotification{
   isEnable Boolean @default(true)
 
   @@map("allow_notifications")
+}
+
+model AllowAiChat{
+  id String @id @default(cuid())
+
+  isEnable Boolean @default(true)
+
+  @@map("allow_ai_chats")
 }
