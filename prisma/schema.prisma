@@ -702,3 +702,15 @@ model AllowAiChat{
 
   @@map("allow_ai_chats")
 }
+
+
+model PatientServiceFee {
+  id String @id @default(cuid())
+
+  amount Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("patient_service_fees")
+}

@@ -1140,7 +1140,6 @@ const bookingAppointment = async (
         patientId: patientId,
         doctorId: doctorId,
         clinicId: clinicEntity.id,
-        amount: doctor.consultFee || 0,
         returnBalance: false,
         // workingSlotId: workingSlotId,
         consultDate: inputDate,

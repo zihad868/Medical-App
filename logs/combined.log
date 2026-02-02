@@ -1814,3 +1814,7 @@
 {"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-02 18:05:52"}
 {"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-02 18:06:08"}
 {"level":"info","message":"Incoming request: GET /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-02 18:06:17"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-service-fee","service":"default-service-name","timestamp":"2026-02-02 19:04:15"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient-service-fee","service":"default-service-name","timestamp":"2026-02-02 19:04:47"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient-service-fee","service":"default-service-name","timestamp":"2026-02-02 19:04:58"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient-service-fee","service":"default-service-name","timestamp":"2026-02-02 19:05:02"}
