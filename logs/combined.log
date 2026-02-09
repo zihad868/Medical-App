@@ -1818,3 +1818,16 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient-service-fee","service":"default-service-name","timestamp":"2026-02-02 19:04:47"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient-service-fee","service":"default-service-name","timestamp":"2026-02-02 19:04:58"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient-service-fee","service":"default-service-name","timestamp":"2026-02-02 19:05:02"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient-service-fee","service":"default-service-name","timestamp":"2026-02-09 10:48:46"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic","service":"default-service-name","timestamp":"2026-02-09 10:49:01"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic","service":"default-service-name","timestamp":"2026-02-09 11:01:42"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/admin/clinic-verified/cmkrx9g61000mksprj6wsu3uo","service":"default-service-name","timestamp":"2026-02-09 11:20:00"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/admin/set-service-free/cmkrxadp2000nkspre8q87lj4","service":"default-service-name","timestamp":"2026-02-09 11:20:11"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/admin/set-service-free/cmkrx9g61000mksprj6wsu3uo","service":"default-service-name","timestamp":"2026-02-09 11:20:27"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic","service":"default-service-name","timestamp":"2026-02-09 11:20:44"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/admin/set-service-free/cmkrx9g61000mksprj6wsu3uo","service":"default-service-name","timestamp":"2026-02-09 11:22:52"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/admin/clinic-verified/cmkrx9g61000mksprj6wsu3uo","service":"default-service-name","timestamp":"2026-02-09 11:23:09"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic?trial","service":"default-service-name","timestamp":"2026-02-09 11:24:31"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/admin/set-service-free/cmkrx9g61000mksprj6wsu3uo","service":"default-service-name","timestamp":"2026-02-09 11:24:49"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/admin/set-service-free/cmkrx9g61000mksprj6wsu3uo","service":"default-service-name","timestamp":"2026-02-09 11:25:01"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic","service":"default-service-name","timestamp":"2026-02-09 11:25:09"}

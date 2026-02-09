@@ -249,6 +249,7 @@ model Clinic {
   longitude     Float?
   adminVerified Boolean @default(false)
   views         Int @default(0)
+  trial         Boolean @default(true)
 
   specialists ClinicSpecialist[]
   insurances  ClinicInsurance[]
