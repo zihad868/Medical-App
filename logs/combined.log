@@ -1831,3 +1831,11 @@
 {"level":"info","message":"Incoming request: PATCH /api/v1/admin/set-service-free/cmkrx9g61000mksprj6wsu3uo","service":"default-service-name","timestamp":"2026-02-09 11:24:49"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/admin/set-service-free/cmkrx9g61000mksprj6wsu3uo","service":"default-service-name","timestamp":"2026-02-09 11:25:01"}
 {"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic","service":"default-service-name","timestamp":"2026-02-09 11:25:09"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-09 11:45:01"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-09 11:45:16"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-09 11:45:32"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-09 11:55:07"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-09 11:58:31"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-09 11:58:47"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-09 11:59:26"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-09 11:59:35"}

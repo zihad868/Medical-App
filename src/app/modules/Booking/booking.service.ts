@@ -3,16 +3,18 @@ import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
+import { BookingInterface } from "./booking.interface";
 
-const createBooking = async (patientId: string, payload: any) => {
-  const { clinicId, doctorId, date, time } = payload;
+
+const createBooking = async (patientId: string, payload: BookingInterface) => {
+  const { clinicId, doctorId, workingSlotId, consultDate } = payload;
 
   // Check if doctor works on that day
   const workingHours = await prisma.workingHours.findFirst({
     where: {
       doctorId,
-      day: new Date(date).toLocaleDateString("en-US", { weekday: "long" }),
-      slots: { has: time },
+      // day: new Date(consultDate).toLocaleDateString("en-US", { weekday: "long" }),
+      // slots: { has: time },
     },
   });
   if (!workingHours) {
@@ -26,7 +28,7 @@ const createBooking = async (patientId: string, payload: any) => {
   const existingBookings = await prisma.bookingAppointment.count({
     where: {
       doctorId,
-      // date: new Date(date),
+      consultDate: new Date(consultDate),
       // time,
       status: { in: [BookingStatus.PENDING, BookingStatus.INPROGRESS] },
     },
@@ -42,17 +44,32 @@ const createBooking = async (patientId: string, payload: any) => {
   });
   const serialNumber = lastBooking ? lastBooking.serialNumber + 1 : 1;
 
-  // return await prisma.bookingAppointment.create({
-  //   data: {
-  //     clinicId,
-  //     doctorId,
-  //     patientId,
-  //     // date: new Date(date),
-  //     // time,
-  //     serialNumber,
-  //     status: BookingStatus.PENDING,
-  //   },
-  // });
+
+  // Get working slot
+  const workingSlot = await prisma.workingSlot.findFirst({
+    where: {
+      id: payload.workingSlotId,
+    },
+  });
+
+  if (!workingSlot) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid working slot");
+  }
+
+  return await prisma.bookingAppointment.create({
+    data: {
+      clinicId,
+      doctorId,
+      patientId,
+      serialNumber,
+      consultDate: payload.consultDate,
+      startTime: workingSlot.startTime,
+      endTime: workingSlot.endTime,
+      clinicServiceFee: 0,
+      patientServiceFee: 0,
+      status: BookingStatus.PENDING,
+    },
+  });
 };
 
 const getBookings = async (userId: string, role: string, options: any) => {

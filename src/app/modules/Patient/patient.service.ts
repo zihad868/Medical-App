@@ -956,6 +956,23 @@ const bookingAppointment = async (
   workingSlotId: string,
   consultDate: string,
 ) => {
+
+  const adminUser = await prisma.user.findUnique({
+    where: { phoneNumber: `${process.env.ADMIN_PHONE_NUMBER}` },
+  });
+
+
+  if(!adminUser){
+    throw new ApiError(httpStatus.NOT_FOUND, "Admin not found");
+  }
+
+  const patientServiceFee = await prisma.patientServiceFee.findFirst({
+  });
+
+  if(!patientServiceFee){
+    throw new ApiError(httpStatus.NOT_FOUND, "Patient service fee not set");
+  }
+
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
@@ -990,9 +1007,9 @@ const bookingAppointment = async (
   //   return "Platform subscription is not active";
   // }
 
-  if (user.wallet < doctor.consultFee) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
-  }
+  // if (user.wallet < doctor.consultFee) {
+  //   throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
+  // }
 
   const clinic = await prisma.user.findUnique({
     where: {
@@ -1009,7 +1026,7 @@ const bookingAppointment = async (
 
   const clinicEntity = clinic.clinic;
 
-  console.log(doctor.clinicId, clinicEntity.id);
+  console.log("--->",doctor.clinicId, clinicEntity.id);
 
   // 1️⃣ Validate Working Slot & Get details
   const workingSlot = await prisma.workingSlot.findUnique({
@@ -1086,8 +1103,8 @@ const bookingAppointment = async (
     throw new ApiError(httpStatus.BAD_REQUEST, "Slot is fully booked");
   }
 
-  const slotDoctorId = workingSlot.workingDay.doctorId;
-  const slotClinicId = workingSlot.workingDay.doctor.clinicId;
+  // const slotDoctorId = workingSlot.workingDay.doctorId;
+  // const slotClinicId = workingSlot.workingDay.doctor.clinicId;
 
   // if (doctorId !== slotDoctorId) {
   //     throw new ApiError(httpStatus.BAD_REQUEST, "Doctor ID does not match the working slot");
@@ -1099,25 +1116,6 @@ const bookingAppointment = async (
   // Ideally run this in transaction to avoid race conditions on serialNumber/capacity.
 
   const result = await prisma.$transaction(async (tx) => {
-    // Re-check count inside transaction for safety
-    const currentCount = await tx.bookingAppointment.count({
-      where: {
-        // workingSlotId,
-        doctorId,
-        clinicId,
-        consultDate: {
-          equals: inputDate,
-        },
-        status: {
-          not: BookingStatus.CANCELLED,
-        },
-      },
-    });
-
-    if (currentCount >= workingSlot.capacity) {
-      throw new ApiError(httpStatus.BAD_REQUEST, "Slot is fully booked");
-    }
-
     // Calculate Serial Number: Find the latest booking for this slot+date
     const lastBooking = await tx.bookingAppointment.findFirst({
       where: {
@@ -1140,13 +1138,14 @@ const bookingAppointment = async (
         patientId: patientId,
         doctorId: doctorId,
         clinicId: clinicEntity.id,
-        returnBalance: false,
         // workingSlotId: workingSlotId,
         consultDate: inputDate,
         status: BookingStatus.PENDING,
         startTime: workingSlot.startTime,
         endTime: workingSlot.endTime,
         serialNumber: nextSerialNumber,
+        clinicServiceFee: clinicEntity.serviceFee,
+        patientServiceFee: patientServiceFee.amount,
       },
     });
 
@@ -1170,23 +1169,14 @@ const bookingAppointment = async (
       },
     });
 
-    // Increment clinic wallet
-    await tx.user.update({
-      where: { id: clinicId },
-      data: {
-        wallet: {
-          increment: doctor.consultFee || 0,
-        },
-      },
-    });
 
-    // // Send notification to doctor
-    // await Notification.DoctorNotification(
-    //   booking.id,
-    //   doctorId,
-    //   "New Appointment",
-    //    doctor.user?.fcmToken || ""
-    // );
+  
+
+    // send clinic notification
+
+
+
+
 
     return booking;
   });

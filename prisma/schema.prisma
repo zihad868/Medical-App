@@ -53,6 +53,7 @@ enum TopUpType {
    REFERALL
    BOOKING
    WITHDRAW
+   APPOINTMENT
 }
 
 model User {
@@ -406,7 +407,8 @@ model BookingAppointment {
   serialNumber            Int
   clinicServiceFee        Float @default(0)
   patientServiceFee       Float @default(0)
-  returnBalance           Boolean @default(false)
+  returnPatientBalance    Boolean @default(false)
+  returnClinicBalance     Boolean @default(false)
   status                  BookingStatus @default(PENDING)
 
   refundPatient           Boolean @default(false)
