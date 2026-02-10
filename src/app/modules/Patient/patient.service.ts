@@ -1157,12 +1157,22 @@ const bookingAppointment = async (
       },
     });
 
-    // Increment clinic wallet
+    // Decrement clinic wallet
     await tx.user.update({
-      where: { id: clinicEntity.id },
+      where: { id: clinicId },
       data: {
         wallet: {
           decrement: clinic.serviceFree,
+        },
+      },
+    });
+
+    // Admin wallet
+    await tx.user.update({
+      where: { id: adminUser.id },
+      data: {
+        wallet: {
+          increment: patientServiceFee.amount + clinic.serviceFree,
         },
       },
     });
