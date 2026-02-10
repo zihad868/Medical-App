@@ -1,8 +1,65 @@
-import { sendStreamChunkToUser, sendStreamEndToUser, sendStreamStartToUser, sendDoctorRecommendationToUser } from "../../../helpars/socket/socketHelper";
+import {
+  sendStreamChunkToUser,
+  sendStreamEndToUser,
+  sendStreamStartToUser,
+  sendDoctorRecommendationToUser,
+} from "../../../helpars/socket/socketHelper";
 import prisma from "../../../shared/prisma";
 import openai from "../../../shared/openai";
+import { getConnectedUsers } from "../../../helpars/socket/socketHandler";
+
+const today = new Date();
+
+// Get the start of today (00:00:00)
+const startOfToday = new Date(
+  today.getFullYear(),
+  today.getMonth(),
+  today.getDate(),
+);
+
+// Get the start of tomorrow (00:00:00)
+const startOfTomorrow = new Date(
+  today.getFullYear(),
+  today.getMonth(),
+  today.getDate() + 1,
+);
 
 const createChat = async (userId: string, question: string) => {
+  const todayChat = await prisma.chat.count({
+    where: {
+      createdAt: {
+        gte: startOfToday,
+        lt: startOfTomorrow,
+      },
+    },
+  });
+
+  const chatLimit = await prisma.allowAiChat.findFirst();
+
+  console.log(
+    "🚀 ~ file: chat.service.ts:48 ~ createChat ~ todayChat:",
+    todayChat,
+  );
+
+  if (chatLimit) {
+    if (todayChat >= chatLimit.limit) {
+      // throw new Error("You have reached the limit of 3 chats per day.");
+
+      const senderPresence = getConnectedUsers().get(userId);
+
+      if (senderPresence && senderPresence.ws) {
+        senderPresence.ws.send(
+          JSON.stringify({
+            type: "limitExceeded",
+            message: `You have reached the limit of ${chatLimit.limit} chats per day.`,
+            createdAt: new Date().toISOString(),
+          }),
+        );
+      }
+    }
+    return;
+  }
+
   try {
     // 0️⃣ Send stream start signal
     sendStreamStartToUser(userId, question);
@@ -13,7 +70,8 @@ const createChat = async (userId: string, question: string) => {
       messages: [
         {
           role: "system",
-          content: "You are a helpful medical assistant. If the user asks for a doctor or if you recommend seeing a specialist, calls the 'recommend_doctor' function with the appropriate specialty. Otherwise, just answer the question helpfuly.",
+          content:
+            "You are a helpful medical assistant. If the user asks for a doctor or if you recommend seeing a specialist, calls the 'recommend_doctor' function with the appropriate specialty. Otherwise, just answer the question helpfuly.",
         },
         {
           role: "user",
@@ -31,7 +89,8 @@ const createChat = async (userId: string, question: string) => {
               properties: {
                 speciality: {
                   type: "string",
-                  description: " The medical specialty (e.g. Neurologist, Dentist, General Physician)",
+                  description:
+                    " The medical specialty (e.g. Neurologist, Dentist, General Physician)",
                 },
               },
               required: ["speciality"],
@@ -107,8 +166,10 @@ const createChat = async (userId: string, question: string) => {
 
         // 2️⃣ Fallback: If no specialist found, get ANY doctor
         if (!doctor) {
-           console.log(`⚠️ No ${speciality} found. Fetching any available doctor...`);
-           doctor = await prisma.doctor.findFirst({
+          console.log(
+            `⚠️ No ${speciality} found. Fetching any available doctor...`,
+          );
+          doctor = await prisma.doctor.findFirst({
             include: {
               user: {
                 select: {
@@ -120,8 +181,8 @@ const createChat = async (userId: string, question: string) => {
                       speciality: true,
                       experience: true,
                       consultFee: true,
-                    }
-                  }
+                    },
+                  },
                 },
               },
             },
@@ -131,14 +192,17 @@ const createChat = async (userId: string, question: string) => {
         if (doctor) {
           recommenedDoctorId = doctor.id;
           recommendDoctor = doctor;
-          console.log("✅ Doctor suggested:", doctor.id, `(${doctor.speciality})`);
-          
+          console.log(
+            "✅ Doctor suggested:",
+            doctor.id,
+            `(${doctor.speciality})`,
+          );
+
           // Send doctor info to user
           sendDoctorRecommendationToUser(userId, doctor);
         } else {
-            console.log("⚠️ No doctors available in the database at all.");
+          console.log("⚠️ No doctors available in the database at all.");
         }
-
       } catch (err) {
         console.error("❌ Error parsing tool args:", err);
       }
@@ -155,7 +219,11 @@ const createChat = async (userId: string, question: string) => {
     });
 
     // 5️⃣ Send stream end signal
-    sendStreamEndToUser(userId, chatMessage.id, chatMessage.createdAt.toISOString());
+    sendStreamEndToUser(
+      userId,
+      chatMessage.id,
+      chatMessage.createdAt.toISOString(),
+    );
 
     // 6️⃣ Return response
     return {
@@ -167,7 +235,8 @@ const createChat = async (userId: string, question: string) => {
     };
   } catch (error: any) {
     console.error("❌ Error in createChat:", error);
-    const errorMessage = "Sorry, an error occurred while processing your request.";
+    const errorMessage =
+      "Sorry, an error occurred while processing your request.";
     sendStreamEndToUser(userId, null, new Date().toISOString(), errorMessage);
     throw error;
   }

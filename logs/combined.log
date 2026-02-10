@@ -1935,3 +1935,15 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient-service-fee","service":"default-service-name","timestamp":"2026-02-10 17:12:49"}
 {"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:28:50"}
 {"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:29:40"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:30:55"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:30:59"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:31:06"}
+{"level":"info","message":"Incoming request: GET /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:31:08"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:31:19"}
+{"level":"info","message":"Incoming request: GET /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:31:23"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:32:16"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-02-10 18:11:07"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 18:32:54"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 18:32:57"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 18:33:04"}
+{"level":"info","message":"Incoming request: GET /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 18:37:58"}

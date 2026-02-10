@@ -706,7 +706,7 @@ model AllowNotification{
 model AllowAiChat{
   id String @id @default(cuid())
 
-  chatNumber  Int
+  limit       Int 
   isEnable    Boolean @default(true)
 
   @@map("allow_ai_chats")
