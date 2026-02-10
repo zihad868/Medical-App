@@ -1929,3 +1929,9 @@
 {"level":"info","message":"Incoming request: POST /api/v1/clinic/specialists","service":"default-service-name","timestamp":"2026-02-10 16:50:03"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-10 16:50:09"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update/appointment-status","service":"default-service-name","timestamp":"2026-02-10 16:51:07"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update/appointment-status","service":"default-service-name","timestamp":"2026-02-10 16:57:07"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:12:21"}
+{"level":"info","message":"Incoming request: GET /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:12:39"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient-service-fee","service":"default-service-name","timestamp":"2026-02-10 17:12:49"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:28:50"}
+{"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 17:29:40"}
