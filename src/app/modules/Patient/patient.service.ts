@@ -1004,9 +1004,9 @@ const bookingAppointment = async (
   //   return "Platform subscription is not active";
   // }
 
-  // if (user.wallet < doctor.consultFee) {
-  //   throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
-  // }
+  if (user.wallet < patientServiceFee.amount) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
+  }
 
   const clinic = await prisma.user.findUnique({
     where: {

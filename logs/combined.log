@@ -1875,3 +1875,4 @@
 {"level":"info","message":"Incoming request: GET /api/v1/doctor/working-hours","service":"default-service-name","timestamp":"2026-02-10 09:42:10"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-10 09:42:26"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-10 09:45:40"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-10 10:26:26"}
