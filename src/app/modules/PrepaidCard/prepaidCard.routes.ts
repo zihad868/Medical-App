@@ -7,26 +7,22 @@ const router = express.Router();
 
 router.post(
   "/create",
-//   auth(UserRole.ADMIN),
-  PrepaidCardController.createPrepaidCard
+  //   auth(UserRole.ADMIN),
+  PrepaidCardController.createPrepaidCard,
 );
 
-router.post(
-  "/top-up",
-  auth(UserRole.PATIENT, UserRole.DOCTOR, UserRole.CLINIC),
-  PrepaidCardController.purchasePrepaidCard
-);
+router.post("/top-up", auth(), PrepaidCardController.purchasePrepaidCard);
 
 router.get(
   "/top-up-purchase-list",
-//   auth(UserRole.ADMIN),
-  PrepaidCardController.getTopPurchaseList
+  //   auth(UserRole.ADMIN),
+  PrepaidCardController.getTopPurchaseList,
 );
 
 router.get(
   "/",
-//   auth(UserRole.ADMIN),
-  PrepaidCardController.getAllPrepaidCards
+  //   auth(UserRole.ADMIN),
+  PrepaidCardController.getAllPrepaidCards,
 );
 
 router.get("/export", PrepaidCardController.exportPrepaidCards);
@@ -34,19 +30,19 @@ router.get("/export", PrepaidCardController.exportPrepaidCards);
 router.get(
   "/:id",
   auth(UserRole.ADMIN),
-  PrepaidCardController.getPrepaidCardById
+  PrepaidCardController.getPrepaidCardById,
 );
 
 router.patch(
   "/update/:id",
-//   auth(UserRole.ADMIN),
-  PrepaidCardController.updatePrepaidCard
+  //   auth(UserRole.ADMIN),
+  PrepaidCardController.updatePrepaidCard,
 );
 
 router.delete(
   "/delete/:id",
-//   auth(UserRole.ADMIN),
-  PrepaidCardController.deletePrepaidCard
+  //   auth(UserRole.ADMIN),
+  PrepaidCardController.deletePrepaidCard,
 );
 
 export const PrepaidCardRoutes = router;

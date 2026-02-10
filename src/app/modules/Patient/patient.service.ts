@@ -1023,6 +1023,11 @@ const bookingAppointment = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
   }
 
+  // clinic insufficient balance check
+  if (clinic.wallet < clinic.serviceFree) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient clinic balance");
+  }
+
   const clinicEntity = clinic.clinic;
 
   console.log("--->", doctor.clinicId, clinicEntity.id);
@@ -1302,6 +1307,38 @@ const cancelAppointment = async (userId: string, bookingId: string) => {
         },
       });
     }
+
+    // create top up history
+
+    // Patient wallet increment
+    await tx.topUp.create({
+      data: {
+        userId: userId,
+        amount: appointment.patientServiceFee,
+        appointmentId: cancelAppointment.id,
+        type: TopUpType.BOOKING,
+      },
+    });
+
+    // Clinic wallet increment
+    await tx.topUp.create({
+      data: {
+        userId: clinic.userId,
+        amount: appointment.clinicServiceFee,
+        appointmentId: cancelAppointment.id,
+        type: TopUpType.BOOKING,
+      },
+    });
+
+    // Admin wallet decrement
+    await tx.topUp.create({
+      data: {
+        userId: adminUser.id,
+        amount: appointment.patientServiceFee + appointment.clinicServiceFee,
+        appointmentId: cancelAppointment.id,
+        type: TopUpType.BOOKING,
+      },
+    });
 
     return cancelAppointment;
   });

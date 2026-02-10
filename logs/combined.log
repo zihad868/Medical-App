@@ -1882,3 +1882,16 @@
 {"level":"info","message":"Incoming request: PATCH /api/v1/patient/appointment-cancel/cmlg2689s0001tczgyrpptyri","service":"default-service-name","timestamp":"2026-02-10 11:43:29"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/patient/appointment-cancel/cmlg2689s0001tczgyrpptyri","service":"default-service-name","timestamp":"2026-02-10 11:44:06"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/patient/appointment-cancel/cmlg2689s0001tczgyrpptyri","service":"default-service-name","timestamp":"2026-02-10 11:44:20"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/patient/appointment-cancel/cmlg2689s0001tczgyrpptyri","service":"default-service-name","timestamp":"2026-02-10 11:48:35"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-10 11:50:26"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-02-10 11:50:41"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card?used=false","service":"default-service-name","timestamp":"2026-02-10 11:50:57"}
+{"level":"info","message":"Incoming request: POST /api/v1/prepaid-card/create","service":"default-service-name","timestamp":"2026-02-10 11:51:05"}
+{"level":"info","message":"Incoming request: GET /api/v1/prepaid-card?used=false","service":"default-service-name","timestamp":"2026-02-10 11:51:16"}
+{"level":"info","message":"Incoming request: POST /api/v1/prepaid-card/top-up","service":"default-service-name","timestamp":"2026-02-10 11:51:36"}
+{"level":"info","message":"Incoming request: POST /api/v1/prepaid-card/top-up","service":"default-service-name","timestamp":"2026-02-10 11:52:03"}
+{"level":"info","message":"Incoming request: POST /api/v1/prepaid-card/top-up","service":"default-service-name","timestamp":"2026-02-10 11:52:35"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-10 11:52:47"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/clinic/remove-clinic-doctor/cmkovq1sk0008ksw1x5s9msh7","service":"default-service-name","timestamp":"2026-02-10 11:53:54"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-02-10 11:54:06"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-02-10 11:55:50"}
