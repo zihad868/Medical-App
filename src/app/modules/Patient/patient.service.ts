@@ -7,6 +7,8 @@ import { IPaginationOptions } from "../../../interfaces/paginations";
 import { Notification } from "../Notification/notification.service";
 import { generateTokens } from "../Auth/auth.service";
 
+const now = Date.now();
+
 interface DoctorFilters {
   search?: string; // name or speciality
   rating?: number; // minimum avg rating
@@ -1212,6 +1214,14 @@ const bookingAppointment = async (
 };
 
 const cancelAppointment = async (userId: string, bookingId: string) => {
+  const adminUser = await prisma.user.findUnique({
+    where: { phoneNumber: `${process.env.ADMIN_PHONE_NUMBER}` },
+  });
+
+  if (!adminUser) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Admin not found");
+  }
+
   const appointment = await prisma.bookingAppointment.findFirst({
     where: {
       id: bookingId,
@@ -1225,6 +1235,22 @@ const cancelAppointment = async (userId: string, bookingId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Appointment not found");
   }
 
+  const clinic = await prisma.clinic.findUnique({
+    where: { id: appointment.clinicId },
+  });
+
+  const doctor = await prisma.doctor.findUnique({
+    where: { id: appointment.doctorId },
+  });
+
+  if (!clinic) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  }
+
+  if (!doctor) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
+  }
+
   if (appointment.status === BookingStatus.CANCELLED) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -1232,13 +1258,52 @@ const cancelAppointment = async (userId: string, bookingId: string) => {
     );
   }
 
-  const result = await prisma.bookingAppointment.update({
-    where: {
-      id: bookingId,
-    },
-    data: {
-      status: BookingStatus.CANCELLED,
-    },
+  const result = await prisma.$transaction(async (tx) => {
+    const cancelAppointment = await tx.bookingAppointment.update({
+      where: {
+        id: bookingId,
+      },
+      data: {
+        status: BookingStatus.CANCELLED,
+      },
+    });
+
+    const consultTime = new Date(appointment.consultDate).getTime();
+
+    if (consultTime > now + 12 * 60 * 60 * 1000) {
+      // Patient wallet increment
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          wallet: {
+            increment: appointment.patientServiceFee,
+          },
+        },
+      });
+
+      // Clinic wallet increment
+      await tx.user.update({
+        where: { id: clinic.userId },
+        data: {
+          wallet: {
+            increment: appointment.clinicServiceFee,
+          },
+        },
+      });
+
+      // Admin wallet decrement
+      await tx.user.update({
+        where: { id: adminUser.id },
+        data: {
+          wallet: {
+            decrement:
+              appointment.patientServiceFee + appointment.clinicServiceFee,
+          },
+        },
+      });
+    }
+
+    return cancelAppointment;
   });
 
   return result;
