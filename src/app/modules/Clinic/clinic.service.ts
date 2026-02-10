@@ -1,4 +1,4 @@
-import { Prisma, UserRole, BookingStatus } from "@prisma/client";
+import { Prisma, UserRole, BookingStatus, TopUpType } from "@prisma/client";
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
@@ -833,7 +833,7 @@ const updateAppointmentStatus = async (
   bookingId: string,
   status: BookingStatus,
 ) => {
-  const booking = await prisma.bookingAppointment.findUnique({
+  const appointment = await prisma.bookingAppointment.findUnique({
     where: { id: bookingId },
     include: {
       patient: {
@@ -843,51 +843,177 @@ const updateAppointmentStatus = async (
       },
     },
   });
-  if (!booking) {
+  if (!appointment) {
     throw new ApiError(httpStatus.NOT_FOUND, "Booking not found");
   }
 
-  // if (status === BookingStatus.CANCELLED && !booking.returnBalance) {
-  //   await prisma.user.update({
-  //     where: { id: booking.patient.user.id },
-  //     data: {
-  //       wallet: {
-  //         increment: booking.amount,
-  //       },
-  //     },
-  //   });
-  // }
+  const clinic = await prisma.clinic.findUnique({
+    where: { id: appointment.clinicId },
+    select: {
+      userId: true,
+      user: {
+        select: {
+          wallet: true,
+          serviceFree: true,
+        },
+      },
+    },
+  });
 
-  // Platform rewards doctor & clinic
-  // if (status === BookingStatus.CONFIRMED) {
-  //   // get doctor rewards
-  //   const doctor = await prisma.doctor.update({
-  //     where: { id: booking.doctorId },
-  //     data: {
-  //       user: {
-  //         update: {
-  //           wallet: {
-  //             increment: booking.amount * 0.5,
-  //           },
-  //         },
-  //       },
-  //     },
-  //   });
+  if (!clinic) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  }
 
-  //   // get Clinic rewards
-  //   const clinic = await prisma.clinic.update({
-  //     where: { id: booking.clinicId },
-  //     data: {
-  //       user: {
-  //         update: {
-  //           wallet: {
-  //             increment: booking.amount * 0.5,
-  //           },
-  //         },
-  //       },
-  //     },
-  //   });
-  // }
+  const adminUser = await prisma.user.findUnique({
+    where: { phoneNumber: `${process.env.ADMIN_PHONE_NUMBER}` },
+  });
+
+  if (!adminUser) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Admin not found");
+  }
+
+  const patient = await prisma.patient.findUnique({
+    where: { id: appointment.patientId },
+    select: {
+      user: true,
+    },
+  });
+
+  if (!patient) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
+  }
+
+  if (status === BookingStatus.CANCELLED) {
+    if (appointment.status === BookingStatus.CANCELLED) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Appointment is already cancelled",
+      );
+    }
+
+    if (appointment.status === BookingStatus.COMPLETE) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Appointment is already completed",
+      );
+    }
+
+    const updateBooking = await prisma.$transaction(async (tx) => {
+      // Patient wallet increment
+      await tx.user.update({
+        where: { id: patient.user.id },
+        data: {
+          wallet: {
+            increment: appointment.patientServiceFee,
+          },
+        },
+      });
+
+      // Clinic wallet increment
+      await tx.user.update({
+        where: { id: clinic.userId },
+        data: {
+          wallet: {
+            increment: appointment.clinicServiceFee,
+          },
+        },
+      });
+
+      // Admin wallet decrement
+      await tx.user.update({
+        where: { id: adminUser.id },
+        data: {
+          wallet: {
+            decrement:
+              appointment.clinicServiceFee + appointment.patientServiceFee,
+          },
+        },
+      });
+
+      // Update Booking
+      const updateBooking = await tx.bookingAppointment.update({
+        where: { id: bookingId },
+        data: {
+          status: status,
+        },
+      });
+      return updateBooking;
+    });
+
+    return updateBooking;
+  }
+
+  if (status === BookingStatus.CONFIRMED) {
+    if (appointment.status === BookingStatus.CONFIRMED) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Appointment is already confirmed",
+      );
+    }
+
+    if (appointment.status === BookingStatus.COMPLETE) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Appointment is already completed",
+      );
+    }
+
+    if (clinic.user.wallet < clinic.user.serviceFree) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient wallet balance");
+    }
+
+    const updateBooking = await prisma.$transaction(async (tx) => {
+      // Clinic wallet decrement
+      await tx.user.update({
+        where: { id: clinic.userId },
+        data: {
+          wallet: {
+            decrement: clinic.user.serviceFree,
+          },
+        },
+      });
+
+      // Admin wallet increment
+      await tx.user.update({
+        where: { id: adminUser.id },
+        data: {
+          wallet: {
+            increment: clinic.user.serviceFree,
+          },
+        },
+      });
+
+      //  clinic service free
+      await tx.topUp.create({
+        data: {
+          userId: clinic.userId,
+          amount: clinic.user.serviceFree,
+          appointmentId: bookingId,
+          type: TopUpType.BOOKING,
+        },
+      });
+
+      // Admin service free
+      await tx.topUp.create({
+        data: {
+          userId: adminUser.id,
+          amount: clinic.user.serviceFree,
+          appointmentId: bookingId,
+          type: TopUpType.BOOKING,
+        },
+      });
+
+      return await tx.bookingAppointment.update({
+        where: { id: bookingId },
+        data: {
+          status: status,
+          clinicServiceFee: clinic.user.serviceFree,
+        },
+      });
+    });
+
+    return updateBooking;
+  }
 
   return await prisma.bookingAppointment.update({
     where: { id: bookingId },

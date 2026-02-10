@@ -1024,9 +1024,9 @@ const bookingAppointment = async (
   }
 
   // clinic insufficient balance check
-  if (clinic.wallet < clinic.serviceFree) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient clinic balance");
-  }
+  // if (clinic.wallet < clinic.serviceFree) {
+  //   throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient clinic balance");
+  // }
 
   const clinicEntity = clinic.clinic;
 
@@ -1149,7 +1149,7 @@ const bookingAppointment = async (
         startTime: workingSlot.startTime,
         endTime: workingSlot.endTime,
         serialNumber: nextSerialNumber,
-        clinicServiceFee: clinic.serviceFree,
+        clinicServiceFee: 0,
         patientServiceFee: patientServiceFee.amount,
       },
     });
@@ -1164,22 +1164,12 @@ const bookingAppointment = async (
       },
     });
 
-    // Decrement clinic wallet
-    await tx.user.update({
-      where: { id: clinicId },
-      data: {
-        wallet: {
-          decrement: clinic.serviceFree,
-        },
-      },
-    });
-
     // Admin wallet
     await tx.user.update({
       where: { id: adminUser.id },
       data: {
         wallet: {
-          increment: patientServiceFee.amount + clinic.serviceFree,
+          increment: patientServiceFee.amount,
         },
       },
     });
@@ -1189,16 +1179,6 @@ const bookingAppointment = async (
       data: {
         userId: user.id,
         amount: patientServiceFee.amount,
-        appointmentId: booking.id,
-        type: TopUpType.BOOKING,
-      },
-    });
-
-    // send clinic notification
-    await tx.topUp.create({
-      data: {
-        userId: user.id,
-        amount: clinic.serviceFree,
         appointmentId: booking.id,
         type: TopUpType.BOOKING,
       },
