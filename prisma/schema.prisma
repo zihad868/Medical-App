@@ -53,6 +53,7 @@ enum TopUpType {
    REFERALL
    BOOKING
    WITHDRAW
+   CANCEL
 }
 
 model User {

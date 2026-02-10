@@ -1306,37 +1306,57 @@ const cancelAppointment = async (userId: string, bookingId: string) => {
           },
         },
       });
+
+      // Patient wallet increment
+      await tx.topUp.create({
+        data: {
+          userId: userId,
+          amount: appointment.patientServiceFee,
+          appointmentId: cancelAppointment.id,
+          type: TopUpType.CANCEL,
+        },
+      });
+
+      // Clinic wallet increment
+      await tx.topUp.create({
+        data: {
+          userId: clinic.userId,
+          amount: appointment.clinicServiceFee,
+          appointmentId: cancelAppointment.id,
+          type: TopUpType.CANCEL,
+        },
+      });
+
+      // Admin wallet decrement
+      await tx.topUp.create({
+        data: {
+          userId: adminUser.id,
+          amount: appointment.patientServiceFee + appointment.clinicServiceFee,
+          appointmentId: cancelAppointment.id,
+          type: TopUpType.CANCEL,
+        },
+      });
     }
 
-    // create top up history
-
-    // Patient wallet increment
-    await tx.topUp.create({
-      data: {
-        userId: userId,
-        amount: appointment.patientServiceFee,
-        appointmentId: cancelAppointment.id,
-        type: TopUpType.BOOKING,
-      },
-    });
+    // All case clinic got wallet increment
 
     // Clinic wallet increment
-    await tx.topUp.create({
+    await tx.user.update({
+      where: { id: clinic.userId },
       data: {
-        userId: clinic.userId,
-        amount: appointment.clinicServiceFee,
-        appointmentId: cancelAppointment.id,
-        type: TopUpType.BOOKING,
+        wallet: {
+          increment: appointment.clinicServiceFee,
+        },
       },
     });
 
     // Admin wallet decrement
-    await tx.topUp.create({
+    await tx.user.update({
+      where: { id: adminUser.id },
       data: {
-        userId: adminUser.id,
-        amount: appointment.patientServiceFee + appointment.clinicServiceFee,
-        appointmentId: cancelAppointment.id,
-        type: TopUpType.BOOKING,
+        wallet: {
+          decrement: appointment.clinicServiceFee,
+        },
       },
     });
 
