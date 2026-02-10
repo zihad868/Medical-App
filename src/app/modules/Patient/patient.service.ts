@@ -956,20 +956,17 @@ const bookingAppointment = async (
   workingSlotId: string,
   consultDate: string,
 ) => {
-
   const adminUser = await prisma.user.findUnique({
     where: { phoneNumber: `${process.env.ADMIN_PHONE_NUMBER}` },
   });
 
-
-  if(!adminUser){
+  if (!adminUser) {
     throw new ApiError(httpStatus.NOT_FOUND, "Admin not found");
   }
 
-  const patientServiceFee = await prisma.patientServiceFee.findFirst({
-  });
+  const patientServiceFee = await prisma.patientServiceFee.findFirst();
 
-  if(!patientServiceFee){
+  if (!patientServiceFee) {
     throw new ApiError(httpStatus.NOT_FOUND, "Patient service fee not set");
   }
 
@@ -1026,7 +1023,8 @@ const bookingAppointment = async (
 
   const clinicEntity = clinic.clinic;
 
-  console.log("--->",doctor.clinicId, clinicEntity.id);
+  console.log("--->", doctor.clinicId, clinicEntity.id);
+  // console.log("--->",clinic);
 
   // 1️⃣ Validate Working Slot & Get details
   const workingSlot = await prisma.workingSlot.findUnique({
@@ -1144,17 +1142,27 @@ const bookingAppointment = async (
         startTime: workingSlot.startTime,
         endTime: workingSlot.endTime,
         serialNumber: nextSerialNumber,
-        clinicServiceFee: clinicEntity.serviceFee,
+        clinicServiceFee: clinic.serviceFree,
         patientServiceFee: patientServiceFee.amount,
       },
     });
 
-    // Decrement patient wallet
+    // Decrement patient service wallet
     await tx.user.update({
       where: { id: user.id },
       data: {
         wallet: {
-          decrement: doctor.consultFee || 0,
+          decrement: patientServiceFee.amount,
+        },
+      },
+    });
+
+    // Increment clinic wallet
+    await tx.user.update({
+      where: { id: clinicEntity.id },
+      data: {
+        wallet: {
+          decrement: clinic.serviceFree,
         },
       },
     });
@@ -1163,20 +1171,21 @@ const bookingAppointment = async (
     await tx.topUp.create({
       data: {
         userId: user.id,
-        amount: doctor.consultFee || 0,
+        amount: patientServiceFee.amount,
         appointmentId: booking.id,
         type: TopUpType.BOOKING,
       },
     });
 
-
-  
-
     // send clinic notification
-
-
-
-
+    await tx.topUp.create({
+      data: {
+        userId: user.id,
+        amount: clinic.serviceFree,
+        appointmentId: booking.id,
+        type: TopUpType.BOOKING,
+      },
+    });
 
     return booking;
   });
