@@ -27,6 +27,7 @@ const startOfTomorrow = new Date(
 const createChat = async (userId: string, question: string) => {
   const todayChat = await prisma.chat.count({
     where: {
+      userId: userId,
       createdAt: {
         gte: startOfToday,
         lt: startOfTomorrow,
@@ -40,6 +41,9 @@ const createChat = async (userId: string, question: string) => {
     "🚀 ~ file: chat.service.ts:48 ~ createChat ~ todayChat:",
     todayChat,
   );
+
+  console.log("Today Chat", todayChat);
+  console.log("Chat limit", chatLimit);
 
   if (chatLimit) {
     if (todayChat >= chatLimit.limit) {
@@ -56,8 +60,9 @@ const createChat = async (userId: string, question: string) => {
           }),
         );
       }
+      
+      return "You have reached the limit chats";
     }
-    return;
   }
 
   try {
