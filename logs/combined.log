@@ -1947,3 +1947,5 @@
 {"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 18:32:57"}
 {"level":"info","message":"Incoming request: POST /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 18:33:04"}
 {"level":"info","message":"Incoming request: GET /api/v1/allow-ai-chat","service":"default-service-name","timestamp":"2026-02-10 18:37:58"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-02-17 09:12:22"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/info","service":"default-service-name","timestamp":"2026-02-17 09:15:38"}
