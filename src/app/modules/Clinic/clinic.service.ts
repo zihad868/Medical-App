@@ -5,6 +5,7 @@ import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { generateTokens } from "../Auth/auth.service";
+import { BookingSchedulerService } from "../../jobs/services/bookingScheduler.service";
 
 interface DoctorFilters {
   search?: string; // name or speciality
@@ -941,6 +942,15 @@ const updateAppointmentStatus = async (
       return updateBooking;
     });
 
+    // Cancel scheduled notifications (Redis + BullMQ)
+    try {
+      await BookingSchedulerService.cancelBookingNotifications(bookingId);
+      console.log(`✅ Cancelled notifications for appointment ${bookingId}`);
+    } catch (error) {
+      console.error(`⚠️ Error cancelling notifications for appointment ${bookingId}:`, error);
+      // Don't throw error - cancellation is successful even if notification cleanup fails
+    }
+
     return updateBooking;
   }
 
@@ -1012,6 +1022,24 @@ const updateAppointmentStatus = async (
         },
       });
     });
+
+    // Schedule notifications (Redis + BullMQ) for 24h and 3h before appointment
+    try {
+      await BookingSchedulerService.scheduleBookingNotifications({
+        appointmentId: updateBooking.id,
+        patientId: updateBooking.patientId,
+        doctorId: updateBooking.doctorId,
+        clinicId: updateBooking.clinicId,
+        consultDate: updateBooking.consultDate,
+        startTime: updateBooking.startTime!,
+        endTime: updateBooking.endTime!,
+        status: updateBooking.status,
+      });
+      console.log(`✅ Scheduled notifications for appointment ${bookingId}`);
+    } catch (error) {
+      console.error(`⚠️ Error scheduling notifications for appointment ${bookingId}:`, error);
+      // Don't throw error - confirmation is successful even if notification scheduling fails
+    }
 
     return updateBooking;
   }

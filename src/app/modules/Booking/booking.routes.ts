@@ -20,4 +20,22 @@ router.get(
   BookingController.getBookings
 );
 
+router.patch(
+  "/:appointmentId/confirm",
+  auth(UserRole.DOCTOR, UserRole.CLINIC, UserRole.ADMIN),
+  BookingController.confirmBooking
+);
+
+router.patch(
+  "/:appointmentId/cancel",
+  auth(UserRole.PATIENT, UserRole.DOCTOR, UserRole.CLINIC, UserRole.ADMIN),
+  BookingController.cancelBooking
+);
+
+router.patch(
+  "/:appointmentId/complete",
+  auth(UserRole.DOCTOR, UserRole.CLINIC, UserRole.ADMIN),
+  BookingController.completeBooking
+);
+
 export const BookingRoutes = router;

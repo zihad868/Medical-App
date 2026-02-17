@@ -35,7 +35,49 @@ const getBookings = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const confirmBooking = catchAsync(async (req: Request, res: Response) => {
+  const { appointmentId } = req.params;
+
+  const result = await BookingService.confirmBooking(appointmentId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Booking confirmed successfully. Notifications scheduled.",
+    data: result,
+  });
+});
+
+const cancelBooking = catchAsync(async (req: Request, res: Response) => {
+  const { appointmentId } = req.params;
+
+  const result = await BookingService.cancelBooking(appointmentId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Booking cancelled successfully. Notifications removed.",
+    data: result,
+  });
+});
+
+const completeBooking = catchAsync(async (req: Request, res: Response) => {
+  const { appointmentId } = req.params;
+
+  const result = await BookingService.completeBooking(appointmentId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Booking completed successfully.",
+    data: result,
+  });
+});
+
 export const BookingController = {
   createBooking,
   getBookings,
+  confirmBooking,
+  cancelBooking,
+  completeBooking,
 };

@@ -2,6 +2,7 @@ import { Server } from "http";
 import app from "./app";
 import config from "./config";
 import { initializeWebSocket } from "./helpars/socket/socketHandler";
+import "./app/jobs"; // Initialize BullMQ queues and workers
 
 let server: Server;
 

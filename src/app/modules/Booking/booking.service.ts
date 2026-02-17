@@ -4,6 +4,7 @@ import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
 import { BookingInterface } from "./booking.interface";
+import { BookingSchedulerService } from "../../jobs/services/bookingScheduler.service";
 
 
 const createBooking = async (patientId: string, payload: BookingInterface) => {
@@ -111,7 +112,58 @@ const getBookings = async (userId: string, role: string, options: any) => {
   };
 };
 
+const confirmBooking = async (appointmentId: string) => {
+  // Update booking status to CONFIRMED
+  const booking = await prisma.bookingAppointment.update({
+    where: { id: appointmentId },
+    data: { status: BookingStatus.CONFIRMED },
+  });
+
+  // Schedule notifications for 24 hours and 3 hours before appointment
+  await BookingSchedulerService.scheduleBookingNotifications({
+    appointmentId: booking.id,
+    patientId: booking.patientId,
+    doctorId: booking.doctorId,
+    clinicId: booking.clinicId,
+    consultDate: booking.consultDate,
+    startTime: booking.startTime!,
+    endTime: booking.endTime!,
+    status: booking.status,
+  });
+
+  return booking;
+};
+
+const cancelBooking = async (appointmentId: string) => {
+  // Update booking status to CANCELLED
+  const booking = await prisma.bookingAppointment.update({
+    where: { id: appointmentId },
+    data: { status: BookingStatus.CANCELLED },
+  });
+
+  // Cancel all scheduled notifications
+  await BookingSchedulerService.cancelBookingNotifications(appointmentId);
+
+  return booking;
+};
+
+const completeBooking = async (appointmentId: string) => {
+  // Update booking status to COMPLETE
+  const booking = await prisma.bookingAppointment.update({
+    where: { id: appointmentId },
+    data: { status: BookingStatus.COMPLETE },
+  });
+
+  // Cancel any remaining scheduled notifications
+  await BookingSchedulerService.cancelBookingNotifications(appointmentId);
+
+  return booking;
+};
+
 export const BookingService = {
   createBooking,
   getBookings,
+  confirmBooking,
+  cancelBooking,
+  completeBooking,
 };

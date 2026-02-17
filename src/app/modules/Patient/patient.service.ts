@@ -6,6 +6,7 @@ import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { Notification } from "../Notification/notification.service";
 import { generateTokens } from "../Auth/auth.service";
+import { BookingSchedulerService } from "../../jobs/services/bookingScheduler.service";
 
 const now = Date.now();
 
@@ -1342,6 +1343,13 @@ const cancelAppointment = async (userId: string, bookingId: string) => {
 
     return cancelAppointment;
   });
+
+  // Cancel scheduled notifications
+  try {
+    await BookingSchedulerService.cancelBookingNotifications(bookingId);
+  } catch (error) {
+    console.error("Failed to cancel booking notifications:", error);
+  }
 
   return result;
 };
