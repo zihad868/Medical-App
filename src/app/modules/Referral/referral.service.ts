@@ -27,13 +27,13 @@ const ReferralBonus = async (referralCode: string, userId: string
       },
       data: {
         totalEarnings: {
-          increment: 10
+          increment: 1
          },
         currentEarnings: {
-          increment: 10
+          increment: 1
         },
         wallet: {
-          increment: 10
+          increment: 1
         }
       }
     }),
@@ -42,7 +42,7 @@ const ReferralBonus = async (referralCode: string, userId: string
     prisma.topUp.create({
       data: {
         userId: user.id,
-        amount: 10,
+        amount: 1,
         type: "REFERALL"
       }
     }),
@@ -57,13 +57,13 @@ const ReferralBonus = async (referralCode: string, userId: string
           increment: 1
         },
         totalEarnings: {
-          increment: 10
+          increment: 1
          },
         currentEarnings: {
-          increment: 10
+          increment: 1
         },
         wallet: {
-          increment: 10
+          increment: 1
         }
       }
     }),
@@ -72,7 +72,7 @@ const ReferralBonus = async (referralCode: string, userId: string
     prisma.topUp.create({
       data: {
         userId: referral.id,
-        amount: 10,
+        amount: 1,
         type: "REFERALL"
       }
     })
