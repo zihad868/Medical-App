@@ -53,6 +53,8 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
 
   const channel = OTPSender === "whatsapp" ? "whatsapp" : "sms";
 
+  console.log(channel)
+
   try {
     // Send OTP
     const verification = await client.verify.v2
