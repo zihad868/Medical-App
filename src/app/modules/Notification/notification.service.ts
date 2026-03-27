@@ -132,69 +132,72 @@ const ClinicNotification = async (
 
 
 const PatientNotification = async (
-    appointmentId: string,
-    patientId: string,
-    notificationType: string,
-    title: string,
-    description: string,
-    fcmToken?: string
+  appointmentId: string | null | undefined,
+  patientId: string,
+  notificationType: string,
+  title?: string,
+  description?: string,
+  fcmToken?: string,
 ) => {
-  console.log("Sending patient notification...");
+  console.log('Sending patient notification...');
 
-    await prisma.patientNotification.create({
-        data: {
-            patientId,
-            notificationType,
-            bookingAppointmentId: appointmentId,
-            title,
-            description,
-        }
-    })
+  await prisma.patientNotification.create({
+    data: {
+      patientId,
+      notificationType,
+      bookingAppointmentId: appointmentId || undefined,
+      title,
+      description,
+    },
+  });
 
   if (!fcmToken) {
-    console.log("FCM token is null");
-    return { success: false, message: "FCM token is null" };
-    }
-    
+    console.log('FCM token is null');
+    return { success: false, message: 'FCM token is null' };
+  }
 
-  const message = {
+  const message: any = {
     notification: {
       title: title || `${notificationType}`,
-      body: description || "",
+      body: description || '',
     },
     data: {
-      appointmentId,
       notificationType,
     },
     android: {
       notification: {
-        channelId: "default_channel",
-        sound: "notification_sound",
-        priority: "high" as const,
+        channelId: 'default_channel',
+        sound: 'notification_sound',
+        priority: 'high' as const,
       },
     },
     apns: {
       payload: {
         aps: {
-          sound: "notification_sound.aiff",
+          sound: 'notification_sound.aiff',
           alert: {
             title: title || `${notificationType}`,
             body: description || `${notificationType}`,
           },
-          category: "CALL_CATEGORY",
+          category: 'CALL_CATEGORY',
         },
       },
     },
     token: fcmToken,
   };
 
+  // Only add appointmentId if it exists
+  if (appointmentId) {
+    message.data.appointmentId = appointmentId;
+  }
+
   try {
     const response = await admin.messaging().send(message);
-    console.log("FCM notification sent:", response);
-    return { success: true, message: "Notification sent", response };
+    console.log('FCM notification sent:', response);
+    return { success: true, message: 'Notification sent', response };
   } catch (error) {
-    console.error("FCM send error:", error);
-    return { success: false, message: "Notification failed", error };
+    console.error('FCM send error:', error);
+    return { success: false, message: 'Notification failed', error };
   }
 };
 

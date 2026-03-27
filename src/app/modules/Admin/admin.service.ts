@@ -4,6 +4,8 @@ import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
+import { Notification } from "../Notification/notification.service";
+
 
 
 
@@ -617,6 +619,32 @@ const SetServiceFree = async (userId: string, serviceFree: number) => {
     return clinic;
 }
 
+const createPatientNotification = async (payload: { userId: string, title: string, description: string }) => {
+    const { userId, title, description } = payload;
+  
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { patient: true }
+    });
+  
+    if (!user || !user.patient) {
+      throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
+    }
+  
+    // Import Notification service function inside if needed or at top
+    // For now assuming it's available or we'll add import
+    const result = await Notification.PatientNotification(
+      undefined, // No appointment ID for direct admin notification
+      user.patient.id,
+      "ADMIN_NOTIFICATION",
+      title,
+      description,
+      user.fcmToken || undefined
+    );
+  
+    return result;
+  };
+
 export const AdminService = {
     getDoctors,
     getPatients,
@@ -627,5 +655,6 @@ export const AdminService = {
     getPatientPlatformSubscription,
     getClinicPlatformSubscription,
     SetServiceFree,
-    updateWallet
+    updateWallet,
+    createPatientNotification
 };

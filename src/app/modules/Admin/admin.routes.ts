@@ -65,5 +65,11 @@ router.get(
   AdminController.getClinicPlatformSubscription
 );
 
+router.post(
+  "/patient-notification",
+  // auth(UserRole.ADMIN),
+  AdminController.patientNotification
+);
+
 
 export const AdminRoutes = router;

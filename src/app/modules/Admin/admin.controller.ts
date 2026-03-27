@@ -145,6 +145,17 @@ const updateWallet = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const patientNotification = catchAsync(async (req: Request, res: Response) => {
+  const result = await AdminService.createPatientNotification(req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Patient notification sent successfully",
+    data: result,
+  });
+});
+
 export const AdminController = {
   getDoctors,
   getPatients,
@@ -155,5 +166,6 @@ export const AdminController = {
   getPatientPlatformSubscription,
   getClinicPlatformSubscription,
   SetServiceFree,
-  updateWallet
+  updateWallet,
+  patientNotification
 };
