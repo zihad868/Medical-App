@@ -131,6 +131,20 @@ const SetServiceFree = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateWallet = catchAsync(async (req: Request, res: Response) => {
+
+  const { amount, userId } = req.body;
+
+  const result = await AdminService.updateWallet(userId, amount);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Wallet updated successfully",
+    data: result,
+  });
+});
+
 export const AdminController = {
   getDoctors,
   getPatients,
@@ -140,5 +154,6 @@ export const AdminController = {
   bannedUser,
   getPatientPlatformSubscription,
   getClinicPlatformSubscription,
-  SetServiceFree
+  SetServiceFree,
+  updateWallet
 };

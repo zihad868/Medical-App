@@ -172,7 +172,8 @@ const getPatients = async (filters: any, options: IPaginationOptions) => {
         email: true,
         phoneNumber: true,
         status: true,
-        createdAt: true
+        createdAt: true,
+        wallet: true
       }
     });
   
@@ -183,6 +184,23 @@ const getPatients = async (filters: any, options: IPaginationOptions) => {
       data: result
     };
 };
+
+const updateWallet = async (userId: string, amount: number) => {
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId }
+  })
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'User not found')
+  }
+
+    await prisma.user.update({
+        where: { id: userId },
+        data: { wallet: amount }
+    })
+    return {message: "Wallet updated successfully"}
+}
 
 const getClinics = async (filters: any, options: IPaginationOptions) => {
     const { limit, page, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
@@ -608,5 +626,6 @@ export const AdminService = {
     bannedUser,
     getPatientPlatformSubscription,
     getClinicPlatformSubscription,
-    SetServiceFree
+    SetServiceFree,
+    updateWallet
 };

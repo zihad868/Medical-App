@@ -47,6 +47,12 @@ router.patch(
   AdminController.bannedUser
 );
 
+router.patch(
+  "/update-wallet",
+  // auth(UserRole.ADMIN),
+  AdminController.updateWallet
+);
+
 router.get(
   "/patient-platform-subscription",
   // auth(UserRole.ADMIN),
