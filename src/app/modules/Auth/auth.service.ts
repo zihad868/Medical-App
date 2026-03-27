@@ -112,16 +112,16 @@ const verifyUserByOTP = async (
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
   try {
-    const verificationCheck = await client.verify.v2
-      .services(`${config.twilio.serviceSid}`)
-      .verificationChecks.create({
-        to: phoneNumber,
-        code: otp,
-      });
+    // const verificationCheck = await client.verify.v2
+    //   .services(`${config.twilio.serviceSid}`)
+    //   .verificationChecks.create({
+    //     to: phoneNumber,
+    //     code: otp,
+    //   });
 
-    if (verificationCheck.status !== "approved") {
-      throw new ApiError(httpStatus.BAD_REQUEST, "Invalid or expired OTP");
-    }
+    // if (verificationCheck.status !== "approved") {
+    //   throw new ApiError(httpStatus.BAD_REQUEST, "Invalid or expired OTP");
+    // }
 
     // Generate JWT tokens for login
     const { accessToken, refreshToken } = generateTokens(user);

@@ -1974,3 +1974,14 @@
 {"level":"info","message":"Incoming request: GET /api/v1/admin/get-patient","service":"default-service-name","timestamp":"2026-03-27 11:16:52"}
 {"level":"info","message":"Incoming request: GET /api/v1/notification/patient","service":"default-service-name","timestamp":"2026-03-27 11:17:33"}
 {"level":"info","message":"Incoming request: GET /api/v1/notification/patient","service":"default-service-name","timestamp":"2026-03-27 11:17:43"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2026-03-27 11:23:00"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/patient","service":"default-service-name","timestamp":"2026-03-27 11:23:07"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/patient","service":"default-service-name","timestamp":"2026-03-27 11:26:13"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/patient","service":"default-service-name","timestamp":"2026-03-27 11:26:54"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/patient-notification","service":"default-service-name","timestamp":"2026-03-27 11:28:36"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/patient","service":"default-service-name","timestamp":"2026-03-27 11:29:01"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2026-03-27 11:32:55"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-patient","service":"default-service-name","timestamp":"2026-03-27 11:33:05"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/patient-notification","service":"default-service-name","timestamp":"2026-03-27 11:33:28"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/patient-notification","service":"default-service-name","timestamp":"2026-03-27 11:33:32"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/patient","service":"default-service-name","timestamp":"2026-03-27 11:33:48"}

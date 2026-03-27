@@ -139,7 +139,7 @@ const PatientNotification = async (
   description?: string,
   fcmToken?: string,
 ) => {
-  console.log('Sending patient notification...');
+  console.log('Sending patient notification...', patientId);
 
   await prisma.patientNotification.create({
     data: {
@@ -386,17 +386,12 @@ const getPatientNotification = async (
         include: { patient: true }
     });
 
-    if (!userWithPatient?.patient) {
-        return {
-            meta: { page, limit, total: 0 },
-            data: []
-        };
-    }
+  
+  console.log("Patient ID", userWithPatient?.patient?.id)
 
-    const patientId = userWithPatient.patient.id;
 
     const where: Prisma.PatientNotificationWhereInput = {
-        patientId
+        patientId: userWithPatient?.patient?.id
     };
 
     const result = await prisma.patientNotification.findMany({
