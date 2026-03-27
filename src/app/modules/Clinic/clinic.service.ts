@@ -6,6 +6,7 @@ import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { generateTokens } from "../Auth/auth.service";
 import { BookingSchedulerService } from "../../jobs/services/bookingScheduler.service";
+import { Notification } from "../Notification/notification.service";
 
 interface DoctorFilters {
   search?: string; // name or speciality
@@ -980,15 +981,14 @@ const updateAppointmentStatus = async (
     }
 
     // Patient notification
-    await prisma.patientNotification.create({
-      data: {
-        patientId: updateBooking.patientId,
-        bookingAppointmentId: updateBooking.id,
-        notificationType: 'APPOINTMENT_CANCELLED',
-        title: 'Appointment Cancelled',
-        description: `Your appointment with Dr. ${appointment.doctor?.user?.fullName || 'the doctor'} has been cancelled.`,
-      },
-    });
+    await Notification.PatientNotification(
+      updateBooking.id,
+      updateBooking.patientId,
+      'APPOINTMENT_CANCELLED',
+      'Appointment Cancelled',
+      `Your appointment with Dr. ${appointment.doctor?.user?.fullName || 'the doctor'} has been cancelled.`,
+      patient.user.fcmToken as string,
+    );
 
     return updateBooking;
   }
@@ -1081,15 +1081,14 @@ const updateAppointmentStatus = async (
     }
 
     // Patient notification
-    await prisma.patientNotification.create({
-      data: {
-        patientId: updateBooking.patientId,
-        bookingAppointmentId: updateBooking.id,
-        notificationType: 'APPOINTMENT_CONFIRMED',
-        title: 'Appointment Confirmed',
-        description: `Your appointment with Dr. ${appointment.doctor?.user?.fullName || 'the doctor'} at ${appointment.clinic?.clinicName || 'the clinic'} has been confirmed for ${new Date(updateBooking.consultDate).toLocaleDateString()} at ${updateBooking.startTime}.`,
-      },
-    });
+    await Notification.PatientNotification(
+      updateBooking.id,
+      updateBooking.patientId,
+      'APPOINTMENT_CONFIRMED',
+      'Appointment Confirmed',
+      `Your appointment with Dr. ${appointment.doctor?.user?.fullName || 'the doctor'} at ${appointment.clinic?.clinicName || 'the clinic'} has been confirmed for ${new Date(updateBooking.consultDate).toLocaleDateString()} at ${updateBooking.startTime}.`,
+      patient.user.fcmToken as string,
+    );
 
     return updateBooking;
   }
@@ -1100,15 +1099,14 @@ const updateAppointmentStatus = async (
   });
 
   // Patient notification for other status changes
-  await prisma.patientNotification.create({
-    data: {
-      patientId: updatedBooking.patientId,
-      bookingAppointmentId: updatedBooking.id,
-      notificationType: `APPOINTMENT_${status}`,
-      title: `Appointment ${status.charAt(0) + status.slice(1).toLowerCase()}`,
-      description: `Your appointment status has been updated to ${status}.`,
-    },
-  });
+  await Notification.PatientNotification(
+    updatedBooking.id,
+    updatedBooking.patientId,
+    `APPOINTMENT_${status}`,
+    `Appointment ${status.charAt(0) + status.slice(1).toLowerCase()}`,
+    `Your appointment status has been updated to ${status}.`,
+    patient.user.fcmToken as string,
+  );
 
   return updatedBooking;
 };
