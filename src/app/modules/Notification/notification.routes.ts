@@ -17,6 +17,12 @@ router.get(
     NotificationController.getClinicNotification
 );
 
+router.get(
+    "/patient",
+    auth(),
+    NotificationController.getPatientNotification
+);
+
 
 
 export const NotificationRoutes = router;

@@ -39,7 +39,7 @@ async function sendNotification(
     const timeBeforeAppointment = notificationType === '24_HOUR' ? '24 hours' : '3 hours';
     const message = `You have an appointment with Dr. ${doctor.user.fullName || 'Doctor'} at ${clinic.clinicName || 'Clinic'} in ${timeBeforeAppointment}. Date: ${new Date(consultDate).toLocaleDateString()}, Time: ${startTime}`;
     
-    // Create notifications for doctor and clinic
+    // Create notifications for doctor, clinic, and patient
     await Promise.all([
       // Doctor notification
       prisma.doctorNotification.create({
@@ -55,6 +55,16 @@ async function sendNotification(
           clinicId,
           bookingAppointmentId: appointmentId,
           notificationType: `APPOINTMENT_REMINDER_${notificationType}`,
+        },
+      }),
+      // Patient notification
+      prisma.patientNotification.create({
+        data: {
+          patientId,
+          bookingAppointmentId: appointmentId,
+          notificationType: `APPOINTMENT_REMINDER_${notificationType}`,
+          title: 'Appointment Reminder',
+          description: message,
         },
       }),
     ]);

@@ -143,6 +143,7 @@ model Patient {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   bookingsAsPatient  BookingAppointment[] @relation("PatientBooking")
+  patientNotifications PatientNotification[]
 
 
   @@map("patients")
@@ -425,6 +426,7 @@ model BookingAppointment {
   clinicNotifications ClinicNotification[]
   topUps TopUp[]
   adminTransactions AdminTransaction[]
+  patientNotifications PatientNotification[]
 
 
   @@index([clinicId])
@@ -511,6 +513,28 @@ model ClinicNotification {
 
   @@index([clinicId])
   @@map("clinic_notifications")
+}
+
+model PatientNotification {
+  id String @id @default(cuid())
+
+  patientId               String
+  notificationType        String?
+  bookingAppointmentId    String?
+  title                   String?
+  description             String?
+
+
+  bookingAppointment BookingAppointment? @relation(fields: [bookingAppointmentId], references: [id], onDelete: Cascade)
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([patientId])
+  @@map("patient_notifications")
 }
 
 model Chat {

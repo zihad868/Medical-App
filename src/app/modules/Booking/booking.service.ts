@@ -57,7 +57,7 @@ const createBooking = async (patientId: string, payload: BookingInterface) => {
     throw new ApiError(httpStatus.BAD_REQUEST, "Invalid working slot");
   }
 
-  return await prisma.bookingAppointment.create({
+  const booking = await prisma.bookingAppointment.create({
     data: {
       clinicId,
       doctorId,
@@ -71,6 +71,19 @@ const createBooking = async (patientId: string, payload: BookingInterface) => {
       status: BookingStatus.PENDING,
     },
   });
+
+  // Create patient notification
+  await prisma.patientNotification.create({
+    data: {
+      patientId: booking.patientId,
+      bookingAppointmentId: booking.id,
+      notificationType: 'APPOINTMENT_PENDING',
+      title: 'Appointment Booked',
+      description: `Your appointment request for ${new Date(booking.consultDate).toLocaleDateString()} has been received and is pending confirmation.`,
+    },
+  });
+
+  return booking;
 };
 
 const getBookings = async (userId: string, role: string, options: any) => {
@@ -131,6 +144,17 @@ const confirmBooking = async (appointmentId: string) => {
     status: booking.status,
   });
 
+  // Create patient notification
+  await prisma.patientNotification.create({
+    data: {
+      patientId: booking.patientId,
+      bookingAppointmentId: booking.id,
+      notificationType: 'APPOINTMENT_CONFIRMED',
+      title: 'Appointment Confirmed',
+      description: `Your appointment on ${new Date(booking.consultDate).toLocaleDateString()} at ${booking.startTime} has been confirmed.`,
+    },
+  });
+
   return booking;
 };
 
@@ -144,6 +168,17 @@ const cancelBooking = async (appointmentId: string) => {
   // Cancel all scheduled notifications
   await BookingSchedulerService.cancelBookingNotifications(appointmentId);
 
+  // Create patient notification
+  await prisma.patientNotification.create({
+    data: {
+      patientId: booking.patientId,
+      bookingAppointmentId: booking.id,
+      notificationType: 'APPOINTMENT_CANCELLED',
+      title: 'Appointment Cancelled',
+      description: `Your appointment on ${new Date(booking.consultDate).toLocaleDateString()} has been cancelled.`,
+    },
+  });
+
   return booking;
 };
 
@@ -156,6 +191,17 @@ const completeBooking = async (appointmentId: string) => {
 
   // Cancel any remaining scheduled notifications
   await BookingSchedulerService.cancelBookingNotifications(appointmentId);
+
+  // Create patient notification
+  await prisma.patientNotification.create({
+    data: {
+      patientId: booking.patientId,
+      bookingAppointmentId: booking.id,
+      notificationType: 'APPOINTMENT_COMPLETED',
+      title: 'Appointment Completed',
+      description: `Your appointment on ${new Date(booking.consultDate).toLocaleDateString()} has been completed. Thank you!`,
+    },
+  });
 
   return booking;
 };

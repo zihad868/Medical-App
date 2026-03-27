@@ -440,10 +440,23 @@ const updateBookingStatus = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Booking not found");
   }
 
-  return await prisma.bookingAppointment.update({
+  const updatedBooking = await prisma.bookingAppointment.update({
     where: { id: bookingId },
     data: { status: status as any },
   });
+
+  // Create patient notification
+  await prisma.patientNotification.create({
+    data: {
+      patientId: updatedBooking.patientId,
+      bookingAppointmentId: updatedBooking.id,
+      notificationType: `APPOINTMENT_${status}`,
+      title: `Appointment ${status.charAt(0) + status.slice(1).toLowerCase()}`,
+      description: `Your appointment status has been updated to ${status}.`,
+    },
+  });
+
+  return updatedBooking;
 };
 
 const getBookingHistory = async (
@@ -840,7 +853,22 @@ const updateAppointmentStatus = async (
     include: {
       patient: {
         select: {
+          id: true,
           user: true,
+        },
+      },
+      doctor: {
+        select: {
+          user: {
+            select: {
+              fullName: true,
+            },
+          },
+        },
+      },
+      clinic: {
+        select: {
+          clinicName: true,
         },
       },
     },
@@ -951,6 +979,17 @@ const updateAppointmentStatus = async (
       // Don't throw error - cancellation is successful even if notification cleanup fails
     }
 
+    // Patient notification
+    await prisma.patientNotification.create({
+      data: {
+        patientId: updateBooking.patientId,
+        bookingAppointmentId: updateBooking.id,
+        notificationType: 'APPOINTMENT_CANCELLED',
+        title: 'Appointment Cancelled',
+        description: `Your appointment with Dr. ${appointment.doctor?.user?.fullName || 'the doctor'} has been cancelled.`,
+      },
+    });
+
     return updateBooking;
   }
 
@@ -1041,13 +1080,37 @@ const updateAppointmentStatus = async (
       // Don't throw error - confirmation is successful even if notification scheduling fails
     }
 
+    // Patient notification
+    await prisma.patientNotification.create({
+      data: {
+        patientId: updateBooking.patientId,
+        bookingAppointmentId: updateBooking.id,
+        notificationType: 'APPOINTMENT_CONFIRMED',
+        title: 'Appointment Confirmed',
+        description: `Your appointment with Dr. ${appointment.doctor?.user?.fullName || 'the doctor'} at ${appointment.clinic?.clinicName || 'the clinic'} has been confirmed for ${new Date(updateBooking.consultDate).toLocaleDateString()} at ${updateBooking.startTime}.`,
+      },
+    });
+
     return updateBooking;
   }
 
-  return await prisma.bookingAppointment.update({
+  const updatedBooking = await prisma.bookingAppointment.update({
     where: { id: bookingId },
     data: { status: status },
   });
+
+  // Patient notification for other status changes
+  await prisma.patientNotification.create({
+    data: {
+      patientId: updatedBooking.patientId,
+      bookingAppointmentId: updatedBooking.id,
+      notificationType: `APPOINTMENT_${status}`,
+      title: `Appointment ${status.charAt(0) + status.slice(1).toLowerCase()}`,
+      description: `Your appointment status has been updated to ${status}.`,
+    },
+  });
+
+  return updatedBooking;
 };
 
 const getClinicStats = async (userId: string) => {

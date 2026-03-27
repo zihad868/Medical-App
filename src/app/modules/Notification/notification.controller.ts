@@ -36,7 +36,23 @@ const getClinicNotification = catchAsync(async (req: Request, res: Response) => 
     });
 });
 
+const getPatientNotification = catchAsync(async (req: Request, res: Response) => {
+    const userId = req.user?.id;
+    const filters = pick(req.query, ['search']);
+    const options = pick(req.query, paginationFields);
+
+    const result = await Notification.getPatientNotification(userId!, filters, options);
+
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Patient notifications retrieved successfully",
+        data: result,
+    });
+});
+
 export const NotificationController = {
     getDoctorNotification,
-    getClinicNotification
+    getClinicNotification,
+    getPatientNotification
 };

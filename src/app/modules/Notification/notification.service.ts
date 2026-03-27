@@ -127,9 +127,77 @@ const ClinicNotification = async (
     return { success: true, message: "Notification sent", response };
   } catch (error) {
     console.error("FCM send error:", error);
+  }
+};
+
+
+const PatientNotification = async (
+    appointmentId: string,
+    patientId: string,
+    notificationType: string,
+    title: string,
+    description: string,
+    fcmToken?: string
+) => {
+  console.log("Sending patient notification...");
+
+    await prisma.patientNotification.create({
+        data: {
+            patientId,
+            notificationType,
+            bookingAppointmentId: appointmentId,
+            title,
+            description,
+        }
+    })
+
+  if (!fcmToken) {
+    console.log("FCM token is null");
+    return { success: false, message: "FCM token is null" };
+    }
+    
+
+  const message = {
+    notification: {
+      title: title || `${notificationType}`,
+      body: description || "",
+    },
+    data: {
+      appointmentId,
+      notificationType,
+    },
+    android: {
+      notification: {
+        channelId: "default_channel",
+        sound: "notification_sound",
+        priority: "high" as const,
+      },
+    },
+    apns: {
+      payload: {
+        aps: {
+          sound: "notification_sound.aiff",
+          alert: {
+            title: title || `${notificationType}`,
+            body: description || `${notificationType}`,
+          },
+          category: "CALL_CATEGORY",
+        },
+      },
+    },
+    token: fcmToken,
+  };
+
+  try {
+    const response = await admin.messaging().send(message);
+    console.log("FCM notification sent:", response);
+    return { success: true, message: "Notification sent", response };
+  } catch (error) {
+    console.error("FCM send error:", error);
     return { success: false, message: "Notification failed", error };
   }
 };
+
 
 
 const getDoctorNotification = async (
@@ -303,9 +371,74 @@ const getClinicNotification = async (
     };
 };
 
+const getPatientNotification = async (
+    userId: string,
+    filters: { search?: string },
+    options: IPaginationOptions
+) => {
+    const { page, limit, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
+    
+    const userWithPatient = await prisma.user.findUnique({
+        where: { id: userId },
+        include: { patient: true }
+    });
+
+    if (!userWithPatient?.patient) {
+        return {
+            meta: { page, limit, total: 0 },
+            data: []
+        };
+    }
+
+    const patientId = userWithPatient.patient.id;
+
+    const where: Prisma.PatientNotificationWhereInput = {
+        patientId
+    };
+
+    const result = await prisma.patientNotification.findMany({
+        where,
+        include: {
+            bookingAppointment: {
+                include: {
+                    doctor: {
+                        include: {
+                            user: {
+                                select: {
+                                    fullName: true,
+                                    profileImage: true
+                                }
+                            }
+                        }
+                    },
+                    clinic: true
+                }
+            }
+        },
+        skip,
+        take: limit,
+        orderBy: {
+            [sortBy || 'createdAt']: sortOrder || 'desc'
+        }
+    });
+
+    const total = await prisma.patientNotification.count({ where });
+
+    return {
+        meta: {
+            page,
+            limit,
+            total
+        },
+        data: result
+    };
+};
+
 export const Notification = {
     DoctorNotification,
     ClinicNotification,
+    PatientNotification,
     getDoctorNotification,
-    getClinicNotification
+    getClinicNotification,
+    getPatientNotification
 }
