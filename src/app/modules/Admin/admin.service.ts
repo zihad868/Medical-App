@@ -97,6 +97,7 @@ const getDoctors = async (filters: any, options: IPaginationOptions) => {
           consultFee: true,
           clinicId: true,
           joinClinicDate: true,
+          biography: true,
           clinic: {
             select: {
               clinicName: true
