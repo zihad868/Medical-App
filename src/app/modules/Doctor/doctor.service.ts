@@ -37,6 +37,7 @@ const getDoctorProfile = async (userId: string) => {
           clinicId: true,
           joinClinicDate: true,
           createdAt: true,
+          biography: true,
           clinic: {
             select: {
               logo: true,
@@ -114,6 +115,7 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
               ? Number(payload.consultFee)
               : undefined,
             clinicId: payload.clinicId,
+            biography: payload.biography,
           },
           update: {
             ...(payload.speciality && {
@@ -134,6 +136,7 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
             ...(payload.clinicId && {
               joinClinicDate: new Date(),
             }),
+            ...(payload.biography && { biography: payload.biography }),
           },
         },
       },

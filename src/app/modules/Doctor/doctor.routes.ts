@@ -9,7 +9,7 @@ const router = express.Router();
 
 import { s3Uploader } from "../../../helpars/s3Bucket/fileUploadToS3";
 
-const fileUpload = s3Uploader.single("profilePicture");
+const fileUpload = s3Uploader.fields([{ name: "profilePicture", maxCount: 1 }, { name: "biography", maxCount: 1 }]);
 const insuranceFileUpload = s3Uploader.single("image");
 
 router.patch(

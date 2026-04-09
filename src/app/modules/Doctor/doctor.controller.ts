@@ -11,10 +11,19 @@ import ApiError from "../../../errors/ApiErrors";
 
 const updateDoctorProfile = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
-  let profileImage = "";
 
-  if (req.file) {
-    const file = req.file;
+  let profileImage = "";
+  let biography = "";
+
+  const files = req.files as {
+    profilePicture?: Express.Multer.File[];
+    biography?: Express.Multer.File[];
+  };
+
+  // ✅ Profile Picture Upload
+  if (files?.profilePicture?.length) {
+    const file = files.profilePicture[0];
+
     const uploadedUrl = await fileUploadToS3(
       "profile",
       "doctor",
@@ -22,17 +31,38 @@ const updateDoctorProfile = catchAsync(async (req: Request, res: Response) => {
       file.mimetype,
       file.path
     );
+
     profileImage = uploadedUrl;
   }
 
+  // ✅ Biography File Upload (if it's a file)
+  if (files?.biography?.length) {
+    const file = files.biography[0];
+
+    const uploadedUrl = await fileUploadToS3(
+      "profile",
+      "doctor",
+      file.originalname,
+      file.mimetype,
+      file.path
+    );
+
+    biography = uploadedUrl;
+  }
+
+  // ✅ Parse body
   let payload;
   if (req.body.data) {
-     payload = JSON.parse(req.body.data);
+    payload = JSON.parse(req.body.data);
   } else {
-     payload = req.body;
+    payload = req.body;
   }
-  
-  const doctorData = { ...payload, ...(profileImage && { profileImage }) };
+
+  const doctorData = {
+    ...payload,
+    ...(profileImage && { profileImage }),
+    ...(biography && { biography }),
+  };
 
   const result = await DoctorService.updateDoctorProfile(userId!, doctorData);
 

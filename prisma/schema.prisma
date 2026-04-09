@@ -162,6 +162,7 @@ model Doctor {
   consultFee     Float?
   clinicId       String? // clinic id
   joinClinicDate DateTime?
+  biography      String?
   clinic         Clinic? @relation("DoctorClinic", fields: [clinicId], references: [id])
   chats          Chat[]
 
