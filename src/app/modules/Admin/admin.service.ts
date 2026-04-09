@@ -199,7 +199,10 @@ const updateWallet = async (userId: string, amount: number) => {
 
     await prisma.user.update({
         where: { id: userId },
-        data: { wallet: amount }
+      data: {
+        wallet: {
+          increment: amount
+        } }
     })
     return {message: "Wallet updated successfully"}
 }
