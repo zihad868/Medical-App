@@ -71,5 +71,11 @@ router.post(
   AdminController.patientNotification
 );
 
+router.post(
+  "/clinic-notification",
+  // auth(UserRole.ADMIN),
+  AdminController.clinicNotification
+);
+
 
 export const AdminRoutes = router;

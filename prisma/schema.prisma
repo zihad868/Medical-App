@@ -505,6 +505,8 @@ model ClinicNotification {
 
   notificationType        String?
   bookingAppointmentId    String?
+  title                   String?
+  description             String?
 
   bookingAppointment BookingAppointment? @relation(fields: [bookingAppointmentId], references: [id], onDelete: Cascade)
 

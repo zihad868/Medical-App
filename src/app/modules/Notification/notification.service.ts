@@ -69,34 +69,36 @@ const DoctorNotification = async (
 
 
 const ClinicNotification = async (
-    appointmentId: string,
+    appointmentId: string | null | undefined,
     clinicId: string,
     notificationType: string,
+    title?: string,
+    description?: string,
     fcmToken?: string
 ) => {
   console.log("Sending clinic notification...");
 
-    await prisma.clinicNotification.create({
-        data: {
-            clinicId,
-            notificationType,
-            bookingAppointmentId: appointmentId,
-        }
-    })
+  await prisma.clinicNotification.create({
+    data: {
+      clinicId,
+      notificationType,
+      bookingAppointmentId: appointmentId || undefined,
+      title,
+      description,
+    },
+  });
 
   if (!fcmToken) {
     console.log("FCM token is null");
     return { success: false, message: "FCM token is null" };
-    }
-    
+  }
 
-  const message = {
+  const message: any = {
     notification: {
-      title: `${notificationType}`,
-      body: "",
+      title: title || `${notificationType}`,
+      body: description || "",
     },
     data: {
-      appointmentId,
       notificationType,
     },
     android: {
@@ -111,8 +113,8 @@ const ClinicNotification = async (
         aps: {
           sound: "notification_sound.aiff",
           alert: {
-            title: `${notificationType}`,
-            body: `${notificationType}`,
+            title: title || `${notificationType}`,
+            body: description || `${notificationType}`,
           },
           category: "CALL_CATEGORY",
         },
@@ -121,12 +123,18 @@ const ClinicNotification = async (
     token: fcmToken,
   };
 
+  // Only add appointmentId if it exists
+  if (appointmentId) {
+    message.data.appointmentId = appointmentId;
+  }
+
   try {
     const response = await admin.messaging().send(message);
     console.log("FCM notification sent:", response);
     return { success: true, message: "Notification sent", response };
   } catch (error) {
     console.error("FCM send error:", error);
+    return { success: false, message: "Notification failed", error };
   }
 };
 
