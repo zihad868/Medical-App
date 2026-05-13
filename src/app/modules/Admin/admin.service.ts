@@ -638,6 +638,7 @@ const SetServiceFree = async (userId: string, serviceFree: number) => {
   return clinic;
 }
 
+// patient notification from admin
 const createPatientNotification = async (payload: { userId: string, title: string, description: string }) => {
   const { userId, title, description } = payload;
 
@@ -670,6 +671,7 @@ const createPatientNotification = async (payload: { userId: string, title: strin
   return result;
 };
 
+// Clinic notification from admin
 const createClinicNotification = async (payload: { userId: string, title: string, description: string }) => {
   const { userId, title, description } = payload;
 
