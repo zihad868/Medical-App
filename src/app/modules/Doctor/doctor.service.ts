@@ -167,6 +167,7 @@ const updateDoctorProfile = async (userId: string, payload: any) => {
           consultFee: true,
           clinicId: true,
           joinClinicDate: true,
+          biography: true,
         },
       },
     },
