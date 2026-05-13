@@ -656,6 +656,17 @@ const createPatientNotification = async (payload: { userId: string, title: strin
     description
   );
 
+  if (!result.success) {
+    return await Notification.PatientNotification(
+      undefined,
+      user.patient.id,
+      "ADMIN_NOTIFICATION",
+      title,
+      description,
+      user.fcmToken || undefined
+    );
+  }
+
   return result;
 };
 
@@ -676,6 +687,17 @@ const createClinicNotification = async (payload: { userId: string, title: string
     title,
     description
   );
+
+  if (!result.success) {
+    return await Notification.ClinicNotification(
+      undefined,
+      user.clinic.id,
+      "ADMIN_NOTIFICATION",
+      title,
+      description,
+      user.fcmToken || undefined
+    );
+  }
 
   return result;
 };
