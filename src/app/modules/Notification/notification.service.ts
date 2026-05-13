@@ -5,26 +5,26 @@ import prisma from "../../../shared/prisma";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 
 const DoctorNotification = async (
-    appointmentId: string,
-    doctorId: string,
-    notificationType: string,
-    fcmToken?: string
+  appointmentId: string,
+  doctorId: string,
+  notificationType: string,
+  fcmToken?: string
 ) => {
   console.log("Sending doctor notification...");
 
-    await prisma.doctorNotification.create({
-        data: {
-            doctorId,
-            notificationType,
-            bookingAppointmentId: appointmentId,
-        }
-    })
+  await prisma.doctorNotification.create({
+    data: {
+      doctorId,
+      notificationType,
+      bookingAppointmentId: appointmentId,
+    }
+  })
 
   if (!fcmToken) {
     console.log("FCM token is null");
     return { success: false, message: "FCM token is null" };
-    }
-    
+  }
+
 
   const message = {
     notification: {
@@ -69,12 +69,12 @@ const DoctorNotification = async (
 
 
 const ClinicNotification = async (
-    appointmentId: string | null | undefined,
-    clinicId: string,
-    notificationType: string,
-    title?: string,
-    description?: string,
-    fcmToken?: string
+  appointmentId: string | null | undefined,
+  clinicId: string,
+  notificationType: string,
+  title?: string,
+  description?: string,
+  fcmToken?: string
 ) => {
   console.log("Sending clinic notification...");
 
@@ -212,13 +212,13 @@ const PatientNotification = async (
 
 
 const getDoctorNotification = async (
-    doctorId: string,
-    filters: { search?: string },
-    options: IPaginationOptions
+  doctorId: string,
+  filters: { search?: string },
+  options: IPaginationOptions
 ) => {
-    const { page, limit, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
+  const { page, limit, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
   const { search } = filters;
-  
+
   const user = await prisma.user.findUnique({
     where: {
       id: doctorId,
@@ -228,223 +228,223 @@ const getDoctorNotification = async (
     },
   });
 
-    const andConditions: Prisma.DoctorNotificationWhereInput[] = [
-        { doctorId: user?.doctor?.id }
-    ];
+  const andConditions: Prisma.DoctorNotificationWhereInput[] = [
+    { doctorId: user?.doctor?.id }
+  ];
 
-    if (search) {
-        andConditions.push({
-            bookingAppointment: {
-                patient: {
-                    user: {
-                        OR: [
-                            { fullName: { contains: search, mode: "insensitive" } },
-                            { phoneNumber: { contains: search, mode: "insensitive" } },
-                        ]
-                    }
-                }
-            }
-        });
-    }
-
-    const whereConditions: Prisma.DoctorNotificationWhereInput = { AND: andConditions };
-
-    const result = await prisma.doctorNotification.findMany({
-        where: whereConditions,
-        include: {
-            bookingAppointment: {
-                select: {
-                    consultDate: true,
-                    startTime: true,
-                    endTime: true,
-                    serialNumber: true,
-                    patient: {
-                        select: {
-                            user: {
-                                select: {
-                                    fullName: true,
-                                    phoneNumber: true,
-                                    profileImage: true,
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        skip,
-        take: limit,
-        orderBy: {
-            [sortBy || 'createdAt']: sortOrder || 'desc'
+  if (search) {
+    andConditions.push({
+      bookingAppointment: {
+        patient: {
+          user: {
+            OR: [
+              { fullName: { contains: search, mode: "insensitive" } },
+              { phoneNumber: { contains: search, mode: "insensitive" } },
+            ]
+          }
         }
+      }
     });
+  }
 
-    const total = await prisma.doctorNotification.count({
-        where: whereConditions
-    });
+  const whereConditions: Prisma.DoctorNotificationWhereInput = { AND: andConditions };
 
-    return {
-        meta: {
-            page,
-            limit,
-            total
-        },
-        data: result
-    };
+  const result = await prisma.doctorNotification.findMany({
+    where: whereConditions,
+    include: {
+      bookingAppointment: {
+        select: {
+          consultDate: true,
+          startTime: true,
+          endTime: true,
+          serialNumber: true,
+          patient: {
+            select: {
+              user: {
+                select: {
+                  fullName: true,
+                  phoneNumber: true,
+                  profileImage: true,
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy || 'createdAt']: sortOrder || 'desc'
+    }
+  });
+
+  const total = await prisma.doctorNotification.count({
+    where: whereConditions
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total
+    },
+    data: result
+  };
 };
 
 const getClinicNotification = async (
-    userId: string,
-    filters: { search?: string },
-    options: IPaginationOptions
+  userId: string,
+  filters: { search?: string },
+  options: IPaginationOptions
 ) => {
-    const { page, limit, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
-    const { search } = filters;
+  const { page, limit, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
+  const { search } = filters;
 
-    const user = await prisma.user.findUnique({
-        where: {
-            id: userId,
-        },
-        include: {
-            clinic: true,
-        },
-    });
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+    include: {
+      clinic: true,
+    },
+  });
 
-    const andConditions: Prisma.BookingAppointmentWhereInput[] = [
-        { clinicId: user?.clinic?.id }
-    ];
+  const andConditions: Prisma.BookingAppointmentWhereInput[] = [
+    { clinicId: user?.clinic?.id }
+  ];
 
-    if (search) {
-        andConditions.push({
-            patient: {
-                user: {
-                    OR: [
-                        { fullName: { contains: search, mode: "insensitive" } },
-                        { phoneNumber: { contains: search, mode: "insensitive" } },
-                    ]
-                }
-            }
-        });
-    }
-
-    const whereConditions: Prisma.BookingAppointmentWhereInput = { AND: andConditions };
-
-    const result = await prisma.bookingAppointment.findMany({
-        where: whereConditions,
-        select: {
-            consultDate: true,
-            startTime: true,
-            endTime: true,
-            serialNumber: true,
-            status: true,
-            patient: {
-                select: {
-                    user: {
-                        select: {
-                            fullName: true,
-                            phoneNumber: true,
-                            profileImage: true,
-                        }
-                    }
-                }
-            },
-            doctor: {
-                select: {
-                    user: {
-                        select: {
-                            fullName: true,
-                            phoneNumber: true,
-                            profileImage: true,
-                        }
-                    }
-                }
-            }
-
-        },
-        skip,
-        take: limit,
-        orderBy: {
-            [sortBy || 'createdAt']: sortOrder || 'desc'
+  if (search) {
+    andConditions.push({
+      patient: {
+        user: {
+          OR: [
+            { fullName: { contains: search, mode: "insensitive" } },
+            { phoneNumber: { contains: search, mode: "insensitive" } },
+          ]
         }
+      }
     });
+  }
 
-    const total = await prisma.bookingAppointment.count({
-        where: whereConditions
-    });
+  const whereConditions: Prisma.BookingAppointmentWhereInput = { AND: andConditions };
 
-    return {
-        meta: {
-            page,
-            limit,
-            total
-        },
-        data: result
-    };
+  const result = await prisma.bookingAppointment.findMany({
+    where: whereConditions,
+    select: {
+      consultDate: true,
+      startTime: true,
+      endTime: true,
+      serialNumber: true,
+      status: true,
+      patient: {
+        select: {
+          user: {
+            select: {
+              fullName: true,
+              phoneNumber: true,
+              profileImage: true,
+            }
+          }
+        }
+      },
+      doctor: {
+        select: {
+          user: {
+            select: {
+              fullName: true,
+              phoneNumber: true,
+              profileImage: true,
+            }
+          }
+        }
+      }
+
+    },
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy || 'createdAt']: sortOrder || 'desc'
+    }
+  });
+
+  const total = await prisma.bookingAppointment.count({
+    where: whereConditions
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total
+    },
+    data: result
+  };
 };
 
 const getPatientNotification = async (
-    userId: string,
-    filters: { search?: string },
-    options: IPaginationOptions
+  userId: string,
+  filters: { search?: string },
+  options: IPaginationOptions
 ) => {
-    const { page, limit, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
-    
-    const userWithPatient = await prisma.user.findUnique({
-        where: { id: userId },
-        include: { patient: true }
-    });
+  const { page, limit, skip, sortBy, sortOrder } = paginationHelpers.calculatePagination(options);
 
-  
+  const userWithPatient = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { patient: true }
+  });
+
+
   console.log("Patient ID", userWithPatient?.patient?.id)
 
 
-    const where: Prisma.PatientNotificationWhereInput = {
-        patientId: userWithPatient?.patient?.id
-    };
+  const where: Prisma.PatientNotificationWhereInput = {
+    patientId: userWithPatient?.patient?.id
+  };
 
-    const result = await prisma.patientNotification.findMany({
-        where,
+  const result = await prisma.patientNotification.findMany({
+    where,
+    include: {
+      bookingAppointment: {
         include: {
-            bookingAppointment: {
-                include: {
-                    doctor: {
-                        include: {
-                            user: {
-                                select: {
-                                    fullName: true,
-                                    profileImage: true
-                                }
-                            }
-                        }
-                    },
-                    clinic: true
+          doctor: {
+            include: {
+              user: {
+                select: {
+                  fullName: true,
+                  profileImage: true
                 }
+              }
             }
-        },
-        skip,
-        take: limit,
-        orderBy: {
-            [sortBy || 'createdAt']: sortOrder || 'desc'
+          },
+          clinic: true
         }
-    });
+      }
+    },
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy || 'createdAt']: sortOrder || 'desc'
+    }
+  });
 
-    const total = await prisma.patientNotification.count({ where });
+  const total = await prisma.patientNotification.count({ where });
 
-    return {
-        meta: {
-            page,
-            limit,
-            total
-        },
-        data: result
-    };
+  return {
+    meta: {
+      page,
+      limit,
+      total
+    },
+    data: result
+  };
 };
 
 export const Notification = {
-    DoctorNotification,
-    ClinicNotification,
-    PatientNotification,
-    getDoctorNotification,
-    getClinicNotification,
-    getPatientNotification
+  DoctorNotification,
+  ClinicNotification,
+  PatientNotification,
+  getDoctorNotification,
+  getClinicNotification,
+  getPatientNotification
 }
