@@ -210,6 +210,111 @@ const PatientNotification = async (
 };
 
 
+const patientNotification = async (
+  fcmToken: string,
+  title: string,
+  description: string
+) => {
+  console.log("Sending patient notification via Firebase...");
+
+  if (!fcmToken) {
+    console.log("FCM token is null");
+    return { success: false, message: "FCM token is null" };
+  }
+
+  const message: any = {
+    notification: {
+      title: title,
+      body: description,
+    },
+    data: {
+      notificationType: "ADMIN_NOTIFICATION",
+    },
+    android: {
+      notification: {
+        channelId: "default_channel",
+        sound: "notification_sound",
+        priority: "high" as const,
+      },
+    },
+    apns: {
+      payload: {
+        aps: {
+          sound: "notification_sound.aiff",
+          alert: {
+            title: title,
+            body: description,
+          },
+          category: "CALL_CATEGORY",
+        },
+      },
+    },
+    token: fcmToken,
+  };
+
+  try {
+    const response = await admin.messaging().send(message);
+    console.log("FCM notification sent:", response);
+    return { success: true, message: "Notification sent", response };
+  } catch (error) {
+    console.error("FCM send error:", error);
+    return { success: false, message: "Notification failed", error };
+  }
+};
+
+const clinicNotification = async (
+  fcmToken: string,
+  title: string,
+  description: string
+) => {
+  console.log("Sending clinic notification via Firebase...");
+
+  if (!fcmToken) {
+    console.log("FCM token is null");
+    return { success: false, message: "FCM token is null" };
+  }
+
+  const message: any = {
+    notification: {
+      title: title,
+      body: description,
+    },
+    data: {
+      notificationType: "ADMIN_NOTIFICATION",
+    },
+    android: {
+      notification: {
+        channelId: "default_channel",
+        sound: "notification_sound",
+        priority: "high" as const,
+      },
+    },
+    apns: {
+      payload: {
+        aps: {
+          sound: "notification_sound.aiff",
+          alert: {
+            title: title,
+            body: description,
+          },
+          category: "CALL_CATEGORY",
+        },
+      },
+    },
+    token: fcmToken,
+  };
+
+  try {
+    const response = await admin.messaging().send(message);
+    console.log("FCM notification sent:", response);
+    return { success: true, message: "Notification sent", response };
+  } catch (error) {
+    console.error("FCM send error:", error);
+    return { success: false, message: "Notification failed", error };
+  }
+};
+
+
 
 const getDoctorNotification = async (
   doctorId: string,
@@ -444,6 +549,8 @@ export const Notification = {
   DoctorNotification,
   ClinicNotification,
   PatientNotification,
+  patientNotification,
+  clinicNotification,
   getDoctorNotification,
   getClinicNotification,
   getPatientNotification

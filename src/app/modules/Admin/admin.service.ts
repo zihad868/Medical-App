@@ -650,13 +650,10 @@ const createPatientNotification = async (payload: { userId: string, title: strin
     throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
   }
 
-  const result = await Notification.PatientNotification(
-    undefined, // No appointment ID for direct admin notification
-    user.patient.id,
-    "ADMIN_NOTIFICATION",
+  const result = await Notification.patientNotification(
+    user.fcmToken as string,
     title,
-    description,
-    user.fcmToken || undefined
+    description
   );
 
   return result;
@@ -674,13 +671,10 @@ const createClinicNotification = async (payload: { userId: string, title: string
     throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
   }
 
-  const result = await Notification.ClinicNotification(
-    undefined, // No appointment ID for direct admin notification
-    user.clinic.id,
-    "ADMIN_NOTIFICATION",
+  const result = await Notification.clinicNotification(
+    user.fcmToken as string,
     title,
-    description,
-    user.fcmToken || undefined
+    description
   );
 
   return result;
