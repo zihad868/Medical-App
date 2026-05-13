@@ -156,6 +156,17 @@ const patientNotification = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const clinicNotification = catchAsync(async (req: Request, res: Response) => {
+  const result = await AdminService.createClinicNotification(req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Clinic notification sent successfully",
+    data: result,
+  });
+});
+
 export const AdminController = {
   getDoctors,
   getPatients,
@@ -167,5 +178,6 @@ export const AdminController = {
   getClinicPlatformSubscription,
   SetServiceFree,
   updateWallet,
-  patientNotification
+  patientNotification,
+  clinicNotification
 };
