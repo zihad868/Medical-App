@@ -1,26 +1,32 @@
 
-import { PatientServiceFee } from "@prisma/client";
+import { Country, PatientServiceFee } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 
 const createPatientServiceFee = async (
-  data: PatientServiceFee
-): Promise<PatientServiceFee> => {
-  const existingPatientServiceFee = await prisma.patientServiceFee.findFirst();
+  payload: Record<string, string | number>
+): Promise<PatientServiceFee[]> => {
+  const entries = Object.entries(payload);
 
-  if (existingPatientServiceFee) {
-    const result = await prisma.patientServiceFee.update({
-      where: {
-        id: existingPatientServiceFee.id,
-      },
-      data,
-    });
-    return result;
-  }
+  const results = await Promise.all(
+    entries.map(([country, amount]) => {
+      // Normalize country name to match enum (e.g., "Libya" -> "LIBYA")
+      const countryEnum = country.toUpperCase() as Country;
 
-  const result = await prisma.patientServiceFee.create({
-    data,
-  });
-  return result;
+      return prisma.patientServiceFee.upsert({
+        where: {
+          country: countryEnum,
+        },
+        update: {
+          amount: Number(amount),
+        },
+        create: {
+          country: countryEnum,
+          amount: Number(amount),
+        },
+      });
+    })
+  );
+  return results;
 };
 
 const getPatientServiceFees = async (): Promise<PatientServiceFee[]> => {

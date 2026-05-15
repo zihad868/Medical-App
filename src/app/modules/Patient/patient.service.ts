@@ -1,4 +1,4 @@
-import { Prisma, UserRole, BookingStatus, TopUpType } from "@prisma/client";
+import { Prisma, UserRole, BookingStatus, TopUpType, Country } from "@prisma/client";
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { paginationHelpers } from "../../../utils/paginationHelper";
@@ -967,12 +967,6 @@ const bookingAppointment = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Admin not found");
   }
 
-  const patientServiceFee = await prisma.patientServiceFee.findFirst();
-
-  if (!patientServiceFee) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Patient service fee not set");
-  }
-
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
@@ -983,6 +977,24 @@ const bookingAppointment = async (
   if (!user || !user.patient) {
     throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
   }
+
+  if (!user.country) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Patient country is not set");
+  }
+
+  const patientServiceFee = await prisma.patientServiceFee.findFirst({
+    where: {
+      country: user.country.toUpperCase() as Country,
+    },
+  });
+
+  if (!patientServiceFee) {
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      `Patient service fee not set for country: ${user.country}`
+    );
+  }
+
   const patientId = user.patient.id;
 
   const doctor = await prisma.doctor.findUnique({

@@ -8,9 +8,9 @@ import { PatientServiceFeeService } from "./patientServiceFee.service";
 const createPatientServiceFee = catchAsync(async (req: Request, res: Response) => {
   const result = await PatientServiceFeeService.createPatientServiceFee(req.body);
   sendResponse(res, {
-    statusCode: httpStatus.CREATED,
+    statusCode: httpStatus.OK,
     success: true,
-    message: "Patient Service Fee created successfully",
+    message: "Patient Service Fees updated successfully",
     data: result,
   });
 });

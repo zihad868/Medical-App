@@ -744,6 +744,7 @@ model PatientServiceFee {
   id String @id @default(cuid())
 
   amount Float
+  country Country @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
