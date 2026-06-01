@@ -1756,6 +1756,8 @@ const getClinics = async (filters: any, options: IPaginationOptions) => {
       clinicName: true,
       adminVerified: true,
       createdAt: true,
+      latitude: true,
+      longitude: true,
       _count: {
         select: { specialists: true },
       },
@@ -1786,6 +1788,8 @@ const getClinics = async (filters: any, options: IPaginationOptions) => {
     createdAt: clinic.createdAt,
     contact: clinic.user?.phoneNumber,
     platformSubscriptionActive: clinic.user?.platformSubscriptionActive,
+    latitude: clinic.latitude,
+    longitude: clinic.longitude,
   }));
 
   return {

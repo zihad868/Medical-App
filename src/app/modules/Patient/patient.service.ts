@@ -490,6 +490,8 @@ const getNearestClinics = async (
         specialistCount: clinic.specialists.length,
         adminVerified: clinic.adminVerified,
         platformSubscriptionActive: c.platformSubscriptionActive,
+        latitude: clinic.latitude || 0,
+        longitude: clinic.longitude || 0,
         distance: calculateDistance(
           userLat,
           userLng,
@@ -849,6 +851,8 @@ const getClinicDoctors = async (
 
       clinicName: doc.doctor?.clinic?.clinicName,
       clinicLogo: doc.doctor?.clinic?.logo,
+      clinicLat: doc.doctor?.clinic?.latitude,
+      clinicLng: doc.doctor?.clinic?.longitude,
       rating: roundedRating,
       reviewCount,
       views: doc.doctor?.clinic?.views,
