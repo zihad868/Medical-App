@@ -23,6 +23,7 @@ const getPatientProfile = async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
+      id: true,
       fullName: true,
       gender: true,
       dateOfBirth: true,
@@ -978,22 +979,7 @@ const bookingAppointment = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
   }
 
-  if (!user.country) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Patient country is not set");
-  }
 
-  const patientServiceFee = await prisma.patientServiceFee.findFirst({
-    where: {
-      country: user.country.toUpperCase() as Country,
-    },
-  });
-
-  if (!patientServiceFee) {
-    throw new ApiError(
-      httpStatus.NOT_FOUND,
-      `Patient service fee not set for country: ${user.country}`
-    );
-  }
 
   const patientId = user.patient.id;
 
@@ -1019,9 +1005,6 @@ const bookingAppointment = async (
   //   return "Platform subscription is not active";
   // }
 
-  if (user.wallet < patientServiceFee.amount) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
-  }
 
   const clinic = await prisma.user.findUnique({
     where: {
@@ -1034,6 +1017,27 @@ const bookingAppointment = async (
 
   if (!clinic || !clinic.clinic) {
     throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  }
+
+    if (!clinic.country) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Clinic country is not set yet");
+  }
+
+  const patientServiceFee = await prisma.patientServiceFee.findUnique({
+    where: {
+      country: clinic.country.toUpperCase() as Country,
+    },
+  });
+
+  if (!patientServiceFee) {
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      `Patient service fee not set for country: ${user.country}`
+    );
+  }
+
+    if (user.wallet < patientServiceFee.amount) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
   }
 
   // clinic insufficient balance check
