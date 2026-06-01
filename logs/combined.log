@@ -2023,3 +2023,10 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/profile","service":"default-service-name","timestamp":"2026-06-01 14:41:52"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/admin/update-wallet","service":"default-service-name","timestamp":"2026-06-01 14:43:26"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-06-01 14:44:06"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/patient-notification","service":"default-service-name","timestamp":"2026-06-01 14:46:19"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/clinic-notification","service":"default-service-name","timestamp":"2026-06-01 14:47:02"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/clinic-notification","service":"default-service-name","timestamp":"2026-06-01 14:49:36"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic","service":"default-service-name","timestamp":"2026-06-01 14:53:36"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/nearest","service":"default-service-name","timestamp":"2026-06-01 14:54:31"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/nearest","service":"default-service-name","timestamp":"2026-06-01 14:57:29"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/nearest","service":"default-service-name","timestamp":"2026-06-01 14:58:01"}

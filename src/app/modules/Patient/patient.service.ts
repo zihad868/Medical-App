@@ -421,7 +421,16 @@ const getNearestClinics = async (
   const userLng = user?.patient?.longitude ?? 0;
 
   // 2️⃣ Build WHERE conditions
-  const andConditions: Prisma.UserWhereInput[] = [{ role: UserRole.CLINIC }];
+  const andConditions: Prisma.UserWhereInput[] = [
+  { role: UserRole.CLINIC },
+  {
+    clinic: {
+      is: {
+        adminVerified: true,
+      },
+    },
+  },
+];
 
   if (city) {
     andConditions.push({
@@ -459,6 +468,7 @@ const getNearestClinics = async (
           logo: true,
           latitude: true,
           longitude: true,
+          adminVerified: true,
           specialists: {
             select: { id: true },
           },
@@ -478,6 +488,7 @@ const getNearestClinics = async (
         clinicName: clinic.clinicName,
         logo: clinic.logo,
         specialistCount: clinic.specialists.length,
+        adminVerified: clinic.adminVerified,
         platformSubscriptionActive: c.platformSubscriptionActive,
         distance: calculateDistance(
           userLat,
