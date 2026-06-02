@@ -2033,3 +2033,5 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/nearest","service":"default-service-name","timestamp":"2026-06-01 15:00:23"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/nearest","service":"default-service-name","timestamp":"2026-06-01 15:16:53"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/nearest","service":"default-service-name","timestamp":"2026-06-01 15:17:18"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmmfrizem000pks4n3mnvoz0u","service":"default-service-name","timestamp":"2026-06-02 07:57:05"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmmfrizem000pks4n3mnvoz0u","service":"default-service-name","timestamp":"2026-06-02 07:59:34"}

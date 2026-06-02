@@ -422,15 +422,15 @@ const getNearestClinics = async (
 
   // 2️⃣ Build WHERE conditions
   const andConditions: Prisma.UserWhereInput[] = [
-  { role: UserRole.CLINIC },
-  {
-    clinic: {
-      is: {
-        adminVerified: true,
+    { role: UserRole.CLINIC },
+    {
+      clinic: {
+        is: {
+          adminVerified: true,
+        },
       },
     },
-  },
-];
+  ];
 
   if (city) {
     andConditions.push({
@@ -529,9 +529,9 @@ const calculateDistance = (
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) *
-      Math.sin(dLng / 2);
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLng / 2) *
+    Math.sin(dLng / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
 };
@@ -568,7 +568,17 @@ const getClinicDetailsById = async (clinicUserId: string) => {
               specialist: { select: { name: true, image: true } },
             },
           },
-          insurances: true,
+          insurances: {
+            select: {
+              insurance: {
+                select: {
+                  id: true,
+                  name: true,
+                  image: true,
+                }
+              }
+            }
+          },
           galleries: true,
           createdAt: true,
         },
@@ -864,8 +874,8 @@ const getClinicDoctors = async (
   // 5️⃣ Ceiling-style filter (exclude 0 in filtering)
   const ceilingDoctors = rating
     ? doctorsWithRating.filter(
-        (d) => d.rating <= Number(rating) && d.rating > 0,
-      )
+      (d) => d.rating <= Number(rating) && d.rating > 0,
+    )
     : doctorsWithRating.filter((d) => d.rating > 0);
 
   // 6️⃣ Add unrated doctors at the end
@@ -1034,7 +1044,7 @@ const bookingAppointment = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
   }
 
-    if (!clinic.country) {
+  if (!clinic.country) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Clinic country is not set yet");
   }
 
@@ -1051,7 +1061,7 @@ const bookingAppointment = async (
     );
   }
 
-    if (user.wallet < patientServiceFee.amount) {
+  if (user.wallet < patientServiceFee.amount) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
   }
 
