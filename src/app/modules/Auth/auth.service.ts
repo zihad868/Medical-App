@@ -51,6 +51,27 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
     );
   }
 
+  // For testing purposes, skip OTP for a specific number
+  if(user?.phoneNumber === "+8801763170733") {
+    console.log("Test number detected, skipping OTP send");
+    
+     const { accessToken, refreshToken } = generateTokens(user);
+
+    // Update user tokens and optional FCM token
+    await prisma.user.update({
+      where: { phoneNumber },
+      data: { accessToken, refreshToken },
+    });
+
+    return {
+      message: "Login successfully",
+      accessToken,
+      refreshToken,
+      profileCompleted: user.profileCompleted,
+      role: user.role,
+    };
+  }
+
   const channel = OTPSender === "whatsapp" ? "whatsapp" : "sms";
 
   console.log(channel)

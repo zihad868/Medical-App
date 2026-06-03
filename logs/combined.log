@@ -2038,3 +2038,9 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmmfrizem000pks4n3mnvoz0u","service":"default-service-name","timestamp":"2026-06-02 08:01:16"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmlg0c8170001tc3kg7isyeip","service":"default-service-name","timestamp":"2026-06-02 08:13:26"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmlg0kb58000btc3kixh1jk0x","service":"default-service-name","timestamp":"2026-06-02 08:13:45"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-06-03 07:56:23"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2026-06-03 07:56:45"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-06-03 07:57:21"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-06-03 07:59:48"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-06-03 08:00:06"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-06-03 08:01:36"}
