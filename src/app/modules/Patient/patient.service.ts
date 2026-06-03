@@ -616,6 +616,7 @@ const getClinicDetailsById = async (clinicUserId: string) => {
     platformSubscriptionActive: clinicUser.platformSubscriptionActive,
     address: clinicUser.address,
     location: clinicUser.clinic.location,
+    country: clinicUser.country,
     latitude: clinicUser.clinic.latitude,
     longitude: clinicUser.clinic.longitude,
     specialistCount: clinicUser.clinic.specialists.length,
