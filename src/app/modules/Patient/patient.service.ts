@@ -966,6 +966,7 @@ const getDoctor = async (doctorId: string) => {
 
     clinicName: doctorUser.doctor.clinic?.clinicName,
     clinicLogo: doctorUser.doctor.clinic?.logo,
+    clinicCountry: doctorUser.doctor.clinic?.user.country,
     clinicPhoto: doctorUser.doctor.clinic?.galleries ?? [],
     views: doctorUser.doctor.clinic?.views,
 

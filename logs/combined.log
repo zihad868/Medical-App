@@ -2046,3 +2046,11 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-06-03 08:01:36"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmmfrizem000pks4n3mnvoz0u","service":"default-service-name","timestamp":"2026-06-03 20:18:48"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/cmmfrizem000pks4n3mnvoz0u","service":"default-service-name","timestamp":"2026-06-03 20:19:36"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/","service":"default-service-name","timestamp":"2026-06-03 20:24:09"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic","service":"default-service-name","timestamp":"2026-06-03 20:24:48"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/admin/clinic-verified/cmpidxmqq0008ks1izuw8w2hm","service":"default-service-name","timestamp":"2026-06-03 20:25:35"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmk3gfvqc00025w2esra7tex2","service":"default-service-name","timestamp":"2026-06-03 21:07:19"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/clinics/nearest","service":"default-service-name","timestamp":"2026-06-03 21:07:27"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmpidxmqq0008ks1izuw8w2hm","service":"default-service-name","timestamp":"2026-06-03 21:07:44"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmpv3zgup000jks4rpnc193q8","service":"default-service-name","timestamp":"2026-06-03 21:08:04"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmpv42ekd000lks4r3z31e29t","service":"default-service-name","timestamp":"2026-06-03 21:08:15"}
