@@ -2055,3 +2055,14 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmpv3zgup000jks4rpnc193q8","service":"default-service-name","timestamp":"2026-06-03 21:08:04"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmpv42ekd000lks4r3z31e29t","service":"default-service-name","timestamp":"2026-06-03 21:08:15"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmpv42ekd000lks4r3z31e29t","service":"default-service-name","timestamp":"2026-06-03 21:10:01"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/clinic-notification","service":"default-service-name","timestamp":"2026-06-04 14:05:27"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/clinic-notification","service":"default-service-name","timestamp":"2026-06-04 14:12:41"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/clinic-notification","service":"default-service-name","timestamp":"2026-06-04 14:13:13"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/clinic-notification","service":"default-service-name","timestamp":"2026-06-04 14:14:05"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/clinic-notification","service":"default-service-name","timestamp":"2026-06-04 14:14:37"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/clinic-notification","service":"default-service-name","timestamp":"2026-06-04 14:16:13"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-clinic","service":"default-service-name","timestamp":"2026-06-04 14:19:51"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-patient","service":"default-service-name","timestamp":"2026-06-04 14:20:26"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/patient-notification","service":"default-service-name","timestamp":"2026-06-04 14:20:52"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/clinic-notification","service":"default-service-name","timestamp":"2026-06-04 14:25:15"}
+{"level":"info","message":"Incoming request: POST /api/v1/admin/clinic-notification","service":"default-service-name","timestamp":"2026-06-04 14:26:00"}

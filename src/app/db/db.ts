@@ -5,7 +5,7 @@ import prisma from "../../shared/prisma";
 export const initiateSuperAdmin = async () => {
   const payload = {
     fullName: "Super Admin",
-    phoneNumber: `${process.env.SUPER_ADMIN_PHONE_NUMBER}` || "+218922363022",
+    phoneNumber: "+218922363022",
     role: UserRole.ADMIN,
   };
 

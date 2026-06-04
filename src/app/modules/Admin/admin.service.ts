@@ -5,6 +5,7 @@ import { IPaginationOptions } from "../../../interfaces/paginations";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
 import { Notification } from "../Notification/notification.service";
+import { adminNotificationQueue } from "../../jobs";
 
 
 
@@ -639,69 +640,51 @@ const SetServiceFree = async (userId: string, serviceFree: number) => {
 }
 
 // patient notification from admin
-const createPatientNotification = async (payload: { userId: string, title: string, description: string }) => {
+const createPatientNotification = async (payload: { userId: string[], title: string, description: string }) => {
   const { userId, title, description } = payload;
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    include: { patient: true }
-  });
-
-  if (!user || !user.patient) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
+  if (!Array.isArray(userId) || userId.length === 0) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "userId must be a non-empty array");
   }
 
-  const result = await Notification.patientNotification(
-    user.fcmToken as string,
-    title,
-    description
-  );
-
-  if (!result.success) {
-    return await Notification.PatientNotification(
-      undefined,
-      user.patient.id,
-      "ADMIN_NOTIFICATION",
+  const chunkSize = 10;
+  
+  for (let i = 0; i < userId.length; i += chunkSize) {
+    const chunk = userId.slice(i, i + chunkSize);
+    
+    await adminNotificationQueue.add('patient-notification-chunk', {
+      userIds: chunk,
       title,
       description,
-      user.fcmToken || undefined
-    );
+      type: 'PATIENT'
+    });
   }
 
-  return result;
+  return { success: true, message: `Queued ${userId.length} notifications to be sent.` };
 };
 
 // Clinic notification from admin
-const createClinicNotification = async (payload: { userId: string, title: string, description: string }) => {
+const createClinicNotification = async (payload: { userId: string[], title: string, description: string }) => {
   const { userId, title, description } = payload;
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    include: { clinic: true }
-  });
-
-  if (!user || !user.clinic) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  if (!Array.isArray(userId) || userId.length === 0) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "userId must be a non-empty array");
   }
 
-  const result = await Notification.clinicNotification(
-    user.fcmToken as string,
-    title,
-    description
-  );
-
-  if (!result.success) {
-    return await Notification.ClinicNotification(
-      undefined,
-      user.clinic.id,
-      "ADMIN_NOTIFICATION",
+  const chunkSize = 10;
+  
+  for (let i = 0; i < userId.length; i += chunkSize) {
+    const chunk = userId.slice(i, i + chunkSize);
+    
+    await adminNotificationQueue.add('clinic-notification-chunk', {
+      userIds: chunk,
       title,
       description,
-      user.fcmToken || undefined
-    );
+      type: 'CLINIC'
+    });
   }
 
-  return result;
+  return { success: true, message: `Queued ${userId.length} notifications to be sent.` };
 };
 
 export const AdminService = {
