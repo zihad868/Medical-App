@@ -21,22 +21,14 @@ async function sendPatientNotification(
       return;
     }
 
-    const result = await Notification.patientNotification(
-      user.fcmToken as string,
+    await Notification.PatientNotification(
+      undefined,
+      user.patient.id,
+      "ADMIN_NOTIFICATION",
       title,
-      description
+      description,
+      user.fcmToken || undefined
     );
-
-    if (!result.success) {
-      await Notification.PatientNotification(
-        undefined,
-        user.patient.id,
-        "ADMIN_NOTIFICATION",
-        title,
-        description,
-        user.fcmToken || undefined
-      );
-    }
     
     console.log(`✅ Admin notification sent to patient ${userId}`);
   } catch (error) {
@@ -61,22 +53,14 @@ async function sendClinicNotification(
       return;
     }
 
-    const result = await Notification.clinicNotification(
-      user.fcmToken as string,
+    await Notification.ClinicNotification(
+      undefined,
+      user.clinic.id,
+      "ADMIN_NOTIFICATION",
       title,
-      description
+      description,
+      user.fcmToken || undefined
     );
-
-    if (!result.success) {
-      await Notification.ClinicNotification(
-        undefined,
-        user.clinic.id,
-        "ADMIN_NOTIFICATION",
-        title,
-        description,
-        user.fcmToken || undefined
-      );
-    }
 
     console.log(`✅ Admin notification sent to clinic ${userId}`);
   } catch (error) {
