@@ -2054,3 +2054,4 @@
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-clinic-doctors/cmpidxmqq0008ks1izuw8w2hm","service":"default-service-name","timestamp":"2026-06-03 21:07:44"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmpv3zgup000jks4rpnc193q8","service":"default-service-name","timestamp":"2026-06-03 21:08:04"}
 {"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmpv42ekd000lks4r3z31e29t","service":"default-service-name","timestamp":"2026-06-03 21:08:15"}
+{"level":"info","message":"Incoming request: GET /api/v1/patient/get-doctor/cmpv42ekd000lks4r3z31e29t","service":"default-service-name","timestamp":"2026-06-03 21:10:01"}

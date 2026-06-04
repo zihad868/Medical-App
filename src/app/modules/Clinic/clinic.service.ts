@@ -1823,21 +1823,18 @@ const addClinicManager = async (
     });
 
     // 2. Link User as Manager to the Clinic (Double check to prevent duplicates)
-    const existingManagerLink = await tx.manager.findFirst({
+    await tx.manager.upsert({
       where: {
+        userId: user.id,
+      },
+      update: {
+        clinicId: clinicId,
+      },
+      create: {
         userId: user.id,
         clinicId: clinicId,
       },
     });
-
-    if (!existingManagerLink) {
-      await tx.manager.create({
-        data: {
-          userId: user.id,
-          clinicId: clinicId,
-        },
-      });
-    }
 
     return user;
   });
