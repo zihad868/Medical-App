@@ -52,10 +52,10 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
   }
 
   // For testing purposes, skip OTP for a specific number
-  if(user?.phoneNumber === "+8801763170733") {
+  if (user?.phoneNumber === "+8801763170733") {
     console.log("Test number detected, skipping OTP send");
-    
-     const { accessToken, refreshToken } = generateTokens(user);
+
+    const { accessToken, refreshToken } = generateTokens(user);
 
     // Update user tokens and optional FCM token
     await prisma.user.update({
@@ -198,8 +198,23 @@ const refreshToken = async (refreshToken: string) => {
   return { accessToken };
 };
 
+const deleteAccout = async (userId: string) => {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+
+  await prisma.user.delete({
+    where: { id: userId }
+  })
+
+  return {
+    message: "Account deleted successfully"
+  }
+
+}
+
 export const AuthServices = {
   sendOTP,
   verifyUserByOTP,
   refreshToken,
+  deleteAccout
 };

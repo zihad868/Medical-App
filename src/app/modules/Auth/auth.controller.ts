@@ -58,8 +58,25 @@ const refreshToken = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+const deleteUserAccount = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+
+  console.log("user ID: ", userId)
+
+  const result = await AuthServices.deleteAccout(userId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Account deleted successfully",
+    data: result,
+  })
+})
+
 export const AuthController = {
   sendOTP,
   verifyUserByOTP,
   refreshToken,
+  deleteUserAccount
 };

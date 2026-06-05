@@ -2071,3 +2071,9 @@
 {"level":"info","message":"Incoming request: POST /api/v1/admin/clinic-notification","service":"default-service-name","timestamp":"2026-06-04 15:07:56"}
 {"level":"info","message":"Incoming request: POST /api/v1/admin/patient-notification","service":"default-service-name","timestamp":"2026-06-04 15:09:51"}
 {"level":"info","message":"Incoming request: POST /api/v1/admin/patient-notification","service":"default-service-name","timestamp":"2026-06-04 15:28:28"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-06-05 08:02:11"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2026-06-05 08:02:48"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/delete-account","service":"default-service-name","timestamp":"2026-06-05 08:04:05"}
+{"level":"info","message":"Incoming request: DELETE /api/v1/auth/delete-account","service":"default-service-name","timestamp":"2026-06-05 08:04:10"}
+{"level":"info","message":"Incoming request: DELETE /api/v1/auth/delete-account","service":"default-service-name","timestamp":"2026-06-05 08:04:31"}
+{"level":"info","message":"Incoming request: DELETE /api/v1/auth/delete-account","service":"default-service-name","timestamp":"2026-06-05 08:05:24"}
