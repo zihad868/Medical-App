@@ -258,19 +258,9 @@ export const appointmentLifecycleWorker = new Worker<
         // 1. Close the appointment
         await tx.bookingAppointment.update({
           where: { id: appointmentId },
-          data: { status: BookingStatus.COMPLETE },
+          data: { status: BookingStatus.NOT_SHOW },
         });
 
-        // 2. Admin already holds patientServiceFee (paid at booking creation).
-        //    Create an audit TopUp record to document the platform retention.
-        await tx.topUp.create({
-          data: {
-            userId: adminUserId,
-            amount: patientServiceFee,
-            appointmentId,
-            type: TopUpType.BOOKING, // platform keeps the fee
-          },
-        });
 
         // 3. Notify the patient that the appointment was auto-closed
         await tx.patientNotification.create({

@@ -30,6 +30,7 @@ enum BookingStatus {
   COMPLETE
   ARRIVED
   NOT_UPDATED
+  NOT_SHOW
 }
 
 enum WeekDay {
@@ -50,77 +51,74 @@ enum Country {
 }
 
 enum TopUpType {
-   RECHARGE
-   REFERALL
-   BOOKING
-   WITHDRAW
-   CANCEL
+  RECHARGE
+  REFERALL
+  BOOKING
+  WITHDRAW
+  CANCEL
 }
 
 model User {
   id String @id @default(cuid())
 
-  phoneNumber           String  @unique
-  otp                   String?
-  otpExpiresAt          DateTime?
-  status                UserStatus @default(ACTIVE)
-  role                  UserRole?
-  
+  phoneNumber  String     @unique
+  otp          String?
+  otpExpiresAt DateTime?
+  status       UserStatus @default(ACTIVE)
+  role         UserRole?
 
   // Common profile fields
-  fullName           String?
-  gender             String?
-  dateOfBirth        DateTime?
-  country            String?
-  city               String?
-  address            String?
-  profileImage       String?
-  email              String?
-  profileCompleted   Boolean @default(false)
-  banned             Boolean @default(false)
-  serviceFree        Float @default(0)
+  fullName         String?
+  gender           String?
+  dateOfBirth      DateTime?
+  country          String?
+  city             String?
+  address          String?
+  profileImage     String?
+  email            String?
+  profileCompleted Boolean   @default(false)
+  banned           Boolean   @default(false)
+  serviceFree      Float     @default(0)
 
   // Referalls
-  referralCode          String?     @unique
-  totalReferrals        Int @default(0)
-  totalEarnings         Float @default(0)
-  currentEarnings       Float @default(0)
+  referralCode    String? @unique
+  totalReferrals  Int     @default(0)
+  totalEarnings   Float   @default(0)
+  currentEarnings Float   @default(0)
 
   // Wallet system 
-  wallet                 Float @default(0)
+  wallet                 Float   @default(0)
   stripeAccountId        String?
   stripePayoutsEnabled   Boolean @default(false)
   stripeDetailsSubmitted Boolean @default(false)
 
-
   platformSubscriptionActive Boolean @default(false)
 
   // Relations
-  patient            Patient?
-  doctor             Doctor?
-  clinic             Clinic?
-  referralsGiven     Referral[] @relation("Referrer")
-  referralsReceived  Referral[] @relation("Referred")
-  ratingsGiven       DoctorRating[] @relation("PatientRating")
-  ratingsReceived    DoctorRating[] @relation("DoctorRating")
-  workingHours       WorkingHours[]
-  patientInsurances  PatientInsurance[]
-  manager            Manager[]
-  fcmToken           String?
-  chats              Chat[]
-  topUps             TopUp[]
-  withdraws          Withdraw[]
+  patient                             Patient?
+  doctor                              Doctor?
+  clinic                              Clinic?
+  referralsGiven                      Referral[]                            @relation("Referrer")
+  referralsReceived                   Referral[]                            @relation("Referred")
+  ratingsGiven                        DoctorRating[]                        @relation("PatientRating")
+  ratingsReceived                     DoctorRating[]                        @relation("DoctorRating")
+  workingHours                        WorkingHours[]
+  patientInsurances                   PatientInsurance[]
+  manager                             Manager[]
+  fcmToken                            String?
+  chats                               Chat[]
+  topUps                              TopUp[]
+  withdraws                           Withdraw[]
   purchasePatientPlatformSubscription PurchasePatientPlatformSubscription[]
-  purchaseClinicPlatformSubscription PurchaseClinicPlatformSubscription[]
-  patientAdminTransactions AdminTransaction[] @relation("patient")
-  clinicAdminTransactions AdminTransaction[] @relation("clinic")
-
+  purchaseClinicPlatformSubscription  PurchaseClinicPlatformSubscription[]
+  patientAdminTransactions            AdminTransaction[]                    @relation("patient")
+  clinicAdminTransactions             AdminTransaction[]                    @relation("clinic")
 
   accessToken  String?
   refreshToken String?
 
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([phoneNumber])
   @@index([role])
@@ -141,11 +139,10 @@ model Patient {
   stripeDetailsSubmitted Boolean @default(false)
   stripePayoutsEnabled   Boolean @default(false)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  bookingsAsPatient  BookingAppointment[] @relation("PatientBooking")
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  bookingsAsPatient    BookingAppointment[]  @relation("PatientBooking")
   patientNotifications PatientNotification[]
-
 
   @@map("patients")
 }
@@ -164,23 +161,20 @@ model Doctor {
   clinicId       String? // clinic id
   joinClinicDate DateTime?
   biography      String?
-  clinic         Clinic? @relation("DoctorClinic", fields: [clinicId], references: [id])
+  clinic         Clinic?   @relation("DoctorClinic", fields: [clinicId], references: [id])
   chats          Chat[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  workingDays WorkingDay[]
-  bookingsAsDoctor   BookingAppointment[] @relation("DoctorBooking")
-  doctorInsurances   DoctorInsurance[]
+  workingDays         WorkingDay[]
+  bookingsAsDoctor    BookingAppointment[] @relation("DoctorBooking")
+  doctorInsurances    DoctorInsurance[]
   doctorNotifications DoctorNotification[]
-  
-  
 
   @@index([clinicId])
   @@map("doctors")
 }
-
 
 model Manager {
   id String @id @default(cuid())
@@ -194,21 +188,18 @@ model Manager {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-
   @@index([clinicId])
   @@map("managers")
 }
 
-
-
 model WorkingDay {
-  id        String   @id @default(cuid())
-  doctorId  String
-  day       WeekDay
-  isActive  Boolean  @default(true)
+  id       String  @id @default(cuid())
+  doctorId String
+  day      WeekDay
+  isActive Boolean @default(true)
 
-  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
-  slots     WorkingSlot[]
+  doctor Doctor        @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  slots  WorkingSlot[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -217,17 +208,16 @@ model WorkingDay {
   @@map("working_days")
 }
 
-
 model WorkingSlot {
-  id           String   @id @default(cuid())
+  id           String @id @default(cuid())
   workingDayId String
 
-  startTime    String   // "10:00"
-  endTime      String   // "13:00"
-  capacity     Int
-  isActive     Boolean  @default(true)
+  startTime String // "10:00"
+  endTime   String // "13:00"
+  capacity  Int
+  isActive  Boolean @default(true)
 
-  workingDay   WorkingDay @relation(fields: [workingDayId], references: [id], onDelete: Cascade)
+  workingDay WorkingDay @relation(fields: [workingDayId], references: [id], onDelete: Cascade)
 
   // appointments BookingAppointment[]
 
@@ -236,8 +226,6 @@ model WorkingSlot {
 
   @@map("working_slots")
 }
-
-
 
 model Clinic {
   id String @id @default(cuid())
@@ -255,15 +243,15 @@ model Clinic {
   latitude      Float?
   longitude     Float?
   adminVerified Boolean @default(false)
-  views         Int @default(0)
+  views         Int     @default(0)
   trial         Boolean @default(true)
 
-  specialists ClinicSpecialist[]
-  insurances  ClinicInsurance[]
-  galleries   PhotoGallery[]
-  doctors     Doctor[] @relation("DoctorClinic") // doctors in this clinic
-  bookingsAsClinic   BookingAppointment[] @relation("ClinicBooking")
-  manager     Manager[]
+  specialists         ClinicSpecialist[]
+  insurances          ClinicInsurance[]
+  galleries           PhotoGallery[]
+  doctors             Doctor[]             @relation("DoctorClinic") // doctors in this clinic
+  bookingsAsClinic    BookingAppointment[] @relation("ClinicBooking")
+  manager             Manager[]
   clinicNotifications ClinicNotification[]
 
   createdAt DateTime @default(now())
@@ -273,20 +261,19 @@ model Clinic {
 }
 
 model ClinicSpecialist {
-  id String @id @default(cuid())
-  clinicId    String
+  id           String @id @default(cuid())
+  clinicId     String
   specialistId String
 
-  clinic      Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-  specialist  Specialists    @relation(fields: [specialistId], references: [id], onDelete: Cascade)
+  clinic     Clinic      @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  specialist Specialists @relation(fields: [specialistId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@unique([clinicId, specialistId])
   @@index([clinicId])
   @@map("clinic_specialists")
-
-  @@unique([clinicId, specialistId])
 }
 
 model ClinicInsurance {
@@ -295,25 +282,24 @@ model ClinicInsurance {
   clinicId    String
   insuranceId String
 
-  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-  insurance   Insurances @relation(fields: [insuranceId], references: [id], onDelete: Cascade)
+  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  insurance Insurances @relation(fields: [insuranceId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-
+  @@unique([clinicId, insuranceId])
   @@index([clinicId])
   @@map("clinic_insurances")
-  @@unique([clinicId, insuranceId])
 }
 
 model PatientInsurance {
-  id String @id @default(cuid())
-  image String
+  id               String @id @default(cuid())
+  image            String
   insuranceDetails String
 
   patientId String
-  patient   User @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  patient   User   @relation(fields: [patientId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -323,8 +309,8 @@ model PatientInsurance {
 }
 
 model DoctorInsurance {
-  id String @id @default(cuid())
-  image String
+  id               String @id @default(cuid())
+  image            String
   insuranceDetails String
 
   doctorId String
@@ -338,7 +324,7 @@ model DoctorInsurance {
 }
 
 model PhotoGallery {
-  id String @id @default(cuid())
+  id    String @id @default(cuid())
   image String
 
   clinicId String
@@ -357,10 +343,10 @@ model Referral {
   firstLogin Boolean @default(false)
 
   referrerId String
-  referrer   User @relation("Referrer", fields: [referrerId], references: [id])
+  referrer   User   @relation("Referrer", fields: [referrerId], references: [id])
 
   referredId String
-  referred   User @relation("Referred", fields: [referredId], references: [id])
+  referred   User   @relation("Referred", fields: [referredId], references: [id])
 
   createdAt DateTime @default(now())
 
@@ -373,20 +359,19 @@ model Referral {
 model DoctorRating {
   id String @id @default(cuid())
 
-  rating Float
+  rating        Float
   appointmentId String
-  appointment BookingAppointment @relation(fields: [appointmentId], references: [id])
+  appointment   BookingAppointment @relation(fields: [appointmentId], references: [id])
 
   patientId String
-  patient   User @relation("PatientRating", fields: [patientId], references: [id])
+  patient   User   @relation("PatientRating", fields: [patientId], references: [id])
 
   doctorId String
-  doctor    User @relation("DoctorRating", fields: [doctorId], references: [id])
+  doctor   User   @relation("DoctorRating", fields: [doctorId], references: [id])
 
   createdAt DateTime @default(now())
 
   @@unique([appointmentId, patientId])
-
   @@index([patientId])
   @@index([doctorId])
   @@map("ratings")
@@ -406,30 +391,29 @@ model BookingAppointment {
 
   // workingSlotId String
   // workingSlot   WorkingSlot @relation(fields: [workingSlotId], references: [id], onDelete: Cascade)
-  
-  consultDate             DateTime
-  startTime               String? 
-  endTime                 String? 
-  serialNumber            Int
-  clinicServiceFee        Float @default(0)
-  patientServiceFee       Float @default(0)
-  returnPatientBalance    Boolean @default(false)
-  returnClinicBalance     Boolean @default(false)
-  status                  BookingStatus @default(PENDING)
 
-  refundPatient           Boolean @default(false)
-  refundClinic            Boolean @default(false)
+  consultDate          DateTime
+  startTime            String?
+  endTime              String?
+  serialNumber         Int
+  clinicServiceFee     Float         @default(0)
+  patientServiceFee    Float         @default(0)
+  returnPatientBalance Boolean       @default(false)
+  returnClinicBalance  Boolean       @default(false)
+  status               BookingStatus @default(PENDING)
 
-  createdAt               DateTime @default(now())
-  updatedAt               DateTime @updatedAt
+  refundPatient Boolean @default(false)
+  refundClinic  Boolean @default(false)
 
-  doctorRatings DoctorRating[]
-  doctorNotifications DoctorNotification[]
-  clinicNotifications ClinicNotification[]
-  topUps TopUp[]
-  adminTransactions AdminTransaction[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  doctorRatings        DoctorRating[]
+  doctorNotifications  DoctorNotification[]
+  clinicNotifications  ClinicNotification[]
+  topUps               TopUp[]
+  adminTransactions    AdminTransaction[]
   patientNotifications PatientNotification[]
-
 
   @@index([clinicId])
   @@index([doctorId])
@@ -442,10 +426,10 @@ model WorkingHours {
   id String @id @default(cuid())
 
   doctorId String
-  doctor   User @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  doctor   User   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
-  day String
-  slots String[] // array of time slots, e.g., ["09:00", "10:00"]
+  day      String
+  slots    String[] // array of time slots, e.g., ["09:00", "10:00"]
   capacity Int
 
   createdAt DateTime @default(now())
@@ -467,7 +451,7 @@ model Test {
   @@map("tests")
 }
 
-model Banner{
+model Banner {
   id String @id @default(cuid())
 
   image String
@@ -478,18 +462,16 @@ model Banner{
   @@map("banners")
 }
 
-
 model DoctorNotification {
   id String @id @default(cuid())
 
   doctorId String
   doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
-  notificationType        String?
-  bookingAppointmentId    String?
+  notificationType     String?
+  bookingAppointmentId String?
 
   bookingAppointment BookingAppointment? @relation(fields: [bookingAppointmentId], references: [id], onDelete: Cascade)
-
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -504,13 +486,12 @@ model ClinicNotification {
   clinicId String
   clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
 
-  notificationType        String?
-  bookingAppointmentId    String?
-  title                   String?
-  description             String?
+  notificationType     String?
+  bookingAppointmentId String?
+  title                String?
+  description          String?
 
   bookingAppointment BookingAppointment? @relation(fields: [bookingAppointmentId], references: [id], onDelete: Cascade)
-
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -522,17 +503,14 @@ model ClinicNotification {
 model PatientNotification {
   id String @id @default(cuid())
 
-  patientId               String
-  notificationType        String?
-  bookingAppointmentId    String?
-  title                   String?
-  description             String?
-
+  patientId            String
+  notificationType     String?
+  bookingAppointmentId String?
+  title                String?
+  description          String?
 
   bookingAppointment BookingAppointment? @relation(fields: [bookingAppointmentId], references: [id], onDelete: Cascade)
-  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
-
-
+  patient            Patient             @relation(fields: [patientId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -548,7 +526,7 @@ model Chat {
   question String
   answer   String?
   doctorId String?
-  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   doctor   Doctor? @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
@@ -557,14 +535,11 @@ model Chat {
   @@map("chats")
 }
 
-
-
-
 model Withdraw {
   id String @id @default(cuid())
 
   userId String
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   amount Float
 
@@ -574,7 +549,6 @@ model Withdraw {
   @@index([userId])
   @@map("withdraws")
 }
-
 
 model OTPSystem {
   id String @id @default(cuid())
@@ -588,11 +562,10 @@ model OTPSystem {
   @@map("otp_system")
 }
 
-
-model Specialists{
+model Specialists {
   id String @id @default(cuid())
 
-  name String
+  name  String
   image String
 
   clinicSpecialists ClinicSpecialist[]
@@ -603,10 +576,10 @@ model Specialists{
   @@map("specialists")
 }
 
-model Insurances{
+model Insurances {
   id String @id @default(cuid())
 
-  name String
+  name  String
   image String
 
   clinicInsurances ClinicInsurance[]
@@ -616,8 +589,6 @@ model Insurances{
 
   @@map("insurances")
 }
-
-
 
 model PatientPlatformSubscription {
   id String @id @default(cuid())
@@ -634,7 +605,7 @@ model PatientPlatformSubscription {
 }
 
 model PurchasePatientPlatformSubscription {
-  id String @id @default(cuid())
+  id     String @id @default(cuid())
   userId String
 
   amount         Float
@@ -643,14 +614,13 @@ model PurchasePatientPlatformSubscription {
   active         Boolean @default(true)
   subscriptionId String
 
-  user  User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("purchase_patient_platform_subscriptions")
 }
-
 
 model ClinicPlatformSubscription {
   id String @id @default(cuid())
@@ -667,7 +637,7 @@ model ClinicPlatformSubscription {
 }
 
 model PurchaseClinicPlatformSubscription {
-  id String @id @default(cuid())
+  id     String @id @default(cuid())
   userId String
 
   amount         Float
@@ -676,7 +646,7 @@ model PurchaseClinicPlatformSubscription {
   active         Boolean @default(true)
   subscriptionId String
 
-  user  User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -684,37 +654,34 @@ model PurchaseClinicPlatformSubscription {
   @@map("purchase_clinic_platform_subscriptions")
 }
 
-
-model PrepaidCard{
+model PrepaidCard {
   id String @id @default(cuid())
 
-  cardNumber String   @unique
-  amount       Float
-  used     Boolean @default(false)
+  cardNumber String  @unique
+  amount     Float
+  used       Boolean @default(false)
 
   topUps TopUp[]
-  
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("prepaid_cards")
 }
 
-
 model TopUp {
   id String @id @default(cuid())
 
   userId String
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  amount         Float
-  cardNumber     String? 
-  appointmentId  String?
-  type           TopUpType
-  
+  amount        Float
+  cardNumber    String?
+  appointmentId String?
+  type          TopUpType
 
   appointment BookingAppointment? @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
-  prepaidCard PrepaidCard? @relation(fields: [cardNumber], references: [cardNumber], onDelete: Cascade)
+  prepaidCard PrepaidCard?        @relation(fields: [cardNumber], references: [cardNumber], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -723,7 +690,7 @@ model TopUp {
   @@map("top_ups")
 }
 
-model AllowNotification{
+model AllowNotification {
   id String @id @default(cuid())
 
   isEnable Boolean @default(true)
@@ -731,20 +698,19 @@ model AllowNotification{
   @@map("allow_notifications")
 }
 
-model AllowAiChat{
+model AllowAiChat {
   id String @id @default(cuid())
 
-  limit       Int 
-  isEnable    Boolean @default(true)
+  limit    Int
+  isEnable Boolean @default(true)
 
   @@map("allow_ai_chats")
 }
 
-
 model PatientServiceFee {
   id String @id @default(cuid())
 
-  amount Float
+  amount  Float
   country Country @unique
 
   createdAt DateTime @default(now())
@@ -756,19 +722,19 @@ model PatientServiceFee {
 model AdminTransaction {
   id String @id @default(cuid())
 
-  userId  String
+  userId   String
   clinicId String
 
-  patientServiceFee   Float
-  clinicServiceFee    Float
-  totalAmount         Float
-  appointmentId       String
-  type                TopUpType
+  patientServiceFee Float
+  clinicServiceFee  Float
+  totalAmount       Float
+  appointmentId     String
+  type              TopUpType
 
-  user     User @relation("patient",fields: [userId], references: [id], onDelete: Cascade)
-  clinic   User @relation("clinic",fields: [clinicId], references: [id], onDelete: Cascade)
+  user        User               @relation("patient", fields: [userId], references: [id], onDelete: Cascade)
+  clinic      User               @relation("clinic", fields: [clinicId], references: [id], onDelete: Cascade)
   appointment BookingAppointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
-  
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
