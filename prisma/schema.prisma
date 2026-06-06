@@ -29,6 +29,7 @@ enum BookingStatus {
   INPROGRESS
   COMPLETE
   ARRIVED
+  NOT_UPDATED
 }
 
 enum WeekDay {

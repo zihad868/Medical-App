@@ -1,6 +1,7 @@
 import { Queue } from 'bullmq';
 import { redis } from '../../../helpars/redisServer';
 
+// ─── Existing: Appointment reminder notifications ─────────────────────────────
 export interface BookingNotificationJobData {
   appointmentId: string;
   patientId: string;
@@ -20,15 +21,65 @@ export const bookingNotificationQueue = new Queue<BookingNotificationJobData>(
     defaultJobOptions: {
       removeOnComplete: {
         age: 24 * 3600, // Keep completed jobs for 24 hours
-        count: 100, // Keep last 100 completed jobs
+        count: 100,     // Keep last 100 completed jobs
       },
       removeOnFail: {
         age: 7 * 24 * 3600, // Keep failed jobs for 7 days
       },
-      attempts: 3, // Retry failed jobs 3 times
+      attempts: 3,
       backoff: {
         type: 'exponential',
-        delay: 5000, // Start with 5 seconds delay
+        delay: 5000,
+      },
+    },
+  }
+);
+
+// ─── Scenario 2: Pending booking timeout (clinic ignored PENDING) ─────────────
+// Fires at the appointmentʼs consultDate. If still PENDING → NOT_UPDATED.
+export interface PendingBookingTimeoutJobData {
+  appointmentId: string;
+  patientId: string;        // Patient.id (NOT User.id)
+  patientUserId: string;    // User.id of the patient
+  clinicUserId: string;     // User.id of the clinic
+  adminUserId: string;      // User.id of admin
+  patientServiceFee: number;
+  consultDate: Date;
+}
+
+// ─── Scenario 4: Confirmed booking timeout (clinic never updated visit status) ─
+// Fires 8 hours after consultDate. If still CONFIRMED/INPROGRESS → COMPLETE.
+// Admin keeps the patientServiceFee (no refund to patient).
+export interface ConfirmedBookingTimeoutJobData {
+  appointmentId: string;
+  patientId: string;       // Patient.id
+  clinicId: string;        // Clinic.id
+  clinicUserId: string;    // User.id of the clinic
+  adminUserId: string;     // User.id of admin
+  patientServiceFee: number;
+  clinicServiceFee: number;
+  consultDate: Date;
+}
+
+// Appointment lifecycle queue — handles pending & confirmed timeouts
+export const appointmentLifecycleQueue = new Queue<
+  PendingBookingTimeoutJobData | ConfirmedBookingTimeoutJobData
+>(
+  'appointment-lifecycle',
+  {
+    connection: redis,
+    defaultJobOptions: {
+      removeOnComplete: {
+        age: 48 * 3600,
+        count: 200,
+      },
+      removeOnFail: {
+        age: 7 * 24 * 3600,
+      },
+      attempts: 3,
+      backoff: {
+        type: 'exponential',
+        delay: 10000,
       },
     },
   }
@@ -37,4 +88,5 @@ export const bookingNotificationQueue = new Queue<BookingNotificationJobData>(
 // Graceful shutdown
 process.on('SIGTERM', async () => {
   await bookingNotificationQueue.close();
+  await appointmentLifecycleQueue.close();
 });

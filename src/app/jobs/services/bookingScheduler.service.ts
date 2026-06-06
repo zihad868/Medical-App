@@ -1,8 +1,14 @@
-import { bookingNotificationQueue } from '../queues/bookingQueue';
+import { bookingNotificationQueue, appointmentLifecycleQueue } from '../queues/bookingQueue';
 import { redis } from '../../../helpars/redisServer';
 import { BookingStatus } from '@prisma/client';
 
 const REDIS_BOOKING_PREFIX = 'booking:scheduled:';
+const REDIS_PENDING_TIMEOUT_PREFIX = 'booking:pending-timeout:';
+const REDIS_CONFIRMED_TIMEOUT_PREFIX = 'booking:confirmed-timeout:';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INTERFACES
+// ─────────────────────────────────────────────────────────────────────────────
 
 interface ScheduleNotificationParams {
   appointmentId: string;
@@ -15,157 +21,329 @@ interface ScheduleNotificationParams {
   status: BookingStatus;
 }
 
+interface SchedulePendingTimeoutParams {
+  appointmentId: string;
+  patientId: string;        // Patient.id
+  patientUserId: string;    // User.id of patient
+  clinicUserId: string;     // User.id of clinic
+  adminUserId: string;      // User.id of admin
+  patientServiceFee: number;
+  consultDate: Date;        // Appointment date/time — job fires at this moment
+}
+
+interface ScheduleConfirmedTimeoutParams {
+  appointmentId: string;
+  patientId: string;        // Patient.id
+  clinicId: string;         // Clinic.id
+  clinicUserId: string;     // User.id of clinic
+  adminUserId: string;      // User.id of admin
+  patientServiceFee: number;
+  clinicServiceFee: number;
+  consultDate: Date;        // Job fires 8 hours AFTER this time
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HELPER
+// ─────────────────────────────────────────────────────────────────────────────
+
 /**
- * Calculate delay in milliseconds for notification
+ * Calculate delay in ms for notification reminders (X hours before appointment).
  */
 function calculateDelay(consultDate: Date, startTime: string, hoursBeforeAppointment: number): number {
-  // Parse the consultation date and time
   const [hours, minutes] = startTime.split(':').map(Number);
   const appointmentDateTime = new Date(consultDate);
   appointmentDateTime.setHours(hours, minutes, 0, 0);
 
-  // Calculate notification time (X hours before appointment)
-  const notificationTime = new Date(appointmentDateTime.getTime() - hoursBeforeAppointment * 60 * 60 * 1000);
-  
-  // Calculate delay from now
-  const now = new Date();
-  const delay = notificationTime.getTime() - now.getTime();
+  const notificationTime = new Date(
+    appointmentDateTime.getTime() - hoursBeforeAppointment * 60 * 60 * 1000
+  );
 
-  return Math.max(0, delay); // Return 0 if time has already passed
+  const delay = notificationTime.getTime() - Date.now();
+  return Math.max(0, delay);
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// EXISTING: Reminder notifications (24h / 3h before appointment)
+// ─────────────────────────────────────────────────────────────────────────────
+
 /**
- * Schedule notifications for a confirmed booking
+ * Schedule 24h and 3h reminder notifications for a CONFIRMED booking.
  */
-export async function scheduleBookingNotifications(params: ScheduleNotificationParams): Promise<void> {
+export async function scheduleBookingNotifications(
+  params: ScheduleNotificationParams
+): Promise<void> {
   const { appointmentId, patientId, doctorId, clinicId, consultDate, startTime, endTime, status } = params;
 
-  // Only schedule notifications for CONFIRMED appointments
   if (status !== BookingStatus.CONFIRMED) {
-    console.log(`⚠️ Appointment ${appointmentId} is not confirmed, skipping notification scheduling`);
+    console.log(`⚠️ Appointment ${appointmentId} is not confirmed, skipping reminder scheduling`);
     return;
   }
 
   try {
-    // Calculate delays for 24-hour and 3-hour notifications
     const delay24Hours = calculateDelay(new Date(consultDate), startTime, 24);
     const delay3Hours = calculateDelay(new Date(consultDate), startTime, 3);
-
     const jobIds: string[] = [];
 
-    // Schedule 24-hour notification if it's in the future
     if (delay24Hours > 0) {
       const job24h = await bookingNotificationQueue.add(
         '24-hour-reminder',
-        {
-          appointmentId,
-          patientId,
-          doctorId,
-          clinicId,
-          consultDate: new Date(consultDate),
-          startTime,
-          endTime,
-          notificationType: '24_HOUR',
-        },
-        {
-          delay: delay24Hours,
-          jobId: `${appointmentId}:24h`, // Unique job ID
-        }
+        { appointmentId, patientId, doctorId, clinicId, consultDate: new Date(consultDate), startTime, endTime, notificationType: '24_HOUR' },
+        { delay: delay24Hours, jobId: `${appointmentId}:24h` }
       );
       jobIds.push(job24h.id!);
-      console.log(`📅 Scheduled 24-hour notification for appointment ${appointmentId} (delay: ${Math.round(delay24Hours / 1000 / 60)} minutes)`);
+      console.log(`📅 Scheduled 24h reminder for ${appointmentId} (delay: ${Math.round(delay24Hours / 1000 / 60)} min)`);
     }
 
-    // Schedule 3-hour notification if it's in the future
     if (delay3Hours > 0) {
       const job3h = await bookingNotificationQueue.add(
         '3-hour-reminder',
-        {
-          appointmentId,
-          patientId,
-          doctorId,
-          clinicId,
-          consultDate: new Date(consultDate),
-          startTime,
-          endTime,
-          notificationType: '3_HOUR',
-        },
-        {
-          delay: delay3Hours,
-          jobId: `${appointmentId}:3h`, // Unique job ID
-        }
+        { appointmentId, patientId, doctorId, clinicId, consultDate: new Date(consultDate), startTime, endTime, notificationType: '3_HOUR' },
+        { delay: delay3Hours, jobId: `${appointmentId}:3h` }
       );
       jobIds.push(job3h.id!);
-      console.log(`📅 Scheduled 3-hour notification for appointment ${appointmentId} (delay: ${Math.round(delay3Hours / 1000 / 60)} minutes)`);
+      console.log(`📅 Scheduled 3h reminder for ${appointmentId} (delay: ${Math.round(delay3Hours / 1000 / 60)} min)`);
     }
 
-    // Store job IDs in Redis for later cancellation if needed
     if (jobIds.length > 0) {
       await redis.set(
         `${REDIS_BOOKING_PREFIX}${appointmentId}`,
         JSON.stringify(jobIds),
         'EX',
-        7 * 24 * 60 * 60 // Expire after 7 days
+        7 * 24 * 60 * 60
       );
     }
   } catch (error) {
-    console.error(`Error scheduling notifications for appointment ${appointmentId}:`, error);
+    console.error(`Error scheduling reminders for ${appointmentId}:`, error);
     throw error;
   }
 }
 
 /**
- * Cancel scheduled notifications for a booking (when cancelled or completed)
+ * Cancel scheduled reminder notifications for a booking.
  */
 export async function cancelBookingNotifications(appointmentId: string): Promise<void> {
   try {
-    // Get job IDs from Redis
     const jobIdsJson = await redis.get(`${REDIS_BOOKING_PREFIX}${appointmentId}`);
-    
+
     if (!jobIdsJson) {
-      console.log(`⚠️ No scheduled notifications found for appointment ${appointmentId}`);
+      console.log(`⚠️ No scheduled reminders found for ${appointmentId}`);
       return;
     }
 
     const jobIds: string[] = JSON.parse(jobIdsJson);
 
-    // Remove all scheduled jobs
     await Promise.all(
       jobIds.map(async (jobId) => {
         try {
           const job = await bookingNotificationQueue.getJob(jobId);
           if (job) {
             await job.remove();
-            console.log(`🗑️ Removed notification job ${jobId} for appointment ${appointmentId}`);
+            console.log(`🗑️ Removed reminder job ${jobId} for ${appointmentId}`);
           }
         } catch (error) {
-          console.error(`Error removing job ${jobId}:`, error);
+          console.error(`Error removing reminder job ${jobId}:`, error);
         }
       })
     );
 
-    // Remove from Redis
     await redis.del(`${REDIS_BOOKING_PREFIX}${appointmentId}`);
-    console.log(`✅ Cancelled all notifications for appointment ${appointmentId}`);
+    console.log(`✅ Cancelled all reminders for ${appointmentId}`);
   } catch (error) {
-    console.error(`Error cancelling notifications for appointment ${appointmentId}:`, error);
+    console.error(`Error cancelling reminders for ${appointmentId}:`, error);
+    throw error;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SCENARIO 2: Pending booking timeout
+// Fires exactly at consultDate. If still PENDING → NOT_UPDATED + refund patient.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Schedule a delayed job that fires at the appointmentʼs consultDate.
+ * If the clinic has not accepted/rejected by then, the job marks the booking
+ * as NOT_UPDATED and refunds the patient's service fee.
+ */
+export async function schedulePendingBookingTimeout(
+  params: SchedulePendingTimeoutParams
+): Promise<void> {
+  const {
+    appointmentId,
+    patientId,
+    patientUserId,
+    clinicUserId,
+    adminUserId,
+    patientServiceFee,
+    consultDate,
+  } = params;
+
+  try {
+    const now = Date.now();
+    const consultTime = new Date(consultDate).getTime();
+    const delay = Math.max(0, consultTime - now);
+
+    const job = await appointmentLifecycleQueue.add(
+      'PENDING_TIMEOUT',
+      {
+        appointmentId,
+        patientId,
+        patientUserId,
+        clinicUserId,
+        adminUserId,
+        patientServiceFee,
+        consultDate: new Date(consultDate),
+      },
+      {
+        delay,
+        jobId: `${appointmentId}:pending-timeout`,
+      }
+    );
+
+    await redis.set(
+      `${REDIS_PENDING_TIMEOUT_PREFIX}${appointmentId}`,
+      job.id!,
+      'EX',
+      14 * 24 * 60 * 60 // 14 days
+    );
+
+    console.log(
+      `⏳ Scheduled PENDING_TIMEOUT for ${appointmentId} ` +
+      `(fires in ${Math.round(delay / 1000 / 60)} min at consultDate)`
+    );
+  } catch (error) {
+    console.error(`Error scheduling pending timeout for ${appointmentId}:`, error);
     throw error;
   }
 }
 
 /**
- * Clean up expired appointments from Redis
- * This should be called periodically (e.g., via cron job)
+ * Cancel a pending booking timeout job (call when clinic accepts or rejects).
+ */
+export async function cancelPendingBookingTimeout(appointmentId: string): Promise<void> {
+  try {
+    const jobId = await redis.get(`${REDIS_PENDING_TIMEOUT_PREFIX}${appointmentId}`);
+
+    if (!jobId) {
+      console.log(`⚠️ No pending timeout job found for ${appointmentId}`);
+      return;
+    }
+
+    const job = await appointmentLifecycleQueue.getJob(jobId);
+    if (job) {
+      await job.remove();
+      console.log(`🗑️ Cancelled PENDING_TIMEOUT job for ${appointmentId}`);
+    }
+
+    await redis.del(`${REDIS_PENDING_TIMEOUT_PREFIX}${appointmentId}`);
+  } catch (error) {
+    console.error(`Error cancelling pending timeout for ${appointmentId}:`, error);
+    // Non-fatal — log and continue
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SCENARIO 4: Confirmed booking timeout (no-show / visit status not updated)
+// Fires 8 hours after consultDate. If still CONFIRMED/INPROGRESS → COMPLETE.
+// Admin keeps patientServiceFee. No refund to patient.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const CONFIRMED_TIMEOUT_HOURS = 8;
+
+/**
+ * Schedule a delayed job that fires 8 hours after the consultDate.
+ * If the clinic still has not updated the visit status (no-show / complete),
+ * the job auto-closes the appointment and the admin keeps all funds.
+ */
+export async function scheduleConfirmedBookingTimeout(
+  params: ScheduleConfirmedTimeoutParams
+): Promise<void> {
+  const {
+    appointmentId,
+    patientId,
+    clinicId,
+    clinicUserId,
+    adminUserId,
+    patientServiceFee,
+    clinicServiceFee,
+    consultDate,
+  } = params;
+
+  try {
+    const now = Date.now();
+    const fireAt = new Date(consultDate).getTime() + CONFIRMED_TIMEOUT_HOURS * 60 * 60 * 1000;
+    const delay = Math.max(0, fireAt - now);
+
+    const job = await appointmentLifecycleQueue.add(
+      'CONFIRMED_TIMEOUT',
+      {
+        appointmentId,
+        patientId,
+        clinicId,
+        clinicUserId,
+        adminUserId,
+        patientServiceFee,
+        clinicServiceFee,
+        consultDate: new Date(consultDate),
+      },
+      {
+        delay,
+        jobId: `${appointmentId}:confirmed-timeout`,
+      }
+    );
+
+    await redis.set(
+      `${REDIS_CONFIRMED_TIMEOUT_PREFIX}${appointmentId}`,
+      job.id!,
+      'EX',
+      30 * 24 * 60 * 60 // 30 days
+    );
+
+    console.log(
+      `⏳ Scheduled CONFIRMED_TIMEOUT for ${appointmentId} ` +
+      `(fires in ${Math.round(delay / 1000 / 60)} min — ${CONFIRMED_TIMEOUT_HOURS}h after consultDate)`
+    );
+  } catch (error) {
+    console.error(`Error scheduling confirmed timeout for ${appointmentId}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Cancel a confirmed booking timeout job (call if clinic updates status before 8h window).
+ */
+export async function cancelConfirmedBookingTimeout(appointmentId: string): Promise<void> {
+  try {
+    const jobId = await redis.get(`${REDIS_CONFIRMED_TIMEOUT_PREFIX}${appointmentId}`);
+
+    if (!jobId) {
+      console.log(`⚠️ No confirmed timeout job found for ${appointmentId}`);
+      return;
+    }
+
+    const job = await appointmentLifecycleQueue.getJob(jobId);
+    if (job) {
+      await job.remove();
+      console.log(`🗑️ Cancelled CONFIRMED_TIMEOUT job for ${appointmentId}`);
+    }
+
+    await redis.del(`${REDIS_CONFIRMED_TIMEOUT_PREFIX}${appointmentId}`);
+  } catch (error) {
+    console.error(`Error cancelling confirmed timeout for ${appointmentId}:`, error);
+    // Non-fatal — log and continue
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CLEANUP
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Clean up expired bookings from Redis (called from cron).
  */
 export async function cleanupExpiredBookings(): Promise<void> {
   try {
     const keys = await redis.keys(`${REDIS_BOOKING_PREFIX}*`);
-    console.log(`🧹 Cleaning up ${keys.length} booking entries from Redis`);
-    
-    if (keys.length > 0) {
-      // Redis will auto-expire keys, but we can manually clean up if needed
-      // This is just for logging purposes
-    }
+    console.log(`🧹 Redis has ${keys.length} booking reminder entries`);
   } catch (error) {
     console.error('Error cleaning up expired bookings:', error);
   }
@@ -174,5 +352,9 @@ export async function cleanupExpiredBookings(): Promise<void> {
 export const BookingSchedulerService = {
   scheduleBookingNotifications,
   cancelBookingNotifications,
+  schedulePendingBookingTimeout,
+  cancelPendingBookingTimeout,
+  scheduleConfirmedBookingTimeout,
+  cancelConfirmedBookingTimeout,
   cleanupExpiredBookings,
 };

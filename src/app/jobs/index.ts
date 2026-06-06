@@ -6,8 +6,8 @@ import './workers/notificationWorker';
 import { initializeBookingCronJobs } from './cron/bookingCron';
 
 // Export queues and services
-export { bookingNotificationQueue } from './queues/bookingQueue';
-export { bookingNotificationWorker } from './workers/bookingWorker';
+export { bookingNotificationQueue, appointmentLifecycleQueue } from './queues/bookingQueue';
+export { bookingNotificationWorker, appointmentLifecycleWorker } from './workers/bookingWorker';
 export { adminNotificationQueue } from './queues/notificationQueue';
 export { adminNotificationWorker } from './workers/notificationWorker';
 export { BookingSchedulerService } from './services/bookingScheduler.service';

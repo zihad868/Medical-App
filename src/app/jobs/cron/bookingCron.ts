@@ -4,36 +4,34 @@ import prisma from '../../../shared/prisma';
 import { BookingStatus } from '@prisma/client';
 
 /**
- * Cron job to clean up expired bookings and their scheduled notifications
- * Runs every day at 2:00 AM
+ * Cron job to clean up expired booking Redis entries and notification jobs.
+ * Runs every day at 2:00 AM.
  */
 export function initializeBookingCleanupCron() {
-  // Run daily at 2:00 AM
   cron.schedule('0 2 * * *', async () => {
     console.log('🧹 Running booking cleanup cron job...');
-    
+
     try {
-      // Find all completed or cancelled appointments from the past
       const yesterday = new Date();
       yesterday.setDate(yesterday.getDate() - 1);
-      
+
+      // Find completed or cancelled appointments from the past to clean Redis entries
       const expiredBookings = await prisma.bookingAppointment.findMany({
         where: {
-          consultDate: {
-            lt: yesterday,
-          },
+          consultDate: { lt: yesterday },
           status: {
-            in: [BookingStatus.COMPLETE, BookingStatus.CANCELLED],
+            in: [
+              BookingStatus.COMPLETE,
+              BookingStatus.CANCELLED,
+              BookingStatus.NOT_UPDATED,
+            ],
           },
         },
-        select: {
-          id: true,
-        },
+        select: { id: true },
       });
 
       console.log(`Found ${expiredBookings.length} expired bookings to clean up`);
 
-      // Cancel any remaining scheduled notifications for these bookings
       for (const booking of expiredBookings) {
         try {
           await BookingSchedulerService.cancelBookingNotifications(booking.id);
@@ -42,7 +40,6 @@ export function initializeBookingCleanupCron() {
         }
       }
 
-      // Clean up any orphaned Redis entries
       await BookingSchedulerService.cleanupExpiredBookings();
 
       console.log('✅ Booking cleanup completed successfully');
@@ -55,71 +52,17 @@ export function initializeBookingCleanupCron() {
 }
 
 /**
- * Cron job to check for appointments that have passed and should be auto-completed
- * Runs every hour
+ * NOTE: The auto-complete logic (scenario 4) is now handled by BullMQ
+ * CONFIRMED_TIMEOUT delayed jobs — scheduled precisely when the clinic confirms
+ * an appointment. These jobs fire 8 hours after the consultDate if the clinic
+ * has not updated the visit status, auto-closing the appointment and retaining
+ * the platform fee.
+ *
+ * The old hourly cron `initializeAutoCompleteCron` has been removed and replaced
+ * by the BullMQ approach for more accurate timing and reliability.
  */
-export function initializeAutoCompleteCron() {
-  // Run every hour
-  cron.schedule('0 * * * *', async () => {
-    console.log('🔄 Running auto-complete cron job...');
-    
-    try {
-      const now = new Date();
-      
-      // Find appointments that have passed and are still in CONFIRMED or INPROGRESS status
-      const pastAppointments = await prisma.bookingAppointment.findMany({
-        where: {
-          consultDate: {
-            lt: now,
-          },
-          status: {
-            in: [BookingStatus.CONFIRMED, BookingStatus.INPROGRESS],
-          },
-        },
-        select: {
-          id: true,
-          consultDate: true,
-          endTime: true,
-        },
-      });
-
-      console.log(`Found ${pastAppointments.length} past appointments to check`);
-
-      for (const appointment of pastAppointments) {
-        try {
-          // Parse end time and check if it has passed
-          const [hours, minutes] = (appointment.endTime || '00:00').split(':').map(Number);
-          const appointmentEndTime = new Date(appointment.consultDate);
-          appointmentEndTime.setHours(hours, minutes, 0, 0);
-
-          // If appointment end time has passed, auto-complete it
-          if (appointmentEndTime < now) {
-            await prisma.bookingAppointment.update({
-              where: { id: appointment.id },
-              data: { status: BookingStatus.COMPLETE },
-            });
-
-            // Cancel any remaining notifications
-            await BookingSchedulerService.cancelBookingNotifications(appointment.id);
-
-            console.log(`✅ Auto-completed appointment ${appointment.id}`);
-          }
-        } catch (error) {
-          console.error(`Error auto-completing appointment ${appointment.id}:`, error);
-        }
-      }
-
-      console.log('✅ Auto-complete cron job completed');
-    } catch (error) {
-      console.error('❌ Error during auto-complete:', error);
-    }
-  });
-
-  console.log('📅 Auto-complete cron job initialized (runs every hour)');
-}
 
 // Initialize all booking-related cron jobs
 export function initializeBookingCronJobs() {
   initializeBookingCleanupCron();
-  initializeAutoCompleteCron();
 }

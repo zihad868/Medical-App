@@ -1,10 +1,17 @@
 import { Worker, Job } from 'bullmq';
 import { redis } from '../../../helpars/redisServer';
-import { BookingNotificationJobData } from '../queues/bookingQueue';
+import {
+  BookingNotificationJobData,
+  PendingBookingTimeoutJobData,
+  ConfirmedBookingTimeoutJobData,
+} from '../queues/bookingQueue';
 import prisma from '../../../shared/prisma';
-import { BookingStatus } from '@prisma/client';
+import { BookingStatus, TopUpType } from '@prisma/client';
 
-// Send notification function (you can customize this based on your notification system)
+// ─────────────────────────────────────────────────────────────────────────────
+// Booking Notification Worker (existing — 24h / 3h reminders)
+// ─────────────────────────────────────────────────────────────────────────────
+
 async function sendNotification(
   patientId: string,
   doctorId: string,
@@ -15,33 +22,24 @@ async function sendNotification(
   startTime: string
 ) {
   try {
-    // Fetch patient, doctor, and clinic details with their user information
     const [patient, doctor, clinic] = await Promise.all([
-      prisma.patient.findUnique({ 
-        where: { id: patientId },
-        include: { user: true }
-      }),
-      prisma.doctor.findUnique({ 
-        where: { id: doctorId },
-        include: { user: true }
-      }),
-      prisma.clinic.findUnique({ 
-        where: { id: clinicId },
-        include: { user: true }
-      }),
+      prisma.patient.findUnique({ where: { id: patientId }, include: { user: true } }),
+      prisma.doctor.findUnique({ where: { id: doctorId }, include: { user: true } }),
+      prisma.clinic.findUnique({ where: { id: clinicId }, include: { user: true } }),
     ]);
 
     if (!patient || !doctor || !clinic) {
-      console.error('Missing patient, doctor, or clinic data');
+      console.error('Missing patient, doctor, or clinic data for notification');
       return;
     }
 
     const timeBeforeAppointment = notificationType === '24_HOUR' ? '24 hours' : '3 hours';
-    const message = `You have an appointment with Dr. ${doctor.user.fullName || 'Doctor'} at ${clinic.clinicName || 'Clinic'} in ${timeBeforeAppointment}. Date: ${new Date(consultDate).toLocaleDateString()}, Time: ${startTime}`;
-    
-    // Create notifications for doctor, clinic, and patient
+    const message =
+      `You have an appointment with Dr. ${doctor.user.fullName || 'Doctor'} ` +
+      `at ${clinic.clinicName || 'Clinic'} in ${timeBeforeAppointment}. ` +
+      `Date: ${new Date(consultDate).toLocaleDateString()}, Time: ${startTime}`;
+
     await Promise.all([
-      // Doctor notification
       prisma.doctorNotification.create({
         data: {
           doctorId,
@@ -49,7 +47,6 @@ async function sendNotification(
           notificationType: `APPOINTMENT_REMINDER_${notificationType}`,
         },
       }),
-      // Clinic notification
       prisma.clinicNotification.create({
         data: {
           clinicId,
@@ -57,7 +54,6 @@ async function sendNotification(
           notificationType: `APPOINTMENT_REMINDER_${notificationType}`,
         },
       }),
-      // Patient notification
       prisma.patientNotification.create({
         data: {
           patientId,
@@ -69,96 +65,266 @@ async function sendNotification(
       }),
     ]);
 
-    // TODO: Send push notification, email, or SMS to patient here
-    // You can use Firebase Cloud Messaging (FCM) if fcmToken is available
     if (patient.user.fcmToken) {
-      // Send FCM notification
       console.log(`📱 Would send FCM to patient: ${message}`);
     }
 
-    // You can also send email, SMS, or push notifications here
     console.log(
-      `✅ Notification sent to patient ${patientId} for appointment ${appointmentId} (${timeBeforeAppointment} reminder)`
+      `✅ Reminder sent to patient ${patientId} for appointment ${appointmentId} (${timeBeforeAppointment})`
     );
   } catch (error) {
     console.error('Error sending notification:', error);
-    throw error; // Re-throw to trigger retry
+    throw error;
   }
 }
 
-// Worker to process booking notification jobs
 export const bookingNotificationWorker = new Worker<BookingNotificationJobData>(
   'booking-notifications',
   async (job: Job<BookingNotificationJobData>) => {
-    const {
-      appointmentId,
-      patientId,
-      doctorId,
-      clinicId,
-      consultDate,
-      startTime,
-      endTime,
-      notificationType,
-    } = job.data;
+    const { appointmentId, patientId, doctorId, clinicId, consultDate, startTime, notificationType } =
+      job.data;
 
-    console.log(
-      `📨 Processing ${notificationType} notification for appointment ${appointmentId}`
-    );
+    console.log(`📨 Processing ${notificationType} reminder for appointment ${appointmentId}`);
 
-    // Check if appointment still exists and is confirmed
     const appointment = await prisma.bookingAppointment.findUnique({
       where: { id: appointmentId },
     });
 
     if (!appointment) {
-      console.log(`⚠️ Appointment ${appointmentId} not found, skipping notification`);
+      console.log(`⚠️ Appointment ${appointmentId} not found, skipping`);
       return { status: 'skipped', reason: 'appointment_not_found' };
     }
 
     if (appointment.status !== BookingStatus.CONFIRMED) {
-      console.log(
-        `⚠️ Appointment ${appointmentId} is not confirmed (status: ${appointment.status}), skipping notification`
-      );
+      console.log(`⚠️ Appointment ${appointmentId} is not confirmed (${appointment.status}), skipping`);
       return { status: 'skipped', reason: 'appointment_not_confirmed' };
     }
 
-    // Send the notification
-    await sendNotification(
-      patientId,
-      doctorId,
-      clinicId,
-      appointmentId,
-      notificationType,
-      consultDate,
-      startTime
-    );
+    await sendNotification(patientId, doctorId, clinicId, appointmentId, notificationType, consultDate, startTime);
 
     return { status: 'success', notificationType, appointmentId };
   },
   {
     connection: redis,
-    concurrency: 10, // Process up to 10 jobs concurrently
-    limiter: {
-      max: 100, // Maximum 100 jobs
-      duration: 60000, // per 60 seconds (rate limiting)
-    },
+    concurrency: 10,
+    limiter: { max: 100, duration: 60000 },
   }
 );
 
-// Event listeners for monitoring
 bookingNotificationWorker.on('completed', (job) => {
-  console.log(`✅ Job ${job.id} completed successfully`);
+  console.log(`✅ Reminder job ${job.id} completed`);
 });
-
 bookingNotificationWorker.on('failed', (job, err) => {
-  console.error(`❌ Job ${job?.id} failed:`, err.message);
+  console.error(`❌ Reminder job ${job?.id} failed:`, err.message);
+});
+bookingNotificationWorker.on('error', (err) => {
+  console.error('❌ Reminder worker error:', err);
 });
 
-bookingNotificationWorker.on('error', (err) => {
-  console.error('❌ Worker error:', err);
+// ─────────────────────────────────────────────────────────────────────────────
+// Appointment Lifecycle Worker
+// Handles: PENDING_TIMEOUT (scenario 2) and CONFIRMED_TIMEOUT (scenario 4)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const appointmentLifecycleWorker = new Worker<
+  PendingBookingTimeoutJobData | ConfirmedBookingTimeoutJobData
+>(
+  'appointment-lifecycle',
+  async (job: Job<PendingBookingTimeoutJobData | ConfirmedBookingTimeoutJobData>) => {
+    const jobName = job.name;
+    console.log(`🔄 Processing lifecycle job [${jobName}] for appointment ${job.data.appointmentId}`);
+
+    // ── SCENARIO 2: PENDING_TIMEOUT ─────────────────────────────────────────
+    if (jobName === 'PENDING_TIMEOUT') {
+      const data = job.data as PendingBookingTimeoutJobData;
+      const { appointmentId, patientId, patientUserId, adminUserId, patientServiceFee } = data;
+
+      const appointment = await prisma.bookingAppointment.findUnique({
+        where: { id: appointmentId },
+      });
+
+      if (!appointment) {
+        console.log(`⚠️ [PENDING_TIMEOUT] Appointment ${appointmentId} not found, skipping`);
+        return { status: 'skipped', reason: 'not_found' };
+      }
+
+      // Only act if still PENDING — clinic may have already accepted/rejected
+      if (appointment.status !== BookingStatus.PENDING) {
+        console.log(
+          `⚠️ [PENDING_TIMEOUT] Appointment ${appointmentId} is already ${appointment.status}, skipping`
+        );
+        return { status: 'skipped', reason: `already_${appointment.status}` };
+      }
+
+      console.log(
+        `🚨 [PENDING_TIMEOUT] Clinic ignored booking ${appointmentId} — marking NOT_UPDATED and refunding patient`
+      );
+
+      await prisma.$transaction(async (tx) => {
+        // 1. Update status to NOT_UPDATED
+        await tx.bookingAppointment.update({
+          where: { id: appointmentId },
+          data: { status: BookingStatus.NOT_UPDATED },
+        });
+
+        // 2. Refund patientServiceFee back to the patient
+        await tx.user.update({
+          where: { id: patientUserId },
+          data: { wallet: { increment: patientServiceFee } },
+        });
+
+        // 3. Admin wallet decremented (give back patient's fee)
+        await tx.user.update({
+          where: { id: adminUserId },
+          data: { wallet: { decrement: patientServiceFee } },
+        });
+
+        // 4. TopUp records for audit trail
+        await tx.topUp.create({
+          data: {
+            userId: patientUserId,
+            amount: patientServiceFee,
+            appointmentId,
+            type: TopUpType.CANCEL,
+          },
+        });
+        await tx.topUp.create({
+          data: {
+            userId: adminUserId,
+            amount: patientServiceFee,
+            appointmentId,
+            type: TopUpType.CANCEL,
+          },
+        });
+
+        // 5. Notify patient
+        await tx.patientNotification.create({
+          data: {
+            patientId,
+            bookingAppointmentId: appointmentId,
+            notificationType: 'APPOINTMENT_NOT_UPDATED',
+            title: 'Booking Not Confirmed',
+            description:
+              'Your appointment request was not accepted by the clinic before the appointment time. ' +
+              'Your service fee has been refunded.',
+          },
+        });
+      });
+
+      console.log(`✅ [PENDING_TIMEOUT] Appointment ${appointmentId} → NOT_UPDATED, patient refunded`);
+      return { status: 'success', outcome: 'NOT_UPDATED', appointmentId };
+    }
+
+    // ── SCENARIO 4: CONFIRMED_TIMEOUT ────────────────────────────────────────
+    if (jobName === 'CONFIRMED_TIMEOUT') {
+      const data = job.data as ConfirmedBookingTimeoutJobData;
+      const {
+        appointmentId,
+        patientId,
+        clinicId,
+        adminUserId,
+        patientServiceFee,
+        clinicServiceFee,
+      } = data;
+
+      const appointment = await prisma.bookingAppointment.findUnique({
+        where: { id: appointmentId },
+      });
+
+      if (!appointment) {
+        console.log(`⚠️ [CONFIRMED_TIMEOUT] Appointment ${appointmentId} not found, skipping`);
+        return { status: 'skipped', reason: 'not_found' };
+      }
+
+      // Only act if still CONFIRMED or INPROGRESS (clinic never marked complete/no-show)
+      const actionableStatuses: BookingStatus[] = [
+        BookingStatus.CONFIRMED,
+        BookingStatus.INPROGRESS,
+      ];
+
+      if (!actionableStatuses.includes(appointment.status)) {
+        console.log(
+          `⚠️ [CONFIRMED_TIMEOUT] Appointment ${appointmentId} is already ${appointment.status}, skipping`
+        );
+        return { status: 'skipped', reason: `already_${appointment.status}` };
+      }
+
+      console.log(
+        `🚨 [CONFIRMED_TIMEOUT] Clinic did not update visit status for ${appointmentId} — ` +
+        `auto-closing. Admin keeps patientServiceFee=${patientServiceFee}.`
+      );
+
+      await prisma.$transaction(async (tx) => {
+        // 1. Close the appointment
+        await tx.bookingAppointment.update({
+          where: { id: appointmentId },
+          data: { status: BookingStatus.COMPLETE },
+        });
+
+        // 2. Admin already holds patientServiceFee (paid at booking creation).
+        //    Create an audit TopUp record to document the platform retention.
+        await tx.topUp.create({
+          data: {
+            userId: adminUserId,
+            amount: patientServiceFee,
+            appointmentId,
+            type: TopUpType.BOOKING, // platform keeps the fee
+          },
+        });
+
+        // 3. Notify the patient that the appointment was auto-closed
+        await tx.patientNotification.create({
+          data: {
+            patientId,
+            bookingAppointmentId: appointmentId,
+            notificationType: 'APPOINTMENT_AUTO_CLOSED',
+            title: 'Appointment Closed',
+            description:
+              'Your appointment has been automatically closed as the clinic did not update ' +
+              'the visit status within 8 hours of the appointment time.',
+          },
+        });
+
+        // 4. Notify the clinic
+        await tx.clinicNotification.create({
+          data: {
+            clinicId,
+            bookingAppointmentId: appointmentId,
+            notificationType: 'APPOINTMENT_AUTO_CLOSED',
+            title: 'Appointment Auto-Closed',
+            description:
+              `Appointment ${appointmentId} was automatically closed because the visit status ` +
+              `was not updated within 8 hours. Service fee of ${clinicServiceFee} has been retained by the platform.`,
+          },
+        });
+      });
+
+      console.log(`✅ [CONFIRMED_TIMEOUT] Appointment ${appointmentId} → COMPLETE, admin retains fees`);
+      return { status: 'success', outcome: 'AUTO_CLOSED', appointmentId };
+    }
+
+    console.warn(`⚠️ Unknown lifecycle job name: ${jobName}`);
+    return { status: 'skipped', reason: 'unknown_job_name' };
+  },
+  {
+    connection: redis,
+    concurrency: 5,
+    limiter: { max: 50, duration: 60000 },
+  }
+);
+
+appointmentLifecycleWorker.on('completed', (job) => {
+  console.log(`✅ Lifecycle job ${job.id} (${job.name}) completed`);
+});
+appointmentLifecycleWorker.on('failed', (job, err) => {
+  console.error(`❌ Lifecycle job ${job?.id} (${job?.name}) failed:`, err.message);
+});
+appointmentLifecycleWorker.on('error', (err) => {
+  console.error('❌ Lifecycle worker error:', err);
 });
 
 // Graceful shutdown
 process.on('SIGTERM', async () => {
   await bookingNotificationWorker.close();
+  await appointmentLifecycleWorker.close();
 });

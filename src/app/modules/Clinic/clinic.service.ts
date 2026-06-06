@@ -971,12 +971,20 @@ const updateAppointmentStatus = async (
       return updateBooking;
     });
 
-    // Cancel scheduled notifications (Redis + BullMQ)
+    // Cancel pending-timeout job (clinic has now responded — either CONFIRMED or CANCELLED)
+    try {
+      await BookingSchedulerService.cancelPendingBookingTimeout(bookingId);
+      console.log(`✅ Cancelled PENDING_TIMEOUT for appointment ${bookingId}`);
+    } catch (error) {
+      console.error(`⚠️ Error cancelling PENDING_TIMEOUT for ${bookingId}:`, error);
+    }
+
+    // Cancel scheduled reminder notifications (Redis + BullMQ)
     try {
       await BookingSchedulerService.cancelBookingNotifications(bookingId);
-      console.log(`✅ Cancelled notifications for appointment ${bookingId}`);
+      console.log(`✅ Cancelled reminder notifications for appointment ${bookingId}`);
     } catch (error) {
-      console.error(`⚠️ Error cancelling notifications for appointment ${bookingId}:`, error);
+      console.error(`⚠️ Error cancelling reminder notifications for appointment ${bookingId}:`, error);
       // Don't throw error - cancellation is successful even if notification cleanup fails
     }
 
@@ -1062,7 +1070,46 @@ const updateAppointmentStatus = async (
       });
     });
 
-    // Schedule notifications (Redis + BullMQ) for 24h and 3h before appointment
+    // Schedule CONFIRMED_TIMEOUT job — fires 8 hours after consultDate
+    // If clinic does not update visit status by then, appointment auto-closes
+    // and admin retains the patientServiceFee.
+    try {
+      const clinicForTimeout = await prisma.clinic.findUnique({
+        where: { userId: userId },
+        select: { id: true },
+      });
+      const adminForTimeout = await prisma.user.findUnique({
+        where: { phoneNumber: `${process.env.ADMIN_PHONE_NUMBER}` },
+        select: { id: true },
+      });
+
+      if (clinicForTimeout && adminForTimeout) {
+        await BookingSchedulerService.scheduleConfirmedBookingTimeout({
+          appointmentId: updateBooking.id,
+          patientId: updateBooking.patientId,
+          clinicId: clinicForTimeout.id,
+          clinicUserId: clinic.userId,
+          adminUserId: adminForTimeout.id,
+          patientServiceFee: updateBooking.patientServiceFee,
+          clinicServiceFee: updateBooking.clinicServiceFee,
+          consultDate: updateBooking.consultDate,
+        });
+        console.log(`⏳ Scheduled CONFIRMED_TIMEOUT for appointment ${bookingId}`);
+      }
+    } catch (error) {
+      console.error(`⚠️ Error scheduling CONFIRMED_TIMEOUT for ${bookingId}:`, error);
+      // Non-fatal — confirmation already succeeded
+    }
+
+    // Cancel the PENDING_TIMEOUT job (clinic has now confirmed)
+    try {
+      await BookingSchedulerService.cancelPendingBookingTimeout(bookingId);
+      console.log(`✅ Cancelled PENDING_TIMEOUT for appointment ${bookingId}`);
+    } catch (error) {
+      console.error(`⚠️ Error cancelling PENDING_TIMEOUT for ${bookingId}:`, error);
+    }
+
+    // Schedule reminder notifications (Redis + BullMQ) for 24h and 3h before appointment
     try {
       await BookingSchedulerService.scheduleBookingNotifications({
         appointmentId: updateBooking.id,
@@ -1074,9 +1121,9 @@ const updateAppointmentStatus = async (
         endTime: updateBooking.endTime!,
         status: updateBooking.status,
       });
-      console.log(`✅ Scheduled notifications for appointment ${bookingId}`);
+      console.log(`✅ Scheduled reminder notifications for appointment ${bookingId}`);
     } catch (error) {
-      console.error(`⚠️ Error scheduling notifications for appointment ${bookingId}:`, error);
+      console.error(`⚠️ Error scheduling reminder notifications for appointment ${bookingId}:`, error);
       // Don't throw error - confirmation is successful even if notification scheduling fails
     }
 
@@ -1097,6 +1144,14 @@ const updateAppointmentStatus = async (
     where: { id: bookingId },
     data: { status: status },
   });
+
+  // Cancel CONFIRMED_TIMEOUT job — clinic has now manually updated the status
+  try {
+    await BookingSchedulerService.cancelConfirmedBookingTimeout(bookingId);
+    console.log(`✅ Cancelled CONFIRMED_TIMEOUT for appointment ${bookingId} (status updated to ${status})`);
+  } catch (error) {
+    console.error(`⚠️ Error cancelling CONFIRMED_TIMEOUT for ${bookingId}:`, error);
+  }
 
   // Patient notification for other status changes
   await Notification.PatientNotification(

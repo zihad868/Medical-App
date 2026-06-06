@@ -1232,7 +1232,24 @@ const bookingAppointment = async (
     return booking;
   });
 
-  // Send notification to doctor (outside transaction to avoid foreign key constraint error)
+  // Schedule PENDING_TIMEOUT job — fires at consultDate if clinic ignores the booking
+  try {
+    await BookingSchedulerService.schedulePendingBookingTimeout({
+      appointmentId: result.id,
+      patientId: result.patientId,
+      patientUserId: user.id,
+      clinicUserId: clinic.id,          // User.id of the clinic user
+      adminUserId: adminUser.id,
+      patientServiceFee: patientServiceFee.amount,
+      consultDate: result.consultDate,
+    });
+    console.log(`⏳ Scheduled PENDING_TIMEOUT for appointment ${result.id}`);
+  } catch (err) {
+    console.error(`⚠️ Failed to schedule pending timeout for ${result.id}:`, err);
+    // Non-fatal — booking was already created
+  }
+
+  // Send notification to clinic (outside transaction to avoid foreign key constraint error)
   await Notification.ClinicNotification(
     result.id,
     clinicEntity.id,
@@ -1289,110 +1306,117 @@ const cancelAppointment = async (userId: string, bookingId: string) => {
   }
 
   const result = await prisma.$transaction(async (tx) => {
-    const cancelAppointment = await tx.bookingAppointment.update({
-      where: {
-        id: bookingId,
-      },
-      data: {
-        status: BookingStatus.CANCELLED,
-      },
+    const cancelledAppointment = await tx.bookingAppointment.update({
+      where: { id: bookingId },
+      data: { status: BookingStatus.CANCELLED },
     });
 
     const consultTime = new Date(appointment.consultDate).getTime();
+    const nowTime = Date.now();
 
-    if (consultTime > now + 12 * 60 * 60 * 1000) {
-      // Patient wallet increment
+    if (consultTime > nowTime + 12 * 60 * 60 * 1000) {
+      // ── Cancelled ≥12h before appointment ─────────────────────────────────
+      // Full refund: patient gets patientServiceFee back, clinic gets clinicServiceFee back.
+
+      // Patient wallet refund
       await tx.user.update({
         where: { id: userId },
-        data: {
-          wallet: {
-            increment: appointment.patientServiceFee,
-          },
-        },
+        data: { wallet: { increment: appointment.patientServiceFee } },
       });
 
-      // Clinic wallet increment
+      // Clinic wallet refund
       await tx.user.update({
         where: { id: clinic.userId },
-        data: {
-          wallet: {
-            increment: appointment.clinicServiceFee,
-          },
-        },
+        data: { wallet: { increment: appointment.clinicServiceFee } },
       });
 
-      // Admin wallet decrement
+      // Admin wallet decrement (pays back both)
       await tx.user.update({
         where: { id: adminUser.id },
         data: {
           wallet: {
-            decrement:
-              appointment.patientServiceFee + appointment.clinicServiceFee,
+            decrement: appointment.patientServiceFee + appointment.clinicServiceFee,
           },
         },
       });
 
-      // Patient wallet increment
+      // TopUp records
       await tx.topUp.create({
         data: {
           userId: userId,
           amount: appointment.patientServiceFee,
-          appointmentId: cancelAppointment.id,
+          appointmentId: cancelledAppointment.id,
           type: TopUpType.CANCEL,
         },
       });
-
-      // Clinic wallet increment
       await tx.topUp.create({
         data: {
           userId: clinic.userId,
           amount: appointment.clinicServiceFee,
-          appointmentId: cancelAppointment.id,
+          appointmentId: cancelledAppointment.id,
           type: TopUpType.CANCEL,
         },
       });
-
-      // Admin wallet decrement
       await tx.topUp.create({
         data: {
           userId: adminUser.id,
           amount: appointment.patientServiceFee + appointment.clinicServiceFee,
-          appointmentId: cancelAppointment.id,
+          appointmentId: cancelledAppointment.id,
           type: TopUpType.CANCEL,
         },
       });
+    } else {
+      // ── Cancelled <12h before appointment ─────────────────────────────────
+      // No refund to patient. Only refund clinic's service fee (if confirmed).
+
+      if (appointment.clinicServiceFee > 0) {
+        // Clinic wallet refund
+        await tx.user.update({
+          where: { id: clinic.userId },
+          data: { wallet: { increment: appointment.clinicServiceFee } },
+        });
+
+        // Admin wallet decrement (only clinic fee)
+        await tx.user.update({
+          where: { id: adminUser.id },
+          data: { wallet: { decrement: appointment.clinicServiceFee } },
+        });
+
+        // TopUp records for clinic refund
+        await tx.topUp.create({
+          data: {
+            userId: clinic.userId,
+            amount: appointment.clinicServiceFee,
+            appointmentId: cancelledAppointment.id,
+            type: TopUpType.CANCEL,
+          },
+        });
+        await tx.topUp.create({
+          data: {
+            userId: adminUser.id,
+            amount: appointment.clinicServiceFee,
+            appointmentId: cancelledAppointment.id,
+            type: TopUpType.CANCEL,
+          },
+        });
+      }
     }
 
-    // All case clinic got wallet increment
-
-    // Clinic wallet increment
-    await tx.user.update({
-      where: { id: clinic.userId },
-      data: {
-        wallet: {
-          increment: appointment.clinicServiceFee,
-        },
-      },
-    });
-
-    // Admin wallet decrement
-    await tx.user.update({
-      where: { id: adminUser.id },
-      data: {
-        wallet: {
-          decrement: appointment.clinicServiceFee,
-        },
-      },
-    });
-
-    return cancelAppointment;
+    return cancelledAppointment;
   });
 
-  // Cancel scheduled notifications
+  // Cancel the pending-timeout BullMQ job (clinic no longer needs to respond)
+  try {
+    await BookingSchedulerService.cancelPendingBookingTimeout(bookingId);
+  } catch (error) {
+    console.error("Failed to cancel pending booking timeout:", error);
+  }
+
+  // Cancel scheduled reminder notifications
   try {
     await BookingSchedulerService.cancelBookingNotifications(bookingId);
   } catch (error) {
-    console.error("Failed to cancel booking notifications:", error);
+    console.error("Failed to cancel booking reminder notifications:", error);
   }
 
   return result;
