@@ -211,7 +211,7 @@ export const appointmentLifecycleWorker = new Worker<
             userId: patientUserId,
             amount: patientServiceFee,
             appointmentId,
-            type: TopUpType.CANCEL,
+            type: TopUpType.REFUND,
           },
         });
         // Admin giving back patient refund
@@ -220,7 +220,7 @@ export const appointmentLifecycleWorker = new Worker<
             userId: adminUserId,
             amount: patientServiceFee,
             appointmentId,
-            type: TopUpType.CANCEL,
+            type: TopUpType.REFUND,
           },
         });
 
@@ -231,7 +231,7 @@ export const appointmentLifecycleWorker = new Worker<
               userId: clinicUserId,
               amount: clinicPenalty,
               appointmentId,
-              type: TopUpType.CANCEL,
+              type: TopUpType.PENALTY,
             },
           });
           // Admin receiving clinic penalty
@@ -240,7 +240,7 @@ export const appointmentLifecycleWorker = new Worker<
               userId: adminUserId,
               amount: clinicPenalty,
               appointmentId,
-              type: TopUpType.CANCEL,
+              type: TopUpType.PENALTY,
             },
           });
         }
