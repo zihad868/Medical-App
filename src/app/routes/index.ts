@@ -5,6 +5,7 @@ import { UserRoutes } from "../modules/User/user.routes";
 import { PatientRoutes } from "../modules/Patient/patient.routes";
 import { DoctorRoutes } from "../modules/Doctor/doctor.routes";
 import { ClinicRoutes } from "../modules/Clinic/clinic.routes";
+import { BookingRoutes } from "../modules/Booking/booking.routes";
 import { RatingRoutes } from "../modules/Rating/rating.routes";
 import { ReferralRoutes } from "../modules/Referral/referral.routes";
 import { BannerRoutes } from "../modules/Banner/banner.routes";
@@ -45,6 +46,10 @@ const moduleRoutes = [
   {
     path: "/clinic",
     route: ClinicRoutes,
+  },
+  {
+    path: "/booking",
+    route: BookingRoutes,
   },
   {
     path: "/rating",
