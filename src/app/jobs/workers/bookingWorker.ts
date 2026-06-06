@@ -137,7 +137,7 @@ export const appointmentLifecycleWorker = new Worker<
     // ── SCENARIO 2: PENDING_TIMEOUT ─────────────────────────────────────────
     if (jobName === 'PENDING_TIMEOUT') {
       const data = job.data as PendingBookingTimeoutJobData;
-      const { appointmentId, patientId, patientUserId, adminUserId, patientServiceFee } = data;
+      const { appointmentId, patientId, patientUserId, clinicUserId, adminUserId, patientServiceFee } = data;
 
       const appointment = await prisma.bookingAppointment.findUnique({
         where: { id: appointmentId },
@@ -157,29 +157,55 @@ export const appointmentLifecycleWorker = new Worker<
       }
 
       console.log(
-        `🚨 [PENDING_TIMEOUT] Clinic ignored booking ${appointmentId} — marking NOT_UPDATED and refunding patient`
+        `🚨 [PENDING_TIMEOUT] Clinic ignored booking ${appointmentId} — marking NOT_UPDATED, refunding patient, and penalizing clinic`
       );
 
       await prisma.$transaction(async (tx) => {
-        // 1. Update status to NOT_UPDATED
+        // 1. Fetch clinic user to get serviceFree amount for penalty
+        const clinicUser = await tx.user.findUnique({
+          where: { id: clinicUserId },
+          select: { serviceFree: true },
+        });
+        const clinicPenalty = clinicUser?.serviceFree || 0;
+
+        // 2. Update status to NOT_UPDATED
         await tx.bookingAppointment.update({
           where: { id: appointmentId },
           data: { status: BookingStatus.NOT_UPDATED },
         });
 
-        // 2. Refund patientServiceFee back to the patient
+        // 3. Refund patientServiceFee back to the patient
         await tx.user.update({
           where: { id: patientUserId },
           data: { wallet: { increment: patientServiceFee } },
         });
 
-        // 3. Admin wallet decremented (give back patient's fee)
-        await tx.user.update({
-          where: { id: adminUserId },
-          data: { wallet: { decrement: patientServiceFee } },
-        });
+        // 4. Penalty for clinic: deduct from clinic wallet
+        if (clinicPenalty > 0) {
+          await tx.user.update({
+            where: { id: clinicUserId },
+            data: { wallet: { decrement: clinicPenalty } },
+          });
+        }
 
-        // 4. TopUp records for audit trail
+        // 5. Admin wallet: decrement patient refund, increment clinic penalty
+        const adminNetChange = clinicPenalty - patientServiceFee;
+        if (adminNetChange !== 0) {
+          if (adminNetChange > 0) {
+            await tx.user.update({
+              where: { id: adminUserId },
+              data: { wallet: { increment: adminNetChange } },
+            });
+          } else {
+            await tx.user.update({
+              where: { id: adminUserId },
+              data: { wallet: { decrement: Math.abs(adminNetChange) } },
+            });
+          }
+        }
+
+        // 6. TopUp records for audit trail
+        // Patient refund
         await tx.topUp.create({
           data: {
             userId: patientUserId,
@@ -188,6 +214,7 @@ export const appointmentLifecycleWorker = new Worker<
             type: TopUpType.CANCEL,
           },
         });
+        // Admin giving back patient refund
         await tx.topUp.create({
           data: {
             userId: adminUserId,
@@ -197,7 +224,28 @@ export const appointmentLifecycleWorker = new Worker<
           },
         });
 
-        // 5. Notify patient
+        // Audit trail for clinic penalty
+        if (clinicPenalty > 0) {
+          await tx.topUp.create({
+            data: {
+              userId: clinicUserId,
+              amount: clinicPenalty,
+              appointmentId,
+              type: TopUpType.CANCEL,
+            },
+          });
+          // Admin receiving clinic penalty
+          await tx.topUp.create({
+            data: {
+              userId: adminUserId,
+              amount: clinicPenalty,
+              appointmentId,
+              type: TopUpType.CANCEL,
+            },
+          });
+        }
+
+        // 7. Notify patient
         await tx.patientNotification.create({
           data: {
             patientId,
@@ -209,6 +257,23 @@ export const appointmentLifecycleWorker = new Worker<
               'Your service fee has been refunded.',
           },
         });
+
+        // 8. Notify clinic about the penalty
+        const clinic = await tx.clinic.findUnique({
+          where: { userId: clinicUserId },
+          select: { id: true },
+        });
+        if (clinic) {
+          await tx.clinicNotification.create({
+            data: {
+              clinicId: clinic.id,
+              bookingAppointmentId: appointmentId,
+              notificationType: 'APPOINTMENT_NOT_UPDATED',
+              title: 'Booking Ignored Penalty',
+              description: `You missed a booking request before the appointment time. A penalty of ${clinicPenalty} has been deducted from your wallet.`,
+            },
+          });
+        }
       });
 
       console.log(`✅ [PENDING_TIMEOUT] Appointment ${appointmentId} → NOT_UPDATED, patient refunded`);

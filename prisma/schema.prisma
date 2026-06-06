@@ -56,6 +56,8 @@ enum TopUpType {
   BOOKING
   WITHDRAW
   CANCEL
+  REFUND
+  PENALTY
 }
 
 model User {
