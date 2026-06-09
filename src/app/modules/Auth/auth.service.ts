@@ -212,6 +212,7 @@ const deleteAccout = async (userId: string) => {
 
 }
 
+// update code
 export const AuthServices = {
   sendOTP,
   verifyUserByOTP,
