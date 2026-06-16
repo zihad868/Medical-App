@@ -79,12 +79,17 @@ export const adminNotificationWorker = new Worker<AdminNotificationJobData>(
       `📨 Processing admin notification chunk for ${userIds.length} ${type.toLowerCase()}s`
     );
 
-    for (const userId of userIds) {
-      if (type === 'PATIENT') {
-        await sendPatientNotification(userId, title, description);
-      } else if (type === 'CLINIC') {
-        await sendClinicNotification(userId, title, description);
-      }
+    const chunkSize = 10;
+    for (let i = 0; i < userIds.length; i += chunkSize) {
+      const chunk = userIds.slice(i, i + chunkSize);
+      
+      await Promise.all(chunk.map(async (userId) => {
+        if (type === 'PATIENT') {
+          await sendPatientNotification(userId, title, description);
+        } else if (type === 'CLINIC') {
+          await sendClinicNotification(userId, title, description);
+        }
+      }));
     }
 
     return { status: 'success', type, count: userIds.length };

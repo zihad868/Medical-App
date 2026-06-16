@@ -647,18 +647,12 @@ const createPatientNotification = async (payload: { userId: string[], title: str
     throw new ApiError(httpStatus.BAD_REQUEST, "userId must be a non-empty array");
   }
 
-  const chunkSize = 10;
-  
-  for (let i = 0; i < userId.length; i += chunkSize) {
-    const chunk = userId.slice(i, i + chunkSize);
-    
-    await adminNotificationQueue.add('patient-notification-chunk', {
-      userIds: chunk,
-      title,
-      description,
-      type: 'PATIENT'
-    });
-  }
+  await adminNotificationQueue.add('patient-notification', {
+    userIds: userId,
+    title,
+    description,
+    type: 'PATIENT'
+  });
 
   return { success: true, message: `Queued ${userId.length} notifications to be sent.` };
 };
@@ -671,18 +665,12 @@ const createClinicNotification = async (payload: { userId: string[], title: stri
     throw new ApiError(httpStatus.BAD_REQUEST, "userId must be a non-empty array");
   }
 
-  const chunkSize = 10;
-  
-  for (let i = 0; i < userId.length; i += chunkSize) {
-    const chunk = userId.slice(i, i + chunkSize);
-    
-    await adminNotificationQueue.add('clinic-notification-chunk', {
-      userIds: chunk,
-      title,
-      description,
-      type: 'CLINIC'
-    });
-  }
+  await adminNotificationQueue.add('clinic-notification', {
+    userIds: userId,
+    title,
+    description,
+    type: 'CLINIC'
+  });
 
   return { success: true, message: `Queued ${userId.length} notifications to be sent.` };
 };
