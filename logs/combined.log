@@ -2077,3 +2077,10 @@
 {"level":"info","message":"Incoming request: DELETE /api/v1/auth/delete-account","service":"default-service-name","timestamp":"2026-06-05 08:04:10"}
 {"level":"info","message":"Incoming request: DELETE /api/v1/auth/delete-account","service":"default-service-name","timestamp":"2026-06-05 08:04:31"}
 {"level":"info","message":"Incoming request: DELETE /api/v1/auth/delete-account","service":"default-service-name","timestamp":"2026-06-05 08:05:24"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-07-06 21:55:51"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-07-06 21:56:15"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2026-07-06 21:57:05"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-07-06 21:57:33"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-07-06 21:57:50"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-07-06 21:58:05"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/send-otp","service":"default-service-name","timestamp":"2026-07-06 21:59:00"}

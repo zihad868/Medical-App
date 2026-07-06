@@ -36,8 +36,31 @@ export const generateTokens = (user: User, role?: string) => {
   return { accessToken, refreshToken };
 };
 
+type OTPChannel = "sms" | "whatsapp";
+
+const resolveOTPChannel = (OTPSender?: string): OTPChannel => {
+  if (!OTPSender) {
+    return "sms";
+  }
+
+  const normalizedSender = OTPSender.toLowerCase().replace(/[\s_-]/g, "");
+
+  if (normalizedSender === "whatsapp") {
+    return "whatsapp";
+  }
+
+  if (normalizedSender === "sms") {
+    return "sms";
+  }
+
+  throw new ApiError(
+    httpStatus.BAD_REQUEST,
+    "Invalid OTP sender. Use sms or whatsapp",
+  );
+};
+
 // Send OTP to phone number
-const sendOTP = async (phoneNumber: string, OTPSender: string) => {
+const sendOTP = async (phoneNumber: string, OTPSender?: string) => {
   const user = await prisma.user.findUnique({ where: { phoneNumber } });
 
   if (user?.banned) {
@@ -52,7 +75,7 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
   }
 
   // For testing purposes, skip OTP for a specific number
-  if (user?.phoneNumber === "+8801763170733") {
+  if (user?.phoneNumber === "+88017631707") {
     console.log("Test number detected, skipping OTP send");
 
     const { accessToken, refreshToken } = generateTokens(user);
@@ -72,9 +95,9 @@ const sendOTP = async (phoneNumber: string, OTPSender: string) => {
     };
   }
 
-  const channel = OTPSender === "whatsapp" ? "whatsapp" : "sms";
+  const channel = resolveOTPChannel(OTPSender);
 
-  console.log("Channel: ", channel)
+  console.log("Channel: ", channel);
 
   try {
     // Send OTP
