@@ -1,6 +1,7 @@
 import { bookingNotificationQueue, appointmentLifecycleQueue } from '../queues/bookingQueue';
 import { redis } from '../../../helpars/redisServer';
 import { BookingStatus } from '@prisma/client';
+import prisma from '../../../shared/prisma';
 
 const REDIS_BOOKING_PREFIX = 'booking:scheduled:';
 const REDIS_PENDING_TIMEOUT_PREFIX = 'booking:pending-timeout:';
@@ -62,6 +63,10 @@ function calculateDelay(consultDate: Date, startTime: string, hoursBeforeAppoint
   return Math.max(0, delay);
 }
 
+function buildBullJobId(...parts: string[]): string {
+  return parts.map((part) => part.replace(/:/g, '-')).join('-');
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // EXISTING: Reminder notifications (24h / 3h before appointment)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -88,7 +93,7 @@ export async function scheduleBookingNotifications(
       const job24h = await bookingNotificationQueue.add(
         '24-hour-reminder',
         { appointmentId, patientId, doctorId, clinicId, consultDate: new Date(consultDate), startTime, endTime, notificationType: '24_HOUR' },
-        { delay: delay24Hours, jobId: `${appointmentId}:24h` }
+        { delay: delay24Hours, jobId: buildBullJobId(appointmentId, '24h') }
       );
       jobIds.push(job24h.id!);
       console.log(`📅 Scheduled 24h reminder for ${appointmentId} (delay: ${Math.round(delay24Hours / 1000 / 60)} min)`);
@@ -98,7 +103,7 @@ export async function scheduleBookingNotifications(
       const job3h = await bookingNotificationQueue.add(
         '3-hour-reminder',
         { appointmentId, patientId, doctorId, clinicId, consultDate: new Date(consultDate), startTime, endTime, notificationType: '3_HOUR' },
-        { delay: delay3Hours, jobId: `${appointmentId}:3h` }
+        { delay: delay3Hours, jobId: buildBullJobId(appointmentId, '3h') }
       );
       jobIds.push(job3h.id!);
       console.log(`📅 Scheduled 3h reminder for ${appointmentId} (delay: ${Math.round(delay3Hours / 1000 / 60)} min)`);
@@ -195,7 +200,7 @@ export async function schedulePendingBookingTimeout(
       },
       {
         delay,
-        jobId: `${appointmentId}:pending-timeout`,
+        jobId: buildBullJobId(appointmentId, 'pending-timeout'),
       }
     );
 
@@ -287,7 +292,7 @@ export async function scheduleConfirmedBookingTimeout(
       },
       {
         delay,
-        jobId: `${appointmentId}:confirmed-timeout`,
+        jobId: buildBullJobId(appointmentId, 'confirmed-timeout'),
       }
     );
 
@@ -349,6 +354,114 @@ export async function cleanupExpiredBookings(): Promise<void> {
   }
 }
 
+/**
+ * Rebuild active lifecycle jobs after deploy/restart.
+ * This repairs appointments whose BullMQ jobs failed before the jobId format fix.
+ */
+export async function repairActiveLifecycleJobs(): Promise<void> {
+  try {
+    const adminUser = await prisma.user.findUnique({
+      where: { phoneNumber: `${process.env.ADMIN_PHONE_NUMBER}` },
+      select: { id: true },
+    });
+
+    if (!adminUser) {
+      console.log('Skipping lifecycle job repair: admin user not found');
+      return;
+    }
+
+    const bookings = await prisma.bookingAppointment.findMany({
+      where: {
+        status: {
+          in: [
+            BookingStatus.PENDING,
+            BookingStatus.CONFIRMED,
+            BookingStatus.INPROGRESS,
+          ],
+        },
+      },
+      select: {
+        id: true,
+        patientId: true,
+        doctorId: true,
+        clinicId: true,
+        consultDate: true,
+        startTime: true,
+        endTime: true,
+        status: true,
+        patientServiceFee: true,
+        clinicServiceFee: true,
+        patient: {
+          select: {
+            userId: true,
+          },
+        },
+        clinic: {
+          select: {
+            id: true,
+            userId: true,
+          },
+        },
+      },
+    });
+
+    let repairedCount = 0;
+
+    for (const booking of bookings) {
+      try {
+        if (booking.status === BookingStatus.PENDING) {
+          await schedulePendingBookingTimeout({
+            appointmentId: booking.id,
+            patientId: booking.patientId,
+            patientUserId: booking.patient.userId,
+            clinicUserId: booking.clinic.userId,
+            adminUserId: adminUser.id,
+            patientServiceFee: booking.patientServiceFee,
+            consultDate: booking.consultDate,
+          });
+          repairedCount += 1;
+          continue;
+        }
+
+        await scheduleConfirmedBookingTimeout({
+          appointmentId: booking.id,
+          patientId: booking.patientId,
+          clinicId: booking.clinic.id,
+          clinicUserId: booking.clinic.userId,
+          adminUserId: adminUser.id,
+          patientServiceFee: booking.patientServiceFee,
+          clinicServiceFee: booking.clinicServiceFee,
+          consultDate: booking.consultDate,
+        });
+        repairedCount += 1;
+
+        if (
+          booking.status === BookingStatus.CONFIRMED &&
+          booking.startTime &&
+          booking.endTime
+        ) {
+          await scheduleBookingNotifications({
+            appointmentId: booking.id,
+            patientId: booking.patientId,
+            doctorId: booking.doctorId,
+            clinicId: booking.clinicId,
+            consultDate: booking.consultDate,
+            startTime: booking.startTime,
+            endTime: booking.endTime,
+            status: booking.status,
+          });
+        }
+      } catch (error) {
+        console.error(`Failed to repair lifecycle jobs for ${booking.id}:`, error);
+      }
+    }
+
+    console.log(`Lifecycle job repair completed for ${repairedCount} active bookings`);
+  } catch (error) {
+    console.error('Error repairing active lifecycle jobs:', error);
+  }
+}
+
 export const BookingSchedulerService = {
   scheduleBookingNotifications,
   cancelBookingNotifications,
@@ -357,4 +470,5 @@ export const BookingSchedulerService = {
   scheduleConfirmedBookingTimeout,
   cancelConfirmedBookingTimeout,
   cleanupExpiredBookings,
+  repairActiveLifecycleJobs,
 };
