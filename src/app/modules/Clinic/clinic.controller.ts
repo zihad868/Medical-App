@@ -6,6 +6,7 @@ import pick from "../../../shared/pick";
 import sendResponse from "../../../shared/sendResponse";
 import { ClinicService } from "./clinic.service";
 import { fileUploadToS3 } from "../../../helpars/s3Bucket/fileUploadToS3";
+import ApiError from "../../../errors/ApiErrors";
 
 const updateClinicProfile = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
@@ -151,26 +152,39 @@ const deleteClinicInsurance = catchAsync(async (req, res) => {
 
 const createPhotoGallery = catchAsync(async (req, res) => {
   const userId = req.user.id;
-  let imageUrl = "";
 
-  if (req.file) {
-    imageUrl = await fileUploadToS3(
-      "clinic",
-      "gallery",
-      req.file.originalname,
-      req.file.mimetype,
-      req.file.path,
-    );
+  const files = req.files as
+    | { images?: Express.Multer.File[]; image?: Express.Multer.File[] }
+    | undefined;
+
+  const galleryFiles = [
+    ...(files?.images || []),
+    ...(files?.image || []),
+    ...(req.file ? [req.file] : []),
+  ];
+
+  if (!galleryFiles.length) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Gallery photos are required");
   }
 
-  const result = await ClinicService.createPhotoGallery(userId, {
-    image: imageUrl,
-  });
+  const imageUrls = await Promise.all(
+    galleryFiles.map((file) =>
+      fileUploadToS3(
+        "clinic",
+        "gallery",
+        file.originalname,
+        file.mimetype,
+        file.path,
+      ),
+    ),
+  );
+
+  const result = await ClinicService.createPhotoGallery(userId, imageUrls);
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
-    message: "Photo added successfully",
+    message: "Photos added successfully",
     data: result,
   });
 });
@@ -199,6 +213,19 @@ const deletePhotoGallery = catchAsync(async (req, res) => {
     statusCode: httpStatus.OK,
     success: true,
     message: "Photo gallery deleted successfully",
+    data: result,
+  });
+});
+
+const clearPhotoGalleries = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+
+  const result = await ClinicService.clearPhotoGalleries(userId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Photo galleries cleared successfully",
     data: result,
   });
 });
@@ -423,6 +450,7 @@ export const ClinicController = {
   createPhotoGallery,
   getPhotoGalleries,
   deletePhotoGallery,
+  clearPhotoGalleries,
   updateBookingStatus,
   getBookingHistory,
   getClinicManagerStats,

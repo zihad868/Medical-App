@@ -12,6 +12,9 @@ router.get("/", ClinicController.getClinics);
 
 const fileUpload = s3Uploader.single("companyLogo");
 const imageUpload = s3Uploader.single("image");
+const galleryUpload = s3Uploader.fields([
+  { name: "images", maxCount: 20 },
+]);
 
 router.patch(
   "/update-info",
@@ -66,7 +69,7 @@ router.delete(
 router.post(
   "/galleries",
   auth(),
-  imageUpload,
+  galleryUpload,
   ClinicController.createPhotoGallery
 );
 
@@ -74,6 +77,12 @@ router.get(
   "/galleries",
   auth(),
   ClinicController.getPhotoGalleries
+);
+
+router.delete(
+  "/clear-galleries",
+  auth(),
+  ClinicController.clearPhotoGalleries
 );
 
 router.delete(
