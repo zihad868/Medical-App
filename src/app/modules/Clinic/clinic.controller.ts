@@ -219,13 +219,14 @@ const deletePhotoGallery = catchAsync(async (req, res) => {
 
 const clearPhotoGalleries = catchAsync(async (req, res) => {
   const userId = req.user.id;
+  const galleryIds = req.body.galleryIds;
 
-  const result = await ClinicService.clearPhotoGalleries(userId);
+  const result = await ClinicService.clearPhotoGalleries(userId, galleryIds);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "Photo galleries cleared successfully",
+    message: "Selected photo galleries deleted successfully",
     data: result,
   });
 });

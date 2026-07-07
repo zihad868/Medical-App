@@ -435,12 +435,27 @@ const deletePhotoGallery = async (userId: string, galleryId: string) => {
   });
 };
 
-const clearPhotoGalleries = async (userId: string) => {
+const clearPhotoGalleries = async (
+  userId: string,
+  galleryIds: string | string[],
+) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
+  const ids = Array.isArray(galleryIds) ? galleryIds : [galleryIds];
+  const filteredIds = ids.filter((id) => typeof id === "string" && id.trim());
+
+  if (!filteredIds.length) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Gallery ids are required");
+  }
+
   return await prisma.photoGallery.deleteMany({
-    where: { clinicId: clinic.id },
+    where: {
+      clinicId: clinic.id,
+      id: {
+        in: filteredIds,
+      },
+    },
   });
 };
 
