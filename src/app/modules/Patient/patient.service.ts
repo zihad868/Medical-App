@@ -1232,7 +1232,7 @@ const bookingAppointment = async (
     return booking;
   });
 
-  // Schedule PENDING_TIMEOUT job — fires at consultDate if clinic ignores the booking
+  // Schedule PENDING_TIMEOUT job 30 minutes after slot endTime if clinic ignores the booking
   try {
     await BookingSchedulerService.schedulePendingBookingTimeout({
       appointmentId: result.id,
@@ -1242,6 +1242,7 @@ const bookingAppointment = async (
       adminUserId: adminUser.id,
       patientServiceFee: patientServiceFee.amount,
       consultDate: result.consultDate,
+      endTime: result.endTime!,
     });
     console.log(`⏳ Scheduled PENDING_TIMEOUT for appointment ${result.id}`);
   } catch (err) {

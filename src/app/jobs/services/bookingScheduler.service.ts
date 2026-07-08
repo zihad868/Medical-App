@@ -6,6 +6,7 @@ import prisma from '../../../shared/prisma';
 const REDIS_BOOKING_PREFIX = 'booking:scheduled:';
 const REDIS_PENDING_TIMEOUT_PREFIX = 'booking:pending-timeout:';
 const REDIS_CONFIRMED_TIMEOUT_PREFIX = 'booking:confirmed-timeout:';
+const PENDING_TIMEOUT_GRACE_MINUTES = 30;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // INTERFACES
@@ -29,6 +30,7 @@ interface SchedulePendingTimeoutParams {
   clinicUserId: string;     // User.id of clinic
   adminUserId: string;      // User.id of admin
   patientServiceFee: number;
+  endTime: string;
   consultDate: Date;        // Appointment date/time — job fires at this moment
 }
 
@@ -65,6 +67,41 @@ function calculateDelay(consultDate: Date, startTime: string, hoursBeforeAppoint
 
 function buildBullJobId(...parts: string[]): string {
   return parts.map((part) => part.replace(/:/g, '-')).join('-');
+}
+
+function parseTimeParts(time: string): { hours: number; minutes: number; seconds: number } {
+  const [hoursPart, minutesPart, secondsPart = '0'] = time.split('.')[0].split(':');
+  const hours = Number(hoursPart);
+  const minutes = Number(minutesPart);
+  const seconds = Number(secondsPart);
+
+  if (
+    !Number.isInteger(hours) ||
+    !Number.isInteger(minutes) ||
+    !Number.isInteger(seconds) ||
+    hours < 0 ||
+    hours > 23 ||
+    minutes < 0 ||
+    minutes > 59 ||
+    seconds < 0 ||
+    seconds > 59
+  ) {
+    throw new Error(`Invalid time format: ${time}`);
+  }
+
+  return { hours, minutes, seconds };
+}
+
+function calculatePendingTimeoutAt(consultDate: Date, endTime: string): Date {
+  const { hours, minutes, seconds } = parseTimeParts(endTime);
+  const slotEndAt = new Date(consultDate);
+  slotEndAt.setHours(hours, minutes, seconds, 0);
+
+  if (slotEndAt.getTime() <= new Date(consultDate).getTime()) {
+    slotEndAt.setDate(slotEndAt.getDate() + 1);
+  }
+
+  return new Date(slotEndAt.getTime() + PENDING_TIMEOUT_GRACE_MINUTES * 60 * 1000);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -161,11 +198,11 @@ export async function cancelBookingNotifications(appointmentId: string): Promise
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SCENARIO 2: Pending booking timeout
-// Fires exactly at consultDate. If still PENDING → NOT_UPDATED + refund patient.
+// Fires 30 minutes after the working slot endTime. If still PENDING -> NOT_UPDATED + refund patient.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Schedule a delayed job that fires at the appointmentʼs consultDate.
+ * Schedule a delayed job that fires 30 minutes after the appointment slot endTime.
  * If the clinic has not accepted/rejected by then, the job marks the booking
  * as NOT_UPDATED and refunds the patient's service fee.
  */
@@ -180,12 +217,20 @@ export async function schedulePendingBookingTimeout(
     adminUserId,
     patientServiceFee,
     consultDate,
+    endTime,
   } = params;
 
   try {
     const now = Date.now();
-    const consultTime = new Date(consultDate).getTime();
-    const delay = Math.max(0, consultTime - now);
+    const pendingTimeoutAt = calculatePendingTimeoutAt(new Date(consultDate), endTime);
+    const delay = Math.max(0, pendingTimeoutAt.getTime() - now);
+    const jobId = buildBullJobId(appointmentId, 'pending-timeout');
+    const previousJobId = await redis.get(`${REDIS_PENDING_TIMEOUT_PREFIX}${appointmentId}`);
+    const existingJob = await appointmentLifecycleQueue.getJob(previousJobId || jobId);
+
+    if (existingJob) {
+      await existingJob.remove();
+    }
 
     const job = await appointmentLifecycleQueue.add(
       'PENDING_TIMEOUT',
@@ -197,10 +242,12 @@ export async function schedulePendingBookingTimeout(
         adminUserId,
         patientServiceFee,
         consultDate: new Date(consultDate),
+        endTime,
+        pendingTimeoutAt,
       },
       {
         delay,
-        jobId: buildBullJobId(appointmentId, 'pending-timeout'),
+        jobId,
       }
     );
 
@@ -213,7 +260,7 @@ export async function schedulePendingBookingTimeout(
 
     console.log(
       `⏳ Scheduled PENDING_TIMEOUT for ${appointmentId} ` +
-      `(fires in ${Math.round(delay / 1000 / 60)} min at consultDate)`
+      `(fires in ${Math.round(delay / 1000 / 60)} min, 30 min after slot endTime ${endTime})`
     );
   } catch (error) {
     console.error(`Error scheduling pending timeout for ${appointmentId}:`, error);
@@ -226,7 +273,9 @@ export async function schedulePendingBookingTimeout(
  */
 export async function cancelPendingBookingTimeout(appointmentId: string): Promise<void> {
   try {
-    const jobId = await redis.get(`${REDIS_PENDING_TIMEOUT_PREFIX}${appointmentId}`);
+    const jobId =
+      (await redis.get(`${REDIS_PENDING_TIMEOUT_PREFIX}${appointmentId}`)) ||
+      buildBullJobId(appointmentId, 'pending-timeout');
 
     if (!jobId) {
       console.log(`⚠️ No pending timeout job found for ${appointmentId}`);
@@ -418,6 +467,7 @@ export async function repairActiveLifecycleJobs(): Promise<void> {
             adminUserId: adminUser.id,
             patientServiceFee: booking.patientServiceFee,
             consultDate: booking.consultDate,
+            endTime: booking.endTime!,
           });
           repairedCount += 1;
           continue;

@@ -36,7 +36,7 @@ export const bookingNotificationQueue = new Queue<BookingNotificationJobData>(
 );
 
 // ─── Scenario 2: Pending booking timeout (clinic ignored PENDING) ─────────────
-// Fires at the appointmentʼs consultDate. If still PENDING → NOT_UPDATED.
+// Fires 30 minutes after the appointment slot endTime. If still PENDING -> NOT_UPDATED.
 export interface PendingBookingTimeoutJobData {
   appointmentId: string;
   patientId: string;        // Patient.id (NOT User.id)
@@ -45,6 +45,8 @@ export interface PendingBookingTimeoutJobData {
   adminUserId: string;      // User.id of admin
   patientServiceFee: number;
   consultDate: Date;
+  endTime: string;
+  pendingTimeoutAt: Date;
 }
 
 // ─── Scenario 4: Confirmed booking timeout (clinic never updated visit status) ─
