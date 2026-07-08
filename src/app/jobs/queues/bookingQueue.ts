@@ -61,6 +61,7 @@ export interface ConfirmedBookingTimeoutJobData {
   patientServiceFee: number;
   clinicServiceFee: number;
   consultDate: Date;
+  endTime: string;         // Doctor's WorkingSlot endTime — job fires 30 min after this
 }
 
 // Appointment lifecycle queue — handles pending & confirmed timeouts

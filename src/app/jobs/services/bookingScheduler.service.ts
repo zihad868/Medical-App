@@ -42,7 +42,8 @@ interface ScheduleConfirmedTimeoutParams {
   adminUserId: string;      // User.id of admin
   patientServiceFee: number;
   clinicServiceFee: number;
-  consultDate: Date;        // Job fires 8 hours AFTER this time
+  consultDate: Date;        // Appointment date
+  endTime: string;          // Doctor's WorkingSlot endTime — job fires 30 min after this
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -297,15 +298,14 @@ export async function cancelPendingBookingTimeout(appointmentId: string): Promis
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SCENARIO 4: Confirmed booking timeout (no-show / visit status not updated)
-// Fires 8 hours after consultDate. If still CONFIRMED/INPROGRESS → COMPLETE.
-// Admin keeps patientServiceFee. No refund to patient.
+// Fires 30 minutes after the doctor's WorkingSlot endTime on the consultDate.
+// If still CONFIRMED/INPROGRESS → NOT_SHOW. Admin keeps all fees.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const CONFIRMED_TIMEOUT_HOURS = 8;
-
 /**
- * Schedule a delayed job that fires 8 hours after the consultDate.
- * If the clinic still has not updated the visit status (no-show / complete),
+ * Schedule a delayed job that fires 30 minutes after the doctor's WorkingSlot
+ * endTime on the consultDate (same pattern as PENDING_TIMEOUT).
+ * If the clinic still has not updated the visit status by then,
  * the job auto-closes the appointment and the admin keeps all funds.
  */
 export async function scheduleConfirmedBookingTimeout(
@@ -320,12 +320,22 @@ export async function scheduleConfirmedBookingTimeout(
     patientServiceFee,
     clinicServiceFee,
     consultDate,
+    endTime,
   } = params;
 
   try {
     const now = Date.now();
-    const fireAt = new Date(consultDate).getTime() + CONFIRMED_TIMEOUT_HOURS * 60 * 60 * 1000;
-    const delay = Math.max(0, fireAt - now);
+    // Reuse calculatePendingTimeoutAt: slot endTime + 30 minutes on the consultDate
+    const fireAt = calculatePendingTimeoutAt(new Date(consultDate), endTime);
+    const delay = Math.max(0, fireAt.getTime() - now);
+
+    const jobId = buildBullJobId(appointmentId, 'confirmed-timeout');
+    // Remove any previously scheduled job for this appointment before adding a new one
+    const previousJobId = await redis.get(`${REDIS_CONFIRMED_TIMEOUT_PREFIX}${appointmentId}`);
+    const existingJob = await appointmentLifecycleQueue.getJob(previousJobId || jobId);
+    if (existingJob) {
+      await existingJob.remove();
+    }
 
     const job = await appointmentLifecycleQueue.add(
       'CONFIRMED_TIMEOUT',
@@ -338,10 +348,11 @@ export async function scheduleConfirmedBookingTimeout(
         patientServiceFee,
         clinicServiceFee,
         consultDate: new Date(consultDate),
+        endTime,
       },
       {
         delay,
-        jobId: buildBullJobId(appointmentId, 'confirmed-timeout'),
+        jobId,
       }
     );
 
@@ -354,7 +365,7 @@ export async function scheduleConfirmedBookingTimeout(
 
     console.log(
       `⏳ Scheduled CONFIRMED_TIMEOUT for ${appointmentId} ` +
-      `(fires in ${Math.round(delay / 1000 / 60)} min — ${CONFIRMED_TIMEOUT_HOURS}h after consultDate)`
+      `(fires in ${Math.round(delay / 1000 / 60)} min — 30 min after slot endTime ${endTime})`
     );
   } catch (error) {
     console.error(`Error scheduling confirmed timeout for ${appointmentId}:`, error);
@@ -482,6 +493,7 @@ export async function repairActiveLifecycleJobs(): Promise<void> {
           patientServiceFee: booking.patientServiceFee,
           clinicServiceFee: booking.clinicServiceFee,
           consultDate: booking.consultDate,
+          endTime: booking.endTime!,
         });
         repairedCount += 1;
 

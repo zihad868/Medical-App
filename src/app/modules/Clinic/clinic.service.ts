@@ -1100,9 +1100,9 @@ const updateAppointmentStatus = async (
       });
     });
 
-    // Schedule CONFIRMED_TIMEOUT job — fires 8 hours after consultDate
+    // Schedule CONFIRMED_TIMEOUT job — fires 30 min after the doctor's slot endTime.
     // If clinic does not update visit status by then, appointment auto-closes
-    // and admin retains the patientServiceFee.
+    // and admin retains all fees.
     try {
       const clinicForTimeout = await prisma.clinic.findUnique({
         where: { userId: userId },
@@ -1123,6 +1123,7 @@ const updateAppointmentStatus = async (
           patientServiceFee: updateBooking.patientServiceFee,
           clinicServiceFee: updateBooking.clinicServiceFee,
           consultDate: updateBooking.consultDate,
+          endTime: updateBooking.endTime!,
         });
         console.log(`⏳ Scheduled CONFIRMED_TIMEOUT for appointment ${bookingId}`);
       }
