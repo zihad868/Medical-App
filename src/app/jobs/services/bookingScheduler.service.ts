@@ -95,11 +95,19 @@ function parseTimeParts(time: string): { hours: number; minutes: number; seconds
 
 function calculatePendingTimeoutAt(consultDate: Date, endTime: string): Date {
   const { hours, minutes, seconds } = parseTimeParts(endTime);
-  const slotEndAt = new Date(consultDate);
-  slotEndAt.setHours(hours, minutes, seconds, 0);
 
-  if (slotEndAt.getTime() <= new Date(consultDate).getTime()) {
-    slotEndAt.setDate(slotEndAt.getDate() + 1);
+  // Use UTC methods so the calculation is timezone-agnostic.
+  // consultDate from DB is stored as UTC midnight; endTime is an HH:MM:SS UTC offset.
+  // Using setHours() would apply the SERVER's local timezone, causing wrong fire times on VPS.
+  const slotEndAt = new Date(consultDate);
+  slotEndAt.setUTCHours(hours, minutes, seconds, 0);
+
+  // If applying the time lands at or before midnight UTC of the same day (e.g. endTime = '00:00:00'),
+  // advance by one day to avoid an instant or negative delay.
+  const midnightUTC = new Date(consultDate);
+  midnightUTC.setUTCHours(0, 0, 0, 0);
+  if (slotEndAt.getTime() <= midnightUTC.getTime()) {
+    slotEndAt.setUTCDate(slotEndAt.getUTCDate() + 1);
   }
 
   return new Date(slotEndAt.getTime() + PENDING_TIMEOUT_GRACE_MINUTES * 60 * 1000);
