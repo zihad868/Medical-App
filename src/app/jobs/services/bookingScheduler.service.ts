@@ -3,6 +3,18 @@ import { redis } from '../../../helpars/redisServer';
 import { BookingStatus } from '@prisma/client';
 import prisma from '../../../shared/prisma';
 
+/**
+ * 🌍 CRITICAL UTC NOTE:
+ * All time calculations in this service use UTC. No local timezone conversions are applied.
+ * - consultDate from DB is UTC midnight (00:00:00 UTC) of the appointment day
+ * - startTime/endTime are UTC HH:MM:SS format strings
+ * - All Date methods use setUTCHours(), setUTCMinutes(), setUTCDate(), etc.
+ * - Delays are calculated from Date.now() (which is always UTC-based)
+ * - Jobs are scheduled using these UTC calculations
+ * 
+ * For detailed standards, see docs/UTC_STANDARDS.md
+ */
+
 const REDIS_BOOKING_PREFIX = 'booking:scheduled:';
 const REDIS_PENDING_TIMEOUT_PREFIX = 'booking:pending-timeout:';
 const REDIS_CONFIRMED_TIMEOUT_PREFIX = 'booking:confirmed-timeout:';
@@ -52,11 +64,14 @@ interface ScheduleConfirmedTimeoutParams {
 
 /**
  * Calculate delay in ms for notification reminders (X hours before appointment).
+ * 🌍 IMPORTANT: All times are UTC. consultDate is stored as UTC from DB,
+ * startTime is interpreted as UTC HH:MM format.
  */
 function calculateDelay(consultDate: Date, startTime: string, hoursBeforeAppointment: number): number {
   const [hours, minutes] = startTime.split(':').map(Number);
   const appointmentDateTime = new Date(consultDate);
-  appointmentDateTime.setHours(hours, minutes, 0, 0);
+  // Use setUTCHours() to ensure UTC timezone is applied
+  appointmentDateTime.setUTCHours(hours, minutes, 0, 0);
 
   const notificationTime = new Date(
     appointmentDateTime.getTime() - hoursBeforeAppointment * 60 * 60 * 1000
@@ -97,8 +112,11 @@ function calculatePendingTimeoutAt(consultDate: Date, endTime: string): Date {
   const { hours, minutes, seconds } = parseTimeParts(endTime);
 
   // Use UTC methods so the calculation is timezone-agnostic.
-  // consultDate from DB is stored as UTC midnight; endTime is an HH:MM:SS UTC offset.
-  // Using setHours() would apply the SERVER's local timezone, causing wrong fire times on VPS.
+  // 🌍 CRITICAL UTC LOGIC:
+  // - consultDate from DB is stored as UTC midnight (00:00:00 UTC)
+  // - endTime is stored as HH:MM:SS in UTC format (from doctor's working slot)
+  // - We calculate the slot end moment in UTC by setting UTC hours/minutes/seconds
+  // - This ensures the timeout fires at the correct UTC moment regardless of server timezone
   const slotEndAt = new Date(consultDate);
   slotEndAt.setUTCHours(hours, minutes, seconds, 0);
 

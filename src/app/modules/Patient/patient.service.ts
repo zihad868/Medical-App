@@ -1124,6 +1124,8 @@ const bookingAppointment = async (
 
   // Normalize consultDate to include the slot's start time for consistency
   // workingSlot.startTime = "08:00.000Z"
+  // 🌍 UTC HANDLING: Always use setUTCHours() to ensure times are interpreted in UTC,
+  // preventing timezone-related issues on VPS servers with different local timezones
   const timePart = workingSlot.startTime.split(".")[0]; // "08:00"
   const [hours, minutes] = timePart.split(":").map(Number);
 
@@ -1131,8 +1133,8 @@ const bookingAppointment = async (
     throw new Error("Invalid workingSlot.startTime format");
   }
 
-  // Apply to inputDate
-  inputDate.setHours(hours, minutes, 0, 0);
+  // Apply to inputDate using UTC
+  inputDate.setUTCHours(hours, minutes, 0, 0);
 
   // 3️⃣ Check Capacity
   const existingAppointmentsCount = await prisma.bookingAppointment.count({

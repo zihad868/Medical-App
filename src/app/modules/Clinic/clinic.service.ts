@@ -548,10 +548,12 @@ const getBookingHistory = async (
 
   if (filterData.consultDate) {
     const searchDate = new Date(filterData.consultDate);
+    // 🌍 UTC HANDLING: Set date boundaries using UTC to ensure consistent date filtering
+    // regardless of server timezone
     const startOfDay = new Date(searchDate);
-    startOfDay.setHours(0, 0, 0, 0);
+    startOfDay.setUTCHours(0, 0, 0, 0);
     const endOfDay = new Date(searchDate);
-    endOfDay.setHours(23, 59, 59, 999);
+    endOfDay.setUTCHours(23, 59, 59, 999);
 
     andConditions.push({
       consultDate: {
@@ -706,10 +708,12 @@ const getManagerBookingHistory = async (
 
   if (filterData.consultDate) {
     const searchDate = new Date(filterData.consultDate);
+    // 🌍 UTC HANDLING: Set date boundaries using UTC to ensure consistent date filtering
+    // regardless of server timezone
     const startOfDay = new Date(searchDate);
-    startOfDay.setHours(0, 0, 0, 0);
+    startOfDay.setUTCHours(0, 0, 0, 0);
     const endOfDay = new Date(searchDate);
-    endOfDay.setHours(23, 59, 59, 999);
+    endOfDay.setUTCHours(23, 59, 59, 999);
 
     andConditions.push({
       consultDate: {
@@ -807,10 +811,12 @@ const getClinicManagerStats = async (userId: string) => {
 
   const clinic = userWithManager.manager[0].clinic;
 
+  // 🌍 UTC HANDLING: Always use UTC for date boundaries to ensure consistent
+  // statistics calculation regardless of server timezone
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  today.setUTCHours(0, 0, 0, 0);
   const tomorrow = new Date(today);
-  tomorrow.setDate(today.getDate() + 1);
+  tomorrow.setUTCDate(today.getUTCDate() + 1);
 
   const [
     totalAppointment,
@@ -1201,10 +1207,12 @@ const getClinicStats = async (userId: string) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
 
+  // 🌍 UTC HANDLING: Always use UTC for date boundaries to ensure consistent
+  // statistics calculation regardless of server timezone
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  today.setUTCHours(0, 0, 0, 0);
   const tomorrow = new Date(today);
-  tomorrow.setDate(today.getDate() + 1);
+  tomorrow.setUTCDate(today.getUTCDate() + 1);
 
   const [todayAppointment, pendingAppointment, doctorCount] = await Promise.all(
     [
@@ -1341,8 +1349,10 @@ const getClinicDoctor = async (
     },
   });
 
+  // 🌍 UTC HANDLING: Always use UTC for today's date to ensure consistent
+  // calculations regardless of server timezone
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  today.setUTCHours(0, 0, 0, 0);
 
   // 3️⃣ Calculate rating & weighted score & counts
   const doctorsWithRating = await Promise.all(
@@ -1521,8 +1531,10 @@ const getClinicManagerDoctor = async (
     },
   });
 
+  // 🌍 UTC HANDLING: Always use UTC for today's date to ensure consistent
+  // calculations regardless of server timezone
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  today.setUTCHours(0, 0, 0, 0);
 
   // 3️⃣ Calculate rating & weighted score & counts
   const doctorsWithRating = await Promise.all(
@@ -1672,8 +1684,10 @@ const getDoctorAppointments = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
   if (!doctorData) throw new ApiError(httpStatus.NOT_FOUND, "Doctor not found");
 
+  // 🌍 UTC HANDLING: Always use UTC for today's date to ensure consistent
+  // calculations regardless of server timezone
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  today.setUTCHours(0, 0, 0, 0);
 
   // 2️⃣ Calculate rating, consult counts
   const ratings = doctorData.user.ratingsReceived.map((r) => r.rating);

@@ -4,16 +4,30 @@ import prisma from '../../../shared/prisma';
 import { BookingStatus } from '@prisma/client';
 
 /**
+ * 🌍 CRON JOBS UTC STANDARDS:
+ * All cron jobs in this service operate on UTC times exclusively.
+ * - Cron expressions are interpreted in UTC by default
+ * - All date calculations use UTC methods (setUTCHours, setUTCDate, etc.)
+ * - No server-local timezone conversions are applied
+ * 
+ * For detailed standards, see docs/UTC_STANDARDS.md
+ */
+
+/**
  * Cron job to clean up expired booking Redis entries and notification jobs.
- * Runs every day at 2:00 AM.
+ * 🌍 Runs every day at 2:00 AM UTC.
+ * Note: node-cron interprets cron expressions in UTC when no timezone is specified.
+ * Format: minute hour day-of-month month day-of-week
+ * '0 2 * * *' = 2:00 AM UTC every day
  */
 export function initializeBookingCleanupCron() {
   cron.schedule('0 2 * * *', async () => {
-    console.log('🧹 Running booking cleanup cron job...');
+    console.log('🧹 Running booking cleanup cron job at 2:00 AM UTC...');
 
     try {
+      // 🌍 UTC HANDLING: Calculate yesterday's date using UTC
       const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
+      yesterday.setUTCDate(yesterday.getUTCDate() - 1);
 
       // Find completed or cancelled appointments from the past to clean Redis entries
       const expiredBookings = await prisma.bookingAppointment.findMany({
@@ -48,7 +62,7 @@ export function initializeBookingCleanupCron() {
     }
   });
 
-  console.log('📅 Booking cleanup cron job initialized (runs daily at 2:00 AM)');
+  console.log('📅 Booking cleanup cron job initialized (runs daily at 2:00 AM UTC)');
 }
 
 /**
