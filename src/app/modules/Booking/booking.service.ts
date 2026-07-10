@@ -165,8 +165,10 @@ const cancelBooking = async (appointmentId: string) => {
     data: { status: BookingStatus.CANCELLED },
   });
 
-  // Cancel all scheduled notifications
+  // Cancel all scheduled reminders and lifecycle jobs
   await BookingSchedulerService.cancelBookingNotifications(appointmentId);
+  await BookingSchedulerService.cancelPendingBookingTimeout(appointmentId);
+  await BookingSchedulerService.cancelConfirmedBookingTimeout(appointmentId);
 
   // Create patient notification
   await prisma.patientNotification.create({
@@ -189,8 +191,9 @@ const completeBooking = async (appointmentId: string) => {
     data: { status: BookingStatus.COMPLETE },
   });
 
-  // Cancel any remaining scheduled notifications
+  // Cancel any remaining scheduled reminders and lifecycle jobs
   await BookingSchedulerService.cancelBookingNotifications(appointmentId);
+  await BookingSchedulerService.cancelConfirmedBookingTimeout(appointmentId);
 
   // Create patient notification
   await prisma.patientNotification.create({

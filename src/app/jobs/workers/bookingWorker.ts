@@ -326,7 +326,6 @@ export const appointmentLifecycleWorker = new Worker<
           data: { status: BookingStatus.NOT_SHOW },
         });
 
-
         // 3. Notify the patient that the appointment was auto-closed
         await tx.patientNotification.create({
           data: {
@@ -335,8 +334,8 @@ export const appointmentLifecycleWorker = new Worker<
             notificationType: 'APPOINTMENT_AUTO_CLOSED',
             title: 'Appointment Closed',
             description:
-              'Your appointment has been automatically closed as the clinic did not update ' +
-              'the visit status within 8 hours of the appointment time.',
+              'Your appointment has been automatically closed because the clinic did not update ' +
+              'the visit status within the configured timeout after the appointment end time.',
           },
         });
 
@@ -349,12 +348,12 @@ export const appointmentLifecycleWorker = new Worker<
             title: 'Appointment Auto-Closed',
             description:
               `Appointment ${appointmentId} was automatically closed because the visit status ` +
-              `was not updated within 8 hours. Service fee of ${clinicServiceFee} has been retained by the platform.`,
+              `was not updated within the configured timeout. Service fee of ${clinicServiceFee} has been retained by the platform.`,
           },
         });
       });
 
-      console.log(`✅ [CONFIRMED_TIMEOUT] Appointment ${appointmentId} → COMPLETE, admin retains fees`);
+      console.log(`✅ [CONFIRMED_TIMEOUT] Appointment ${appointmentId} → NOT_SHOW, admin retains fees`);
       return { status: 'success', outcome: 'AUTO_CLOSED', appointmentId };
     }
 
