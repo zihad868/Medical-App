@@ -75,7 +75,7 @@ const sendOTP = async (phoneNumber: string, OTPSender?: string) => {
   }
 
   // For testing purposes, skip OTP for a specific number
-  if (user?.phoneNumber === "+88017631707") {
+  if (user?.phoneNumber === "+8801763170733") {
     console.log("Test number detected, skipping OTP send");
 
     const { accessToken, refreshToken } = generateTokens(user);
