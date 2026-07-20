@@ -1172,7 +1172,7 @@ const bookingAppointment = async (
     const lastBooking = await tx.bookingAppointment.findFirst({
       where: {
         // workingSlotId,
-        doctorId,
+        // doctorId,
         clinicId: clinicEntity.id,
         consultDate: {
           equals: inputDate,
