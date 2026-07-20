@@ -1140,14 +1140,14 @@ const bookingAppointment = async (
   const existingAppointmentsCount = await prisma.bookingAppointment.count({
     where: {
       // workingSlotId,
-      // doctorId,
+      doctorId,
       clinicId: clinic.clinic.id,
       consultDate: {
         equals: inputDate,
       },
-      // status: {
-      //   not: BookingStatus.CANCELLED,
-      // },
+      status: {
+        not: BookingStatus.CANCELLED,
+      },
     },
   });
 
