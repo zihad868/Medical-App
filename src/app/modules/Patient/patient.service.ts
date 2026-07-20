@@ -1163,19 +1163,23 @@ const bookingAppointment = async (
   // }
 
   // 4️⃣ Create Booking
-  // We need to calculate serial number.
-  // It's safe to use existingAppointmentsCount + 1 or fetch max serialNumber.
-  // Ideally run this in transaction to avoid race conditions on serialNumber/capacity.
+  // Serial numbers are shared by every doctor and slot in the clinic for one
+  // calendar day. consultDate includes the slot start time, so use a UTC day
+  // range instead of exact timestamp equality.
+  const serialDayStart = new Date(inputDate);
+  serialDayStart.setUTCHours(0, 0, 0, 0);
+
+  const serialDayEnd = new Date(serialDayStart);
+  serialDayEnd.setUTCDate(serialDayEnd.getUTCDate() + 1);
 
   const result = await prisma.$transaction(async (tx) => {
-    // Calculate Serial Number: Find the latest booking for this slot+date
+    // Find the clinic's latest serial for the requested calendar day.
     const lastBooking = await tx.bookingAppointment.findFirst({
       where: {
-        // workingSlotId,
-        // doctorId,
         clinicId: clinicEntity.id,
         consultDate: {
-          equals: inputDate,
+          gte: serialDayStart,
+          lt: serialDayEnd,
         },
       },
       orderBy: {

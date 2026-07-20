@@ -2114,3 +2114,4 @@
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-07-20 17:02:31"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-07-20 17:31:21"}
 {"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-07-20 17:31:44"}
+{"level":"info","message":"Incoming request: GET /api/v1/clinic/stats","service":"default-service-name","timestamp":"2026-07-20 18:27:34"}
