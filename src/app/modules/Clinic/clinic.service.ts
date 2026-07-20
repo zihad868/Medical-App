@@ -570,7 +570,7 @@ const getBookingHistory = async (
   const bookings = await prisma.bookingAppointment.findMany({
     where: whereConditions,
     orderBy: {
-      consultDate: "asc", // Default sort: Today -> Future
+      createdAt: "desc", // Default sort: Today -> Future
     },
     select: {
       id: true,
@@ -730,7 +730,7 @@ const getManagerBookingHistory = async (
   const bookings = await prisma.bookingAppointment.findMany({
     where: whereConditions,
     orderBy: {
-      consultDate: "asc", // Default sort: Today -> Future
+      createdAt: "desc", // Default sort: Today -> Future
     },
     select: {
       id: true,
