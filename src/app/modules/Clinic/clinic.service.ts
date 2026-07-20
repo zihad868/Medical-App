@@ -1224,6 +1224,15 @@ const getClinicStats = async (userId: string) => {
             gte: today,
             lt: tomorrow,
           },
+          status: {
+           in: [
+             BookingStatus.CONFIRMED,
+             BookingStatus.INPROGRESS,
+             BookingStatus.COMPLETE,
+             BookingStatus.ARRIVED,
+             BookingStatus.NOT_SHOW,
+          ],
+         },
         },
       }),
       // Pending
