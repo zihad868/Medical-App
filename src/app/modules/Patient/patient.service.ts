@@ -1145,9 +1145,9 @@ const bookingAppointment = async (
       consultDate: {
         equals: inputDate,
       },
-      status: {
-        not: BookingStatus.CANCELLED,
-      },
+      // status: {
+      //   not: BookingStatus.CANCELLED,
+      // },
     },
   });
 
