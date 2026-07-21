@@ -307,6 +307,26 @@ const updateAppointmentStatus = catchAsync(
   },
 );
 
+const managerUpdateAppointmentStatus = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = req.user.id;
+    const { bookingId, status } = req.body;
+
+    const result = await ClinicService.managerUpdateAppointmentStatus(
+      userId,
+      bookingId,
+      status,
+    );
+
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Appointment status updated successfully",
+      data: result,
+    });
+  },
+);
+
 const getClinicStats = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
   const result = await ClinicService.getClinicStats(userId);
@@ -456,6 +476,7 @@ export const ClinicController = {
   getBookingHistory,
   getClinicManagerStats,
   updateAppointmentStatus,
+  managerUpdateAppointmentStatus,
   getClinicStats,
   getClinicDoctor,
   getClinicManagerDoctor,

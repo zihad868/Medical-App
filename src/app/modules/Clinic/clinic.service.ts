@@ -1217,6 +1217,329 @@ const updateAppointmentStatus = async (
   return updatedBooking;
 };
 
+const managerUpdateAppointmentStatus = async (
+  userId: string,
+  bookingId: string,
+  status: BookingStatus,
+) => {
+  const appointment = await prisma.bookingAppointment.findUnique({
+    where: { id: bookingId },
+    include: {
+      patient: {
+        select: {
+          id: true,
+          user: true,
+        },
+      },
+      doctor: {
+        select: {
+          user: {
+            select: {
+              fullName: true,
+            },
+          },
+        },
+      },
+      clinic: {
+        select: {
+          clinicName: true,
+        },
+      },
+    },
+  });
+  if (!appointment) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Booking not found");
+  }
+
+  const clinic = await prisma.clinic.findUnique({
+    where: { id: appointment.clinicId },
+    select: {
+      userId: true,
+      user: {
+        select: {
+          wallet: true,
+          serviceFree: true,
+        },
+      },
+    },
+  });
+
+  if (!clinic) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
+  }
+
+  const adminUser = await prisma.user.findUnique({
+    where: { phoneNumber: `${process.env.ADMIN_PHONE_NUMBER}` },
+  });
+
+  if (!adminUser) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Admin not found");
+  }
+
+  const patient = await prisma.patient.findUnique({
+    where: { id: appointment.patientId },
+    select: {
+      user: true,
+    },
+  });
+
+  if (!patient) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Patient not found");
+  }
+
+  if (status === BookingStatus.CANCELLED) {
+    if (appointment.status === BookingStatus.CANCELLED) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Appointment is already cancelled",
+      );
+    }
+
+    if (appointment.status === BookingStatus.COMPLETE) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Appointment is already completed",
+      );
+    }
+
+    const updateBooking = await prisma.$transaction(async (tx) => {
+      // Patient wallet increment
+      await tx.user.update({
+        where: { id: patient.user.id },
+        data: {
+          wallet: {
+            increment: appointment.patientServiceFee,
+          },
+        },
+      });
+
+      // Clinic wallet increment
+      await tx.user.update({
+        where: { id: clinic.userId },
+        data: {
+          wallet: {
+            increment: appointment.clinicServiceFee,
+          },
+        },
+      });
+
+      // Admin wallet decrement
+      await tx.user.update({
+        where: { id: adminUser.id },
+        data: {
+          wallet: {
+            decrement:
+              appointment.clinicServiceFee + appointment.patientServiceFee,
+          },
+        },
+      });
+
+      // Update Booking
+      const updateBooking = await tx.bookingAppointment.update({
+        where: { id: bookingId },
+        data: {
+          status: status,
+        },
+      });
+      return updateBooking;
+    });
+
+    // Cancel pending-timeout job (clinic has now responded — either CONFIRMED or CANCELLED)
+    try {
+      await BookingSchedulerService.cancelPendingBookingTimeout(bookingId);
+      console.log(`✅ Cancelled PENDING_TIMEOUT for appointment ${bookingId}`);
+    } catch (error) {
+      console.error(`⚠️ Error cancelling PENDING_TIMEOUT for ${bookingId}:`, error);
+    }
+
+    // Cancel scheduled reminder notifications (Redis + BullMQ)
+    try {
+      await BookingSchedulerService.cancelBookingNotifications(bookingId);
+      console.log(`✅ Cancelled reminder notifications for appointment ${bookingId}`);
+    } catch (error) {
+      console.error(`⚠️ Error cancelling reminder notifications for appointment ${bookingId}:`, error);
+      // Don't throw error - cancellation is successful even if notification cleanup fails
+    }
+
+    // Patient notification
+    await Notification.PatientNotification(
+      updateBooking.id,
+      updateBooking.patientId,
+      'APPOINTMENT_CANCELLED',
+      'Appointment Cancelled',
+      `Your appointment with Dr. ${appointment.doctor?.user?.fullName || 'the doctor'} has been cancelled.`,
+      patient.user.fcmToken as string,
+    );
+
+    return updateBooking;
+  }
+
+  if (status === BookingStatus.CONFIRMED) {
+    if (appointment.status === BookingStatus.CONFIRMED) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Appointment is already confirmed",
+      );
+    }
+
+    if (appointment.status === BookingStatus.COMPLETE) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Appointment is already completed",
+      );
+    }
+
+    if (clinic.user.wallet < clinic.user.serviceFree) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient wallet balance");
+    }
+
+    const updateBooking = await prisma.$transaction(async (tx) => {
+      // Clinic wallet decrement
+      await tx.user.update({
+        where: { id: clinic.userId },
+        data: {
+          wallet: {
+            decrement: clinic.user.serviceFree,
+          },
+        },
+      });
+
+      // Admin wallet increment
+      await tx.user.update({
+        where: { id: adminUser.id },
+        data: {
+          wallet: {
+            increment: clinic.user.serviceFree,
+          },
+        },
+      });
+
+      //  clinic service free
+      await tx.topUp.create({
+        data: {
+          userId: clinic.userId,
+          amount: clinic.user.serviceFree,
+          appointmentId: bookingId,
+          type: TopUpType.BOOKING,
+        },
+      });
+
+      // Admin service free
+      await tx.topUp.create({
+        data: {
+          userId: adminUser.id,
+          amount: clinic.user.serviceFree,
+          appointmentId: bookingId,
+          type: TopUpType.BOOKING,
+        },
+      });
+
+      return await tx.bookingAppointment.update({
+        where: { id: bookingId },
+        data: {
+          status: status,
+          clinicServiceFee: clinic.user.serviceFree,
+        },
+      });
+    });
+
+    // Schedule CONFIRMED_TIMEOUT job — fires 30 min after the doctor's slot endTime.
+    // If clinic does not update visit status by then, appointment auto-closes
+    // and admin retains all fees.
+    try {
+      const clinicForTimeout = await prisma.clinic.findUnique({
+        where: { userId: userId },
+        select: { id: true },
+      });
+      const adminForTimeout = await prisma.user.findUnique({
+        where: { phoneNumber: `${process.env.ADMIN_PHONE_NUMBER}` },
+        select: { id: true },
+      });
+
+      if (clinicForTimeout && adminForTimeout) {
+        await BookingSchedulerService.scheduleConfirmedBookingTimeout({
+          appointmentId: updateBooking.id,
+          patientId: updateBooking.patientId,
+          clinicId: clinicForTimeout.id,
+          clinicUserId: clinic.userId,
+          adminUserId: adminForTimeout.id,
+          patientServiceFee: updateBooking.patientServiceFee,
+          clinicServiceFee: updateBooking.clinicServiceFee,
+          consultDate: updateBooking.consultDate,
+          endTime: updateBooking.endTime!,
+        });
+        console.log(`⏳ Scheduled CONFIRMED_TIMEOUT for appointment ${bookingId}`);
+      }
+    } catch (error) {
+      console.error(`⚠️ Error scheduling CONFIRMED_TIMEOUT for ${bookingId}:`, error);
+      // Non-fatal — confirmation already succeeded
+    }
+
+    // Cancel the PENDING_TIMEOUT job (clinic has now confirmed)
+    try {
+      await BookingSchedulerService.cancelPendingBookingTimeout(bookingId);
+      console.log(`✅ Cancelled PENDING_TIMEOUT for appointment ${bookingId}`);
+    } catch (error) {
+      console.error(`⚠️ Error cancelling PENDING_TIMEOUT for ${bookingId}:`, error);
+    }
+
+    // Schedule reminder notifications (Redis + BullMQ) for 24h and 3h before appointment
+    try {
+      await BookingSchedulerService.scheduleBookingNotifications({
+        appointmentId: updateBooking.id,
+        patientId: updateBooking.patientId,
+        doctorId: updateBooking.doctorId,
+        clinicId: updateBooking.clinicId,
+        consultDate: updateBooking.consultDate,
+        startTime: updateBooking.startTime!,
+        endTime: updateBooking.endTime!,
+        status: updateBooking.status,
+      });
+      console.log(`✅ Scheduled reminder notifications for appointment ${bookingId}`);
+    } catch (error) {
+      console.error(`⚠️ Error scheduling reminder notifications for appointment ${bookingId}:`, error);
+      // Don't throw error - confirmation is successful even if notification scheduling fails
+    }
+
+    // Patient notification
+    await Notification.PatientNotification(
+      updateBooking.id,
+      updateBooking.patientId,
+      'APPOINTMENT_CONFIRMED',
+      'Appointment Confirmed',
+      `Your appointment with Dr. ${appointment.doctor?.user?.fullName || 'the doctor'} at ${appointment.clinic?.clinicName || 'the clinic'} has been confirmed for ${new Date(updateBooking.consultDate).toLocaleDateString()} at ${updateBooking.startTime}.`,
+      patient.user.fcmToken as string,
+    );
+
+    return updateBooking;
+  }
+
+  const updatedBooking = await prisma.bookingAppointment.update({
+    where: { id: bookingId },
+    data: { status: status },
+  });
+
+  // Cancel CONFIRMED_TIMEOUT job — clinic has now manually updated the status
+  try {
+    await BookingSchedulerService.cancelConfirmedBookingTimeout(bookingId);
+    console.log(`✅ Cancelled CONFIRMED_TIMEOUT for appointment ${bookingId} (status updated to ${status})`);
+  } catch (error) {
+    console.error(`⚠️ Error cancelling CONFIRMED_TIMEOUT for ${bookingId}:`, error);
+  }
+
+  // Patient notification for other status changes
+  await Notification.PatientNotification(
+    updatedBooking.id,
+    updatedBooking.patientId,
+    `APPOINTMENT_${status}`,
+    `Appointment ${status.charAt(0) + status.slice(1).toLowerCase()}`,
+    `Your appointment status has been updated to ${status}.`,
+    patient.user.fcmToken as string,
+  );
+
+  return updatedBooking;
+};
+
 const getClinicStats = async (userId: string) => {
   const clinic = await prisma.clinic.findUnique({ where: { userId } });
   if (!clinic) throw new ApiError(httpStatus.NOT_FOUND, "Clinic not found");
@@ -1980,6 +2303,7 @@ export const ClinicService = {
   getBookingHistory,
   getClinicManagerStats,
   updateAppointmentStatus,
+  managerUpdateAppointmentStatus,
   getClinicStats,
   getClinicDoctor,
   getClinicManagerDoctor,

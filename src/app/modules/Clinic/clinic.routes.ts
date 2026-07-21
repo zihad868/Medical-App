@@ -116,6 +116,12 @@ router.patch(
 );
 
 router.patch(
+  "/manager-update/appointment-status",
+  auth(),
+  ClinicController.managerUpdateAppointmentStatus
+);
+
+router.patch(
   "/remove-clinic-doctor/:doctorId",
   auth(),
   ClinicController.removeDoctorFromClinic
