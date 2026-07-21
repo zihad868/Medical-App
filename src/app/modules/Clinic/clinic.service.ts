@@ -1222,6 +1222,21 @@ const managerUpdateAppointmentStatus = async (
   bookingId: string,
   status: BookingStatus,
 ) => {
+  const userWithManager = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      manager: true,
+    },
+  });
+
+  const manager = userWithManager?.manager[0];
+  if (!manager || !manager.clinicId) {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "You are not authorized as a clinic manager",
+    );
+  }
+
   const appointment = await prisma.bookingAppointment.findUnique({
     where: { id: bookingId },
     include: {
@@ -1249,6 +1264,13 @@ const managerUpdateAppointmentStatus = async (
   });
   if (!appointment) {
     throw new ApiError(httpStatus.NOT_FOUND, "Booking not found");
+  }
+
+  if (appointment.clinicId !== manager.clinicId) {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "This booking does not belong to your clinic",
+    );
   }
 
   const clinic = await prisma.clinic.findUnique({
@@ -1448,7 +1470,7 @@ const managerUpdateAppointmentStatus = async (
     // and admin retains all fees.
     try {
       const clinicForTimeout = await prisma.clinic.findUnique({
-        where: { userId: userId },
+        where: { userId: clinic.userId },
         select: { id: true },
       });
       const adminForTimeout = await prisma.user.findUnique({
