@@ -838,6 +838,15 @@ const getClinicManagerStats = async (userId: string) => {
           gte: today,
           lt: tomorrow,
         },
+        status: {
+           in: [
+             BookingStatus.CONFIRMED,
+             BookingStatus.INPROGRESS,
+             BookingStatus.COMPLETE,
+             BookingStatus.ARRIVED,
+             BookingStatus.NOT_SHOW,
+          ],
+         },
       },
     }),
     // Pending
@@ -851,7 +860,12 @@ const getClinicManagerStats = async (userId: string) => {
     prisma.bookingAppointment.count({
       where: {
         clinicId: clinic.id,
-        status: BookingStatus.COMPLETE,
+        status: {
+         in: [
+           BookingStatus.COMPLETE,
+           BookingStatus.NOT_SHOW,
+        ],
+       },
       },
     }),
     // Confirmed
@@ -1239,11 +1253,11 @@ const getClinicStats = async (userId: string) => {
       prisma.bookingAppointment.count({
         where: {
           clinicId: clinic.id,
-          status: BookingStatus.CONFIRMED,
-          consultDate: {
-            gte: today,
-            lt: tomorrow,
-          },
+          status: BookingStatus.PENDING,
+          // consultDate: {
+          //   gte: today,
+          //   lt: tomorrow,
+          // },
         },
       }),
 
