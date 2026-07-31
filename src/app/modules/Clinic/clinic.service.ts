@@ -1394,6 +1394,41 @@ const managerUpdateAppointmentStatus = async (
         },
       });
 
+
+      // if Clinic pay
+      if (clinic.user.serviceFree > 0) {
+        // Clinic wallet increment
+        await tx.user.update({
+          where: { id: clinic.userId },
+          data: {
+            wallet: {
+              increment: appointment.clinicServiceFee,
+            },
+          },
+        });
+
+        // Clinic refund record
+        await tx.topUp.create({
+          data: {
+            userId: clinic.userId,
+            type: TopUpType.REFUND,
+            amount: appointment.clinicServiceFee,
+            appointmentId: bookingId,
+          },
+        });
+
+        // Admin wallet decrement
+        await tx.user.update({
+          where: { id: adminUser.id },
+          data: {
+            wallet: {
+              decrement:
+                appointment.clinicServiceFee,
+            },
+          },
+        });
+      }
+
       // Update Booking
       const updateBooking = await tx.bookingAppointment.update({
         where: { id: bookingId },
