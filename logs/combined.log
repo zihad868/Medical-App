@@ -2139,3 +2139,6 @@
 {"level":"info","message":"Incoming request: PATCH /api/v1/clinic/update/appointment-status","service":"default-service-name","timestamp":"2026-07-21 17:34:28"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/stats","service":"default-service-name","timestamp":"2026-07-21 17:34:42"}
 {"level":"info","message":"Incoming request: GET /api/v1/clinic/manager-stats","service":"default-service-name","timestamp":"2026-07-21 17:34:56"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-07-31 18:28:58"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-07-31 18:33:27"}
+{"level":"info","message":"Incoming request: POST /api/v1/patient/appointment-booking","service":"default-service-name","timestamp":"2026-07-31 18:35:35"}

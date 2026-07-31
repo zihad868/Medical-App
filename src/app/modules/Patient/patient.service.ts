@@ -1136,6 +1136,10 @@ const bookingAppointment = async (
   // Apply to inputDate using UTC
   inputDate.setUTCHours(hours, minutes, 0, 0);
 
+  if (inputDate.getTime() < Date.now()) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Cannot book an appointment for a past time slot");
+  }
+
   // 3️⃣ Check Capacity
   const existingAppointmentsCount = await prisma.bookingAppointment.count({
     where: {
